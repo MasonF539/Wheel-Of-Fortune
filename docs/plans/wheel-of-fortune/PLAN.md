@@ -13,6 +13,11 @@ get buried as this file grows.
 
 ## Open Questions
 
+### Scoreboard shortcut
+- **Context:** GameHub reserves Tab and rejects it as a configurable game shortcut.
+- **Options:** Game-only Tab handling; choose a key supported by GameHub.
+- **Recommendation:** Game-only Tab handling if the user wants Tab despite the difference.
+
 ### Agree the mockups
 - **Context:** The game needs a visible board that works in GameHub on desktop and mobile.
 - **Options:** Agree or request changes after viewing the mockups.
