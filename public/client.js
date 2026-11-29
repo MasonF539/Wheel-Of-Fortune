@@ -7,7 +7,7 @@
       const modal = $("[data-score-modal]"), backdrop = $("[data-modal-backdrop]"), closeButton = $("[data-score-close]");
       const chat = $("[data-chat]"), spectatorsEl = $("[data-spectators]");
       if (!playersEl || !puzzleEl || !keypad || !modal || !backdrop) throw new Error("Wheel of Fortune markup is incomplete.");
-      let state = null, latestSpin = null, destroyed = false, submitting = false, previousFocus = null, modalOpen = false;
+      let state = null, latestSpin = null, destroyed = false, submitting = false, previousFocus = null, modalOpen = false, openedByTab = false;
       let spectators = [], chatHistory = [], selectedPanel = "chat", panelBeforeScoreboard = "chat";
       const buttons = [];
       const safe = (value) => String(value == null ? "" : value);
@@ -46,22 +46,35 @@
       function renderSpectators() { if(!spectatorsEl)return; spectatorsEl.replaceChildren(); if(!spectators.length){spectatorsEl.textContent="No spectators yet";return;} spectators.forEach(person=>{const item=el("span","spectator");item.textContent=`${safe(person.avatar)} ${safe(person.name)}`;spectatorsEl.append(item);}); }
       function render() { if(!state)return; renderPlayers(); renderPhrase(); renderControls(); scoreRows(); }
       async function submit(action) { if(destroyed||submitting)return; submitting=true; renderControls(); try {const result=await context.submitAction(action); if(!destroyed&&!result.success&&result.message)context.notify(result.message);} catch {if(!destroyed)context.notify("The action could not be sent. Try again.");} finally {if(!destroyed){submitting=false;renderControls();}} }
-      function openModal() { if(destroyed||modalOpen)return; previousFocus=document.activeElement; panelBeforeScoreboard=selectedPanel; switchPanel("scoreboard"); modalOpen=true; modal.hidden=false;backdrop.hidden=false;modal.classList.add("show");backdrop.classList.add("show");document.body.classList.add("modal-open");closeButton.focus(); }
-      function closeModal() { if(!modalOpen)return;modalOpen=false;modal.hidden=true;backdrop.hidden=true;modal.classList.remove("show");backdrop.classList.remove("show");document.body.classList.remove("modal-open");switchPanel(panelBeforeScoreboard);if(previousFocus?.isConnected)previousFocus.focus();previousFocus=null; }
+      function openModal(fromTab = false) { if(destroyed||modalOpen)return; openedByTab=fromTab; previousFocus=document.activeElement; panelBeforeScoreboard=selectedPanel; switchPanel("scoreboard"); modalOpen=true; modal.hidden=false;backdrop.hidden=false;modal.classList.add("show");backdrop.classList.add("show");document.body.classList.add("modal-open");closeButton.focus(); }
+      function closeModal() { if(!modalOpen)return;modalOpen=false;openedByTab=false;modal.hidden=true;backdrop.hidden=true;modal.classList.remove("show");backdrop.classList.remove("show");document.body.classList.remove("modal-open");switchPanel(panelBeforeScoreboard);if(previousFocus?.isConnected)previousFocus.focus();previousFocus=null; }
       function onKeyDown(event) {
-        const insideModal=modalOpen&&modal.contains(event.target);
+        if(event.defaultPrevented||event.altKey||event.ctrlKey||event.metaKey)return;
+        const target=event.target;
+        const targetModal=target?.closest?.(".modal,[role='dialog'],[role='alertdialog'],dialog");
+        if(targetModal&&targetModal!==modal)return;
+        const insideModal=modalOpen&&modal.contains(target);
         if(event.key==="Escape"&&insideModal){event.preventDefault();closeModal();return;}
-        if(insideModal&&event.key==="Tab"){const items=[...modal.querySelectorAll("button:not([disabled]),a[href],input:not([disabled]),[tabindex]:not([tabindex='-1'])")];if(!items.length)return;const first=items[0],last=items[items.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}return;}
-        if(event.key!=="Tab"||event.shiftKey||event.altKey||event.ctrlKey||event.metaKey||modalOpen)return;
-        const target=event.target;if(target?.closest?.("input,textarea,select,[contenteditable='true'],[role='textbox']"))return;
-        if(!root.contains(target))return; event.preventDefault(); modalOpen?closeModal():openModal();
+        if(event.key!=="Tab")return;
+        if(target?.isContentEditable||target?.closest?.("input,textarea,select,[contenteditable]:not([contenteditable='false']),[role='textbox']"))return;
+        if(insideModal){
+          if(openedByTab&&!event.shiftKey){event.preventDefault();closeModal();return;}
+          const items=[...modal.querySelectorAll("button:not([disabled]),a[href],input:not([disabled]),[tabindex]:not([tabindex='-1'])")];
+          if(!items.length)return;
+          const first=items[0],last=items[items.length-1];
+          if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
+          else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
+          return;
+        }
+        if(event.shiftKey||modalOpen||!root.contains(target))return;
+        event.preventDefault();openModal(true);
       }
       function switchPanel(name) { selectedPanel=name; root.querySelectorAll("[data-tab]").forEach(tab=>{const on=tab.dataset.tab===name;tab.classList.toggle("is-active",on);tab.setAttribute("aria-selected",String(on));});root.querySelectorAll("[data-panel]").forEach(panel=>panel.hidden=panel.dataset.panel!==name); }
       $("[data-spin]").addEventListener("click",()=>submit({type:"spin",payload:null}));
       $("[data-solve-form]").addEventListener("submit",event=>{event.preventDefault();const input=$("[data-solve-input]");const value=input.value.trim();if(value)submit({type:"solve",payload:value});});
       $("[data-chat-form]").addEventListener("submit",async event=>{event.preventDefault();const input=$("[data-chat-input]"),message=input.value.trim();if(!message)return;input.disabled=true;try{const result=await context.sendChat(message);if(!result.success&&result.message)context.notify(result.message);else input.value="";}catch{context.notify("Chat message could not be sent.");}finally{if(!destroyed)input.disabled=false;}});
       $("[data-tab='chat']").addEventListener("click",()=>switchPanel("chat"));$("[data-tab='spectators']").addEventListener("click",()=>switchPanel("spectators"));
-      root.querySelectorAll("[data-score-open]").forEach(button=>button.addEventListener("click",openModal));closeButton.addEventListener("click",closeModal);backdrop.addEventListener("click",closeModal);document.addEventListener("keydown",onKeyDown);
+      root.querySelectorAll("[data-score-open]").forEach(button=>button.addEventListener("click",()=>openModal()));closeButton.addEventListener("click",closeModal);backdrop.addEventListener("click",closeModal);document.addEventListener("keydown",onKeyDown);
       return {
         receiveState(next) { state=next; if(next.pendingSpin==null)latestSpin=null;render(); },
         receiveEvent(event) { if(event.type==="spin-result")latestSpin={value:event.payload?.value,playerName:state?.players?.find(p=>p.id===event.payload?.playerId)?.name||"Player"}; if(event.type==="letter-guessed"&&event.payload?.hitCount===0)latestSpin=null;render(); },

@@ -86,10 +86,47 @@ async function saveScreenshot(page, name, width, height) {
   await page.screenshot({ path: path.join(screenshotDir, name) });
 }
 
+// Real browser focus navigation for native and edited controls, on both the board
+// and the scoreboard. Fixtures are removed before every screenshot.
+async function checkEditableTabs(page, container) {
+  for (const markup of [
+    '<input aria-label="probe">', '<textarea aria-label="probe"></textarea>',
+    '<select aria-label="probe"><option>One</option></select>',
+    '<div contenteditable="true"><span>Edited content</span></div>',
+    '<div contenteditable=""><span>Edited content</span></div>',
+    '<div contenteditable="plaintext-only"><span>Edited content</span></div>',
+    '<div role="textbox" tabindex="0">Edited content</div>'
+  ]) {
+    await page.locator(container).evaluate((parent, markup) => {
+      const fixture = document.createElement("div");
+      fixture.dataset.tabProbe = "";
+      fixture.innerHTML = markup + '<button type="button" data-probe-next>Next</button>';
+      parent.append(fixture);
+      fixture.firstElementChild.focus();
+    }, markup);
+    const wasHidden = await page.locator("[data-score-modal]").isHidden();
+    await page.keyboard.press("Tab");
+    assert.equal(await page.evaluate(() => document.activeElement?.hasAttribute("data-probe-next")), true, `${markup}: normal Tab moves to Next`);
+    assert.equal(await page.locator("[data-score-modal]").isHidden(), wasHidden, `${markup}: Tab leaves the scoreboard state alone`);
+    await page.locator("[data-tab-probe]").evaluate(el => el.remove());
+  }
+}
+
+async function checkModifiedTabs(page, selector) {
+  const outcomes = await page.locator(selector).evaluate(target =>
+    ["altKey", "ctrlKey", "metaKey"].map(modifier => {
+      const event = new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true, [modifier]: true });
+      target.dispatchEvent(event);
+      return event.defaultPrevented;
+    })
+  );
+  assert.deepEqual(outcomes, [false, false, false], "modified Tab is not consumed");
+}
+
 async function main() {
   if (!baseUrl) throw new Error("Set GAMEHUB_URL to the disposable GameHub base URL.");
   fs.mkdirSync(screenshotDir, { recursive: true });
-  const browser = await chromium.launch({ headless: true });
+  const browser = await chromium.launch({ headless: process.env.WOF_HEADED !== "1" });
   const identities = [];
   const pageErrors = [];
   try {
@@ -140,7 +177,7 @@ async function main() {
       if ((await currentPlayer(alex.page)).includes("Maya")) break;
       await alex.page.locator("[data-spin]").click();
       await alex.page.getByRole("button", { name: `Guess ${letter}`, exact: true }).click();
-      await waitFor(async () => (await currentPlayer(alex.page)).includes("Maya") || (await alex.page.locator("[data-action-title]").innerText()) === "Game complete", "the opening turn to pass");
+      await waitFor(() => alex.page.getByRole("button", { name: `${letter}, already guessed`, exact: true }).count(), "the guessed letter to resolve");
     }
     assert.equal((await currentPlayer(alex.page)).includes("Maya"), true, "a missed guess passes the turn");
     assert.equal(await maya.page.locator("[data-spin]").isEnabled(), true, "the next player receives control");
@@ -156,8 +193,17 @@ async function main() {
     assert.equal(await scoreboard.locator("tbody tr").count(), 2, "scoreboard contains both players");
     assert.equal(await scoreboard.locator('[role="img"][aria-label="No ping supplied"]').count(), 2, "missing pings have accessible fallback icons");
     assert.equal(await alex.page.evaluate(() => document.activeElement?.getAttribute("data-score-close")), "", "opening the scoreboard moves focus to Close");
+    await alex.page.keyboard.press("Shift+Tab");
+    assert.equal(await scoreboard.isVisible(), true, "Shift+Tab keeps the keyboard-opened modal open");
+    assert.equal(await alex.page.evaluate(() => document.activeElement?.matches("[data-score-close]")), true, "Shift+Tab wraps to the only modal control");
+    await checkModifiedTabs(alex.page, "[data-score-close]");
+    await checkEditableTabs(alex.page, "[data-score-modal] .modal-body");
+    await alex.page.locator("[data-score-close]").focus();
     await alex.page.keyboard.press("Tab");
-    assert.equal(await alex.page.evaluate(() => document.activeElement?.getAttribute("data-score-close")), "", "Tab remains inside the modal");
+    assert.equal(await scoreboard.isHidden(), true, "plain Tab closes a Tab-opened scoreboard");
+    assert.equal(await alex.page.evaluate(() => document.activeElement?.dataset.tab), "chat", "Tab close restores the opener's focus");
+    await alex.page.keyboard.press("Tab");
+    await scoreboard.waitFor({ state: "visible" });
     await saveScreenshot(alex.page, "desktop-opponent-turn.png", 1280, 800);
     await alex.page.keyboard.press("Escape");
     assert.equal(await scoreboard.isHidden(), true, "Escape closes the scoreboard");
@@ -170,12 +216,34 @@ async function main() {
     await alex.page.keyboard.press("Shift+Tab");
     assert.equal(await scoreboard.isHidden(), true, "Shift+Tab remains normal navigation");
 
+    await checkEditableTabs(alex.page, "main.wheel-game");
+    await checkModifiedTabs(alex.page, '[data-tab="chat"]');
+    await alex.page.locator('[data-tab="chat"]').focus();
+    await alex.page.keyboard.press("Shift+Tab");
+    assert.equal(await scoreboard.isHidden(), true, "Shift+Tab on the board does not open the scoreboard");
+    // Use the host's real Bootstrap dialog to check that our listener leaves it alone.
+    await alex.page.locator("#app-settings-button").click();
+    await alex.page.locator("#app-settings-modal.show").waitFor();
+    await alex.page.locator("#app-settings-game-tab").focus();
+    await alex.page.keyboard.press("Tab");
+    assert.equal(await scoreboard.isHidden(), true, "Tab in GameHub Settings does not open the scoreboard");
+    assert.equal(await alex.page.evaluate(() => document.activeElement?.id), "app-settings-game-panel", "host active tab retains normal navigation into its panel");
+    await alex.page.locator('#app-settings-modal [data-bs-dismiss="modal"]').click();
+    await alex.page.locator("#app-settings-modal").waitFor({ state: "hidden" });
+
     await spectatorDesktop.page.locator('[data-tab="spectators"]').click();
     await saveScreenshot(spectatorDesktop.page, "spectator-desktop.png", 1280, 800);
     await alex.page.setViewportSize({ width: 390, height: 844 });
     await alex.page.locator('[data-score-open]').click();
     await saveScreenshot(alex.page, "mobile-opponent-turn.png", 390, 844);
+    await alex.page.keyboard.press("Tab");
+    assert.equal(await scoreboard.isVisible(), true, "pointer-opened scoreboard stays open on Tab");
+    assert.equal(await alex.page.evaluate(() => document.activeElement?.matches("[data-score-close]")), true, "pointer-opened modal contains forward focus");
+    await alex.page.keyboard.press("Shift+Tab");
+    assert.equal(await scoreboard.isVisible(), true, "pointer-opened scoreboard stays open on Shift+Tab");
+    assert.equal(await alex.page.evaluate(() => document.activeElement?.matches("[data-score-close]")), true, "pointer-opened modal contains reverse focus");
     await alex.page.locator("[data-score-close]").click();
+    assert.equal(await alex.page.evaluate(() => document.activeElement?.matches("[data-score-open]")), true, "pointer dismissal restores Scoreboard focus");
     await spectatorMobile.page.locator('[data-tab="spectators"]').click();
     await saveScreenshot(spectatorMobile.page, "spectator-mobile.png", 390, 844);
 
@@ -212,7 +280,7 @@ async function main() {
     }
 
     assert.deepEqual(pageErrors, [], "browser pages report no uncaught JavaScript errors");
-    console.log(`room ${roomCode}: 2 players, 2 spectators; spin/letter miss and pass, successful solve, scoreboard, ping fallback, chat, and spectator controls passed`);
+    console.log(`room ${roomCode}: 2 players, 2 spectators; spin/letter miss and pass, successful solve, scoreboard Tab toggle/focus restoration, Shift+Tab, pointer focus trap, native/editable controls, modified Tab, host Settings navigation, ping fallback, chat, and spectator controls passed`);
     console.log(`screenshots: ${screenshotDir}`);
     for (const file of ["desktop-active-turn.png", "desktop-opponent-turn.png", "mobile-active-turn.png", "mobile-opponent-turn.png", "spectator-desktop.png", "spectator-mobile.png"]) {
       console.log(path.join(screenshotDir, file));

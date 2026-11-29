@@ -42,6 +42,7 @@ class FakeElement {
 
   append(...nodes: FakeElement[]) {
     nodes.forEach(node => {
+      if (node.parentElement) node.parentElement.children = node.parentElement.children.filter(child => child !== node);
       node.parentElement = this;
       this.children.push(node);
     });
@@ -70,7 +71,17 @@ class FakeElement {
   getAttribute(name: string) { return this.attrs[name] ?? null; }
   focus() { (globalThis as any).__doc.activeElement = this; }
   contains(node: any): boolean { return node === this || this.children.some(child => child.contains(node)); }
-  closest(selector: string) { return selector.includes("input") && this.tagName === "INPUT" ? this : null; }
+  isContentEditable = false;
+  closest(selector: string): FakeElement | null {
+    const matches = selector.split(",").some(part => {
+      if (["input", "textarea", "select", "dialog"].includes(part)) return this.tagName === part.toUpperCase();
+      if (part === ".modal") return this.classes.has("modal");
+      if (part.startsWith("[contenteditable]")) return this.attrs.contenteditable !== undefined && this.attrs.contenteditable !== "false";
+      const role = part.match(/^\[role='([^']+)'\]$/);
+      return role ? this.attrs.role === role[1] : false;
+    });
+    return matches ? this : this.parentElement?.closest(selector) ?? null;
+  }
   querySelector(selector: string): FakeElement | null {
     if (selector === "button" || selector === "[data-solve-form] button") {
       return this.children.find(child => child.tagName === "BUTTON") || null;
@@ -101,6 +112,8 @@ function createClient() {
   const solveButton = new FakeElement();
   solveButton.tagName = "BUTTON";
   nodes.get("[data-solve-form]")!.append(solveButton);
+  nodes.get("[data-score-modal]")!.hidden = true;
+  nodes.get("[data-score-modal]")!.setAttribute("role", "dialog");
   nodes.get("[data-score-modal]")!.append(nodes.get("[data-score-close]")!);
 
   const root = new FakeElement();
@@ -113,7 +126,7 @@ function createClient() {
     if (selector === "[data-panel]") return [nodes.get("[data-panel='chat']")!, nodes.get("[data-panel='spectators']")!];
     return [];
   };
-  root.contains = (node: any) => node === root || [...nodes.values()].some(item => item.contains(node));
+  root.contains = (node: any) => node === root || root.children.some(child => child.contains(node)) || [...nodes.values()].some(item => item.contains(node));
 
   const docListeners = new Map<string, Listener>();
   const document = {
@@ -244,25 +257,117 @@ test("masked phrase keeps punctuation visible and groups whole words for wrappin
   view.client.destroy();
 });
 
-test("Tab shortcut stays on the game board and its listener is removed on destroy", () => {
+function pressTab(view: ReturnType<typeof createClient>, target: FakeElement, changes: any = {}) {
+  const event = {
+    key: "Tab", shiftKey: false, altKey: false, ctrlKey: false, metaKey: false,
+    target, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; }, ...changes
+  };
+  view.docListeners.get("keydown")!(event);
+  return event;
+}
+
+test("Tab opens then closes the scoreboard, restoring focus and the selected panel", () => {
   const view = createClient();
   view.client.receiveState(state());
-  const handler = view.docListeners.get("keydown")!;
-  const press = (target: any, changes: any = {}) => {
-    const event: any = {
-      key: "Tab", shiftKey: false, altKey: false, ctrlKey: false, metaKey: false,
-      target, prevented: false, preventDefault() { this.prevented = true; }, ...changes
-    };
-    handler(event);
-    return event;
-  };
-  assert.equal(press(view.root).prevented, true);
+  const opener = view.nodes.get("[data-tab='spectators']")!;
+  opener.dispatch("click");
+  opener.focus();
+  assert.equal(pressTab(view, opener).defaultPrevented, true);
   assert.equal(view.nodes.get("[data-score-modal]")!.hidden, false);
-  assert.equal(press({ closest: () => ({}) }).prevented, false);
-  assert.equal(press(new FakeElement()).prevented, false);
-  view.nodes.get("[data-score-close]")!.dispatch("click");
-  assert.equal(press(view.root, { shiftKey: true }).prevented, false);
-  assert.equal(press(view.root, { ctrlKey: true }).prevented, false);
+  const close = view.nodes.get("[data-score-close]")!;
+  assert.equal(view.document.activeElement, close);
+  assert.equal(pressTab(view, close).defaultPrevented, true);
+  assert.equal(view.nodes.get("[data-score-modal]")!.hidden, true);
+  assert.equal(view.document.activeElement, opener);
+  assert.equal(opener.getAttribute("aria-selected"), "true");
   view.client.destroy();
   assert.equal(view.docListeners.has("keydown"), false);
+});
+
+test("pointer-opened modal retains focus containment and resets the Tab shortcut origin", () => {
+  const view = createClient();
+  view.client.receiveState(state());
+  const opener = view.nodes.get("[data-score-open]")!, close = view.nodes.get("[data-score-close]")!;
+  opener.focus();
+  pressTab(view, opener);
+  pressTab(view, close);
+  opener.dispatch("click");
+  assert.equal(pressTab(view, close).defaultPrevented, true);
+  assert.equal(view.nodes.get("[data-score-modal]")!.hidden, false);
+  assert.equal(view.document.activeElement, close);
+  assert.equal(pressTab(view, close, { shiftKey: true }).defaultPrevented, true);
+  assert.equal(view.nodes.get("[data-score-modal]")!.hidden, false);
+  pressTab(view, close, { key: "Escape" });
+  assert.equal(view.nodes.get("[data-score-modal]")!.hidden, true);
+  assert.equal(view.document.activeElement, opener);
+  view.client.destroy();
+});
+
+test("Shift+Tab navigates within a keyboard-opened modal without closing it", () => {
+  const view = createClient();
+  view.client.receiveState(state());
+  const close = view.nodes.get("[data-score-close]")!, extra = new FakeElement();
+  extra.tagName = "BUTTON";
+  view.nodes.get("[data-score-modal]")!.append(extra);
+  pressTab(view, view.root);
+  assert.equal(pressTab(view, close, { shiftKey: true }).defaultPrevented, true);
+  assert.equal(view.document.activeElement, extra);
+  assert.equal(view.nodes.get("[data-score-modal]")!.hidden, false);
+  pressTab(view, extra);
+  assert.equal(view.nodes.get("[data-score-modal]")!.hidden, true);
+  view.client.destroy();
+});
+
+test("text controls, editable descendants, other dialogs and modified Tab retain navigation", () => {
+  const view = createClient();
+  view.client.receiveState(state());
+  const modal = view.nodes.get("[data-score-modal]")!, close = view.nodes.get("[data-score-close]")!;
+  const excluded: FakeElement[] = [];
+  for (const tag of ["INPUT", "TEXTAREA", "SELECT"]) {
+    const input = new FakeElement(); input.tagName = tag; excluded.push(input);
+  }
+  for (const value of ["true", "", "plaintext-only"]) {
+    const editor = new FakeElement(), child = new FakeElement();
+    editor.setAttribute("contenteditable", value); editor.append(child); excluded.push(child);
+  }
+  const editor = new FakeElement(); editor.isContentEditable = true; excluded.push(editor);
+  const textbox = new FakeElement(); textbox.setAttribute("role", "textbox"); excluded.push(textbox);
+  for (const role of ["dialog", "alertdialog"]) {
+    const dialog = new FakeElement(), button = new FakeElement();
+    dialog.setAttribute("role", role); dialog.append(button); excluded.push(button);
+  }
+  const dialog = new FakeElement(); dialog.tagName = "DIALOG"; excluded.push(dialog);
+  const bootstrapModal = new FakeElement(); bootstrapModal.classList.add("modal"); excluded.push(bootstrapModal);
+  // First attach excluded targets to the board, then to the open scoreboard.
+  // This checks both opening and closing guards, including nested foreign dialogs.
+  for (const container of [view.root, modal]) {
+    if (container === modal) pressTab(view, view.root);
+    for (const target of excluded) {
+      let ancestor = target;
+      while (ancestor.parentElement && ancestor.parentElement !== view.root) ancestor = ancestor.parentElement;
+      container.append(ancestor);
+      assert.equal(pressTab(view, target).defaultPrevented, false);
+    }
+    for (const modifier of ["altKey", "ctrlKey", "metaKey", "defaultPrevented"]) {
+      const target = container === modal ? close : view.root;
+      const event = pressTab(view, target, { [modifier]: true });
+      assert.equal(event.defaultPrevented, modifier === "defaultPrevented");
+    }
+    assert.equal(modal.hidden, container !== modal);
+  }
+  view.client.destroy();
+});
+
+test("Tab shortcut leaves outside focus and board Shift+Tab alone and cleans up an open modal", () => {
+  const view = createClient();
+  view.client.receiveState(state());
+  assert.equal(pressTab(view, new FakeElement()).defaultPrevented, false);
+  assert.equal(pressTab(view, view.root, { shiftKey: true }).defaultPrevented, false);
+  const opener = view.nodes.get("[data-tab='chat']")!;
+  opener.focus(); pressTab(view, opener);
+  view.client.destroy();
+  assert.equal(view.docListeners.has("keydown"), false);
+  assert.equal(view.nodes.get("[data-score-modal]")!.hidden, true);
+  assert.equal(view.document.activeElement, opener);
+  assert.equal(view.document.body.classList.contains("modal-open"), false);
 });
