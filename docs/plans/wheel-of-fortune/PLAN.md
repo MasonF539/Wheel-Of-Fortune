@@ -46,12 +46,13 @@ Append-only. A reversal is a new entry superseding the old, never an edit.
 | 7 | Follow current GameHub SDK contracts when Egyptian War differs. | The reference source is older than GameHub’s pinned release. | defaulted |
 | 8 | Show Scoreboard as a panel tab and support the keyboard Tab key in the game. | The user wants both, despite GameHub reserving Tab in configurable shortcuts. | user |
 | 9 | Place connection status in a right-aligned ping tab in the scoreboard. | Match the user’s requested layout. | user |
+| 10 | Show scoreboard as a pop-up with ping inside; pin player cards left and the chat/spectators/scoreboard panel right below letter controls. Highlight the active player card; remove turn labels and the footer. | User supplied a reference image and layout changes, superseding the earlier ping placement. | user |
 
 ## Spec
 
 A plan with visible work lists its agreed mockups under “Mockups” (path, screen/state, size) instead of describing the look in prose.
 
-Players take individual turns and compete for their own scores. Show a Scoreboard tab beside Chat and Spectators, move the connection status from the game view into the scoreboard as a right-aligned ping tab, and support the keyboard Tab key as a game-only shortcut; GameHub does not permit Tab as a configurable shortcut. Provide chat using GameHub’s shared services.
+Players take individual turns and compete for their own scores. Show a Scoreboard tab beside Chat and Spectators, show per-player ping on the right within a scoreboard pop-up, and support the keyboard Tab key as a game-only shortcut; GameHub does not permit Tab as a configurable shortcut. Provide chat using GameHub’s shared services.
 
 The settled design, grown as decisions land. Bar: a fresh agent with no conversation
 history can implement from this section alone — behavior, boundaries, edge cases,
