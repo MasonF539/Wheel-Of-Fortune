@@ -199,7 +199,7 @@ Filled by Stage 3. One row per worker brief.
 | # | Objective | Ownership boundary | Lane | Session id | Validation | Status |
 |---|-----------|--------------------|------|-----------|------------|--------|
 | T1 | tricky: Package, server rules and integration | Starter files, src/, server tests, package metadata and docs | standard / gpt-6-luna | wc-4f58d93c2ed6-worker-3 (retry, xhigh effort) | Node 24 npm install, check, test, pack dry-run | done |
-| T2 | tricky: Game board and browser tests | public/ and browser tests | standard / gpt-6-luna (Claude unavailable) | wc-4f58d93c2ed6-worker-7 (recovery, heavy) | Node 24 npm check and browser tests | in progress |
+| T2 | tricky: Game board and browser tests | public/ and browser tests | standard / gpt-6-luna (Claude unavailable) | wc-4f58d93c2ed6-worker-8 (retry, heavy xhigh) | Node 24 npm check and browser tests | in progress |
 
 Session id = the `thread_id` of a `codex exec` lane, so remediation can resume it.
 
@@ -227,3 +227,5 @@ Build accepted: approval 2f269356-4532-46f5-9857-6a196b863a6a
 - 2026-11-29 — T2 retry stopped after a further client harness failure; corrected assertions remain unverified. Fresh retry clarifies the per-attempt gate and raises effort to xhigh.
 
 - 2026-11-29 — T2 browser gate failed twice, exposing modal CSS interference; worker then hit a workspace credit limit while preparing its report. Stopped the quiet session and replaced it in its existing worktree at Heavy after sharpening the recovery brief.
+
+- 2026-11-29 — T2 recovery failed its browser gate twice, with a synchronized solve assertion and visible mockup differences; sharpened the retry brief and raised Heavy effort to xhigh.
