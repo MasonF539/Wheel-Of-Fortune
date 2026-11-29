@@ -26,6 +26,8 @@ On a turn, the player may spin or submit a complete solution. A spin randomly aw
 
 When all letters have been revealed, the game ends with the current high score. There are no teams, purchases, special vowel rules, or multiple rounds. The final state shows the phrase, scores, and all eligible high-scoring winners.
 
+If every player is permanently removed, the game completes without a winner and GameHub finishes the session immediately. Once a result has been established, later disconnect or removal callbacks do not change its scores or winner during the result display.
+
 ## Hidden information and spectators
 
 All viewers see category, masked phrase, revealed letters, guesses, player status, scores, current player, phase, and result. The answer is held in server state and is absent from public state and event payloads until completion. Spectators can follow but cannot act. GameHub controls room entry and spectator membership.

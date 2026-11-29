@@ -25,11 +25,11 @@ The engine stores the phrase and category, room-order players, scores, connectio
 
 ## Timers, pause, and completion
 
-The only game timer is the 15-second completed-result display. It starts after broadcast, uses the SDK context clock to account for elapsed time, pauses with the session, resumes with remaining duration, and is cleared on disposal. `finish` is called with a single winner ID only for a sole winner; ties and no-winner completions use `winnerId: null`. There is no game-level busy lock or turn timer.
+The ordinary win or tie display uses a 15-second timer. It starts after broadcast, uses the SDK context clock to account for elapsed time, pauses with the session, resumes with remaining duration, and is cleared on disposal. If every player is permanently removed, the session broadcasts the no-winner result and finishes immediately. `finish` is called with a single winner ID only for a sole winner; ties and no-winner completions use `winnerId: null`. There is no game-level busy lock or turn timer.
 
 ## Reconnects, removal, and host lifecycle
 
-Disconnecting the active player clears their pending spin and selects the next connected player. If all players are temporarily offline, the current turn is null and the session waits; the first returning eligible player begins a fresh turn. Reconnection can remap a member ID while preserving score, room order, and turn identity. Permanent removal retains the player's displayed score and marks them as having left, excludes them from winning, and advances an active turn. Removing all players completes without a winner. Pause and resume follow the SDK lifecycle, and actions are rejected while paused or after completion.
+Disconnecting the active player clears their pending spin and selects the next connected player. If all players are temporarily offline, the current turn is null and the session waits; the first returning eligible player begins a fresh turn. Reconnection can remap a member ID while preserving score, room order, and turn identity. Permanent removal retains the player's displayed score and marks them as having left, excludes them from winning, and advances an active turn. Removing all players completes without a winner. Disconnect, reconnect, and removal callbacks during a completed result display do not revise its winner or scores. Pause and resume follow the SDK lifecycle, and actions are rejected while paused or after completion.
 
 ## SDK and platform integration
 

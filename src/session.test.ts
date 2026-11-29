@@ -19,6 +19,7 @@ function harness() {
   const members = initial.map(member => ({ ...member }));
   const events: GameEvent[] = [];
   const finishes: GameCompletion[] = [];
+  const randomBounds: number[] = [];
   let broadcasts = 0;
   let now = 0;
   const context: GameSessionContext = {
@@ -28,13 +29,14 @@ function harness() {
     emitEvent: event => events.push(event),
     finish: completion => finishes.push(completion),
     now: () => now,
-    randomInteger: max => max === 22 ? 0 : 1
+    randomInteger: max => { randomBounds.push(max); return max === 22 ? 0 : 1; }
   };
   return {
     session: new WheelOfFortuneSession(context, {}),
     members,
     events,
     finishes,
+    randomBounds,
     broadcasts: () => broadcasts,
     advance: (milliseconds: number) => { now += milliseconds; }
   };
@@ -69,10 +71,12 @@ const gameState = (h: Harness) => {
 test("session uses server randomness and publishes no hidden phrase in state or events", () => {
   const h = harness();
   h.session.start();
+  assert.deepEqual(h.randomBounds, [22]);
   assert.equal(publicState(h).maskedPhrase, "______ ____ ______");
   assert.equal("phrase" in (h.session.getPublicState({ memberId: "a", role: "player" }) as object), false);
   assert.equal(h.session.handleAction("a", { type: "spin", payload: 999 }).success, true);
   assert.equal(publicState(h).pendingSpin, 500);
+  assert.deepEqual(h.randomBounds, [22, 4]);
   assert.equal(h.session.handleAction("a", { type: "guess-letter", payload: "g" }).success, true);
   assert.equal(h.events[0]?.type, "spin-result");
   assert.equal(h.events.some(event => JSON.stringify(event).includes("Golden Gate Bridge")), false);
@@ -113,9 +117,19 @@ test("spectator, out-of-turn, paused, malformed, and duplicate actions do not mu
   assert.equal(h.session.handleAction("a", { type: "spin" }).success, false);
   assert.equal(gameState(h), before);
   h.session.resume();
-  assert.equal(h.session.handleAction("a", { type: "spin", payload: -1 }).success, false);
+  const eventsBeforeUnsupported = h.events.length;
+  const broadcastsBeforeUnsupported = h.broadcasts();
+  assert.equal(h.session.handleAction("a", { type: "buy-vowel" }).success, false);
   assert.equal(gameState(h), before);
-  assert.equal(h.session.handleAction("a", { type: "spin" }).success, true);
+  assert.equal(h.events.length, eventsBeforeUnsupported);
+  assert.equal(h.broadcasts(), broadcastsBeforeUnsupported);
+  assert.equal(h.session.handleAction("a", { type: "spin", payload: -1 }).success, true);
+  assert.equal(publicState(h).pendingSpin, 500);
+  const pendingSpinState = gameState(h);
+  const eventsBeforeMalformed = h.events.length;
+  assert.equal(h.session.handleAction("a", { type: "guess-letter", payload: "gg" }).success, false);
+  assert.equal(gameState(h), pendingSpinState);
+  assert.equal(h.events.length, eventsBeforeMalformed);
   assert.equal(h.session.handleAction("a", { type: "guess-letter", payload: "g" }).success, true);
   const afterGuess = gameState(h);
   assert.equal(h.session.handleAction("a", { type: "spin" }).success, true);
@@ -155,7 +169,8 @@ test("all disconnected players retain the game and a returning player starts a f
   assert.equal(h.session.handleAction("b", { type: "solve", payload: "Golden Gate Bridge" }).success, true);
 });
 
-test("permanent removal retains score, skips the player, and completes without winners when all leave", () => {
+test("permanent removal retains score, skips the player, and completes without winners when all leave", t => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
   const h = harness();
   h.session.handleAction("a", { type: "spin" });
   h.session.memberRemoved("a");
@@ -166,6 +181,30 @@ test("permanent removal retains score, skips the player, and completes without w
   h.session.memberRemoved("c");
   assert.equal(publicState(h, "s", "spectator").phase, "complete");
   assert.deepEqual(publicState(h, "s", "spectator").result?.winnerIds, []);
+  assert.equal(h.finishes.length, 1);
+  assert.equal(h.finishes[0]?.winnerId, null);
+  assert.equal(h.finishes[0]?.reason, "All players left. No winner.");
+  const paused = harness();
+  paused.session.pause();
+  paused.session.memberRemoved("a");
+  paused.session.memberRemoved("b");
+  paused.session.memberRemoved("c");
+  assert.equal(paused.finishes.length, 1);
+  assert.equal(paused.session.resume().success, false);
+  t.mock.timers.tick(15_000);
+  assert.equal(paused.finishes.length, 1);
+});
+
+test("disconnects and removals during the result display do not rewrite the completed result", () => {
+  const h = harness();
+  assert.equal(h.session.handleAction("a", { type: "solve", payload: "Golden Gate Bridge" }).success, true);
+  const before = gameState(h);
+  h.members[0]!.isConnected = false;
+  h.session.memberDisconnected("a");
+  h.session.memberRemoved("a");
+  assert.equal(gameState(h), before);
+  assert.equal(publicState(h).result?.winnerIds[0], "a");
+  assert.equal(publicState(h).players[0]?.hasLeft, false);
 });
 
 test("the completed result stays public until the actual 15-second timer expires", t => {
@@ -207,7 +246,12 @@ test("disposal clears the completion timer and rejects later actions", t => {
   t.mock.timers.enable({ apis: ["setTimeout"] });
   const h = harness();
   h.session.handleAction("a", { type: "solve", payload: "Golden Gate Bridge" });
+  const broadcastsBeforeDispose = h.broadcasts();
   h.session.dispose();
+  h.session.memberDisconnected("a");
+  h.session.memberReconnected("a");
+  assert.equal(h.session.memberRemoved("a").success, false);
+  assert.equal(h.broadcasts(), broadcastsBeforeDispose);
   t.mock.timers.tick(15_000);
   assert.equal(h.finishes.length, 0);
   assert.equal(h.session.handleAction("b", { type: "solve", payload: "anything" }).success, false);
