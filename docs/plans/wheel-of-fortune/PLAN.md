@@ -207,3 +207,5 @@ Free-form running notes: deviations discovered mid-implementation, scope events,
 anything a future session needs that fits nowhere above.
 
 Ready check: session service reachable; Codex preflight passed; session list reports no project tool problems.
+
+Build accepted: approval 2f269356-4532-46f5-9857-6a196b863a6a
