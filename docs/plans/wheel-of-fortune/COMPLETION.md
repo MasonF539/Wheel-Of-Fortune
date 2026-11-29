@@ -71,3 +71,14 @@ The original GameHub package-verification command cannot pass with its required 
 
 `public/client.js:39` corrects guidance and toggles the scoreboard from either opening method; `public/style.css:910` scopes host Settings label and dimming to the mounted game. Independent Node 24 install/check/test/pack and live two-player/two-spectator browser exercise passed. See `reports/R1A.md` for command output and mockup screenshots. The unmodified GameHub package verification gap remains; see `reports/R1B.md`.
 
+
+### Fresh local `.tgz` installation re-check
+
+On the integrated tree at `056dc3f`, `npm pack --pack-destination /tmp/wof-final-archive` under Node 24/npm 11 exited 0 and produced `masonf539-wheel-of-fortune-0.1.0.tgz` (16 files, SHA-1 `551200b843c0fb2ee405448a121343460c19e9ba`). A fresh disposable checkout of GameHub `17be8e606ed710af7e87299ad2a3348054d820b0` copied that tarball into `vendor/`, ran `npm install --save-exact ./vendor/masonf539-wheel-of-fortune-0.1.0.tgz`, and added `@masonf539/wheel-of-fortune` to `gamePackages` in its `gamehub.config.json`. Install and `npm run build` exited 0. The install recorded `file:vendor/masonf539-wheel-of-fortune-0.1.0.tgz` in the disposable checkout's dependencies. The original `npm run verify:packages` exited 1 with:
+
+```text
+AssertionError [ERR_ASSERTION]: @masonf539/wheel-of-fortune must be an exact version in GameHub dependencies.
+actual: 'file:vendor/masonf539-wheel-of-fortune-0.1.0.tgz'
+```
+
+The original verifier's exact-semver assertion runs before its `npm pack <name>@<version>` registry resolution and artifact checks. A scratch copy at `/tmp/wheel-of-fortune-t2/verify-local-artifacts.mjs` substituted only Wheel's version and local tarball path and ran the remaining script unchanged against this fresh checkout; exit 0: `Verified the GameHub SDK artifact and 2 configured game package(s).` This establishes that the `.tgz` installs and passes those artifact checks, while the original registry-version gate remains unpassed. Logs: `/tmp/wof-final-pack.log`, `/tmp/wof-user-install.log`, `/tmp/wof-user-build.log`, `/tmp/wof-user-verify.log`.
