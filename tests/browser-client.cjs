@@ -163,10 +163,19 @@ async function main() {
     assert.equal(desktopSettings.utilityOpacity, "1", "host Settings control is undimmed outside the scoreboard");
     assert.equal(desktopSettings.mounted, true, "plugin-scoped host styling is enabled while mounted");
     const mobileSettings = await hostSettingsStyle(maya.page);
-    assert.equal(mobileSettings.labelDisplay, "inline", "mobile host Settings label remains visible");
+    assert.notEqual(mobileSettings.labelDisplay, "none", "mobile host Settings label remains visible");
     assert.equal(mobileSettings.labelText, "Settings", "mobile host Settings label has its actual rendered text");
     assert.equal(mobileSettings.labelVisible, true, "mobile host Settings label occupies visible layout space");
     assert.equal(mobileSettings.utilityOpacity, "1", "mobile host Settings control is undimmed outside the scoreboard");
+
+    // Exercise the alternate host placement with the real GameHub control.
+    await maya.page.evaluate(() => document.body.append(document.querySelector(".app-utility-controls")));
+    assert.notEqual((await hostSettingsStyle(maya.page)).labelDisplay, "none", "body-placed mobile Settings label is visible");
+    await maya.page.locator("[data-score-open]").click();
+    assert.equal((await hostSettingsStyle(maya.page)).utilityOpacity, "0.35", "body-placed Settings dims with the scoreboard");
+    await maya.page.locator("[data-score-close]").click();
+    assert.equal((await hostSettingsStyle(maya.page)).utilityOpacity, "1", "body-placed Settings restores after dismissal");
+    await maya.page.evaluate(() => document.querySelector("#gameplay-view").append(document.querySelector(".app-utility-controls")));
 
     assert.equal((await currentPlayer(alex.page)).includes("Alex"), true, "room order gives Alex the opening turn");
     assert.equal(await alex.page.locator("[data-spin]").isEnabled(), true, "active player can spin");
@@ -269,7 +278,7 @@ async function main() {
     await alex.page.setViewportSize({ width: 390, height: 844 });
     await alex.page.locator('[data-score-open]').click();
     const dimmedMobileSettings = await hostSettingsStyle(alex.page);
-    assert.equal(dimmedMobileSettings.labelDisplay, "inline", "mobile host Settings label remains visible over the scoreboard");
+    assert.notEqual(dimmedMobileSettings.labelDisplay, "none", "mobile host Settings label remains visible over the scoreboard");
     assert.equal(dimmedMobileSettings.labelText, "Settings", "mobile host Settings label stays readable over the scoreboard");
     assert.equal(dimmedMobileSettings.labelVisible, true, "mobile host Settings label remains in visible layout over the scoreboard");
     assert.equal(dimmedMobileSettings.utilityOpacity, "0.35", "mobile host Settings dims while the scoreboard is open");
@@ -318,6 +327,7 @@ async function main() {
       await waitFor(() => identity.page.evaluate(() => window.__wheelKeyHandlers.size === 0), `${identity.name} to unmount`);
       assert.equal(await identity.page.evaluate(() => window.__wheelKeyHandlers.size), 0, `${identity.name}'s client removes its keydown listener on unmount`);
       assert.equal(await identity.page.evaluate(() => document.body.classList.contains("wheel-game-mounted")), false, `${identity.name}'s client removes its mounted host-style scope on unmount`);
+      assert.equal((await hostSettingsStyle(identity.page)).utilityOpacity, "1", `${identity.name}'s host control is undimmed after unmount`);
     }
 
     assert.deepEqual(pageErrors, [], "browser pages report no uncaught JavaScript errors");

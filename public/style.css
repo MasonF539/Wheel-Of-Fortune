@@ -909,16 +909,19 @@
 }
 
 /* The host injects this stylesheet only while this game is mounted. */
-body.wheel-game-mounted > .app-utility-controls .app-settings-label {
+body.wheel-game-mounted > .app-utility-controls .app-settings-label,
+body.wheel-game-mounted #gameplay-view > .app-utility-controls .app-settings-label {
   display: inline !important;
 }
 
-body.wheel-game-mounted.wheel-scoreboard-open > .app-utility-controls {
+body.wheel-game-mounted.wheel-scoreboard-open > .app-utility-controls,
+body.wheel-game-mounted.wheel-scoreboard-open #gameplay-view > .app-utility-controls {
   opacity: 0.35;
 }
 
 @media (max-width: 575.98px) {
-  body.wheel-game-mounted > .app-utility-controls .app-settings-button {
+  body.wheel-game-mounted > .app-utility-controls .app-settings-button,
+  body.wheel-game-mounted #gameplay-view > .app-utility-controls .app-settings-button {
     width: auto !important;
     padding-inline: 0.75rem !important;
   }
