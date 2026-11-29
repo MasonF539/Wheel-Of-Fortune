@@ -198,7 +198,7 @@ Filled by Stage 3. One row per worker brief.
 
 | # | Objective | Ownership boundary | Lane | Session id | Validation | Status |
 |---|-----------|--------------------|------|-----------|------------|--------|
-| T1 | tricky: Package, server rules and integration | Starter files, src/, server tests, package metadata and docs | standard / gpt-6-luna | pending | Node 24 npm install, check, test, pack dry-run | pending |
+| T1 | tricky: Package, server rules and integration | Starter files, src/, server tests, package metadata and docs | standard / gpt-6-luna | wc-4f58d93c2ed6-worker | Node 24 npm install, check, test, pack dry-run | in progress |
 | T2 | tricky: Game board and browser tests | public/ and browser tests | standard / claude-sonnet-5-5 | pending | Node 24 npm check and browser tests | pending |
 
 Session id = the `thread_id` of a `codex exec` lane, so remediation can resume it.
