@@ -2,7 +2,7 @@
 
 ## Implementation scope
 
-This package implements the Wheel of Fortune GameHub plugin, authoritative rules, server session lifecycle, package identity, and server tests. The browser board is retained from the tracked starter as scaffolding for T2 and is not the final client implementation.
+This package implements the Wheel of Fortune GameHub plugin, authoritative rules, server session lifecycle, package identity, and server tests. The browser board is implemented in `public/` with responsive desktop/mobile layouts based on the approved v22 mockups; browser behavior validation and actual-room integration remain incomplete, as recorded in the T2 report.
 
 ## Source map
 
@@ -12,8 +12,9 @@ This package implements the Wheel of Fortune GameHub plugin, authoritative rules
 | Rules, state transitions, phrase list | [src/engine.ts](../src/engine.ts) |
 | Session actions, lifecycle, countdown | [src/session.ts](../src/session.ts) |
 | Plugin export | [src/index.ts](../src/index.ts) |
+| Board markup, client behavior, responsive styles | [public/template.html](../public/template.html), [public/client.js](../public/client.js), [public/style.css](../public/style.css) |
 | Server rules tests | [src/engine.test.ts](../src/engine.test.ts), [src/session.test.ts](../src/session.test.ts) |
-| Browser scaffold, to be replaced | [public/client.js](../public/client.js), [public/template.html](../public/template.html), [public/style.css](../public/style.css) |
+| Client behavior tests | [src/client.test.ts](../src/client.test.ts) |
 
 ## Authoritative state and viewer-safe state
 
@@ -21,7 +22,11 @@ The engine stores the phrase and category, room-order players, scores, connectio
 
 ## Actions and validation
 
-`spin` accepts no client-selected result: the session uses the GameHub server random source to choose one of four point values. The following `guess-letter` action accepts one ASCII letter not previously guessed. A correct guess scores each occurrence and retains the turn; a miss advances to the next connected, nonremoved player. `solve` accepts a nonempty phrase of at most 120 characters; comparison trims outer whitespace and ignores case. Correct solutions add 1,000 points and finish; incorrect solutions pass the turn. The engine rejects spectators, disconnected/removed members, noncurrent players, wrong phases, malformed values, duplicates, and unsupported actions without changing state.
+`spin` accepts no client-selected result: the session uses the GameHub server random source to choose one of four point values. The following `guess-letter` action accepts one ASCII letter not previously guessed. A correct guess scores each occurrence and retains the turn; a miss advances to the next connected, nonremoved player. `solve` accepts a nonempty phrase of at most 120 characters; comparison trims outer whitespace and ignores case. Correct solutions add 1,000 points and finish; incorrect solutions pass the turn. The engine rejects spectators, disconnected members, noncurrent players, wrong phases, malformed values, duplicates, and unsupported actions without changing state.
+
+## Browser client
+
+The client renders the masked puzzle, player score cards, phase-aware spin/letter/solve controls, the latest spin result, and the completed outcome. Chat messages and spectator lists arrive through GameHub platform events; outgoing messages use the shared `sendChat` service. The scoreboard uses a Bootstrap-style modal, displays only supplied finite ping values, and otherwise renders the separated-plug fallback. Opening and closing restore focus, and the Tab shortcut is limited to the game root and its listener is removed on destroy. Client behavior tests were added, but the current test gate failed twice; the failures and stopping point are documented in the T2 report.
 
 ## Timers, pause, and completion
 
@@ -33,12 +38,8 @@ Disconnecting the active player clears their pending spin and selects the next c
 
 ## SDK and platform integration
 
-The package uses `@masonf539/game-sdk` 1.0.1 for development and declares the template-compatible peer range `^1.0.1 || ^1.1.0-beta.0`. The manifest enables GameHub chat, allows 2–8 players, and uses the embedded client contract. Room membership, spectators, random values, events, state broadcasts, finish, and lifecycle all use SDK callbacks. The SDK does not expose per-player ping measurements, so the client must use supplied real measurements when available and otherwise show the specified fallback. No platform changes are included.
+The package uses `@masonf539/game-sdk` 1.0.1 for development and declares the template-compatible peer range `^1.0.1 || ^1.1.0-beta.0`. The manifest enables GameHub chat, allows 2–8 players, and uses the embedded client contract. Room membership, spectators, random values, events, state broadcasts, finish, and lifecycle all use SDK callbacks. The SDK does not expose per-player ping measurements, so the client uses the latest real value if supplied in its launch/member data and otherwise shows the specified fallback. No platform changes are included.
 
-## Verification
+## Verification status
 
-Engine tests cover spin scoring, missed turns, solutions, privacy, invalid actions, reconnects, removal eligibility, and completion. Session tests cover package manifest validation, use of server randomness, public state privacy, role/turn checks, pause, reconnect, and disposal. Required commands and their captured output are recorded in `docs/plans/wheel-of-fortune/reports/T1.md`. The locally packed GameHub install and browser integration are outside this task's validation commands.
-
-## Known limitations and unresolved decisions
-
-The public client remains starter scaffolding until T2. The SDK has no per-player ping telemetry, so ping values can only be displayed if GameHub supplies them through client-visible member data.
+Server tests and package verification were recorded in the T1 report. T2's Node 24 install and type check passed; its new `npm test` gate failed twice, so the worker stop rule prevented further validation. The disposable GameHub build, package verifier, actual-room exercise, and screenshot comparison were not run. See [T2 report](plans/wheel-of-fortune/reports/T2.md) for commands, outputs, and environment details.
