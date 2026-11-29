@@ -199,7 +199,7 @@ Filled by Stage 3. One row per worker brief.
 | # | Objective | Ownership boundary | Lane | Session id | Validation | Status |
 |---|-----------|--------------------|------|-----------|------------|--------|
 | T1 | tricky: Package, server rules and integration | Starter files, src/, server tests, package metadata and docs | standard / gpt-6-luna | wc-4f58d93c2ed6-worker-3 (retry, xhigh effort) | Node 24 npm install, check, test, pack dry-run | done |
-| T2 | tricky: Game board and browser tests | public/ and browser tests | standard / gpt-6-luna (Claude unavailable) | wc-4f58d93c2ed6-worker-8 (retry, heavy xhigh) | Node 24 npm check and browser tests | in progress |
+| T2 | tricky: Game board and browser tests | public/ and browser tests | standard / gpt-6-luna (Claude unavailable) | wc-4f58d93c2ed6-worker-9 (retry, critical) | Node 24 npm check and browser tests | in progress |
 
 Session id = the `thread_id` of a `codex exec` lane, so remediation can resume it.
 
@@ -231,3 +231,5 @@ Build accepted: approval 2f269356-4532-46f5-9857-6a196b863a6a
 - 2026-11-29 — T2 recovery failed its browser gate twice, with a synchronized solve assertion and visible mockup differences; sharpened the retry brief and raised Heavy effort to xhigh.
 
 - 2026-11-29 — T2 Heavy xhigh review found Tab traps focus in scoreboard instead of closing it as required; requested approval through the lead before a Critical escalation. The live-room exercise otherwise passed; GameHub package verification still rejects the local archive.
+
+- 2026-11-29 — Lead authorized continuation of corrected T2 attempt; Critical worker dispatched. Supplemental copy of GameHub artifact verifier passed on the local archive with only Wheel dependency resolution adapted; unmodified verify:packages remains incompatible with file: dependencies.
