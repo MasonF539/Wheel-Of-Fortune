@@ -176,12 +176,14 @@ async function main() {
     for (const letter of ["Q", "Z"]) {
       if ((await currentPlayer(alex.page)).includes("Maya")) break;
       await alex.page.locator("[data-spin]").click();
+      assert.equal(await alex.page.locator("[data-helper]").innerText(), "Choose any unused letter; solve after your guess.");
       await alex.page.getByRole("button", { name: `Guess ${letter}`, exact: true }).click();
       await waitFor(() => alex.page.getByRole("button", { name: `${letter}, already guessed`, exact: true }).count(), "the guessed letter to resolve");
     }
     assert.equal((await currentPlayer(alex.page)).includes("Maya"), true, "a missed guess passes the turn");
     assert.equal(await maya.page.locator("[data-spin]").isEnabled(), true, "the next player receives control");
     assert.equal(await alex.page.locator("[data-spin]").isDisabled(), true, "the previous player loses control");
+    assert.equal(await maya.page.locator("[data-helper]").innerText(), "Spin to guess a letter, or solve the phrase now.");
     await saveScreenshot(maya.page, "mobile-active-turn.png", 390, 844);
 
     // The live SDK does not supply player pings, so the scoreboard must show
@@ -200,7 +202,7 @@ async function main() {
     await checkEditableTabs(alex.page, "[data-score-modal] .modal-body");
     await alex.page.locator("[data-score-close]").focus();
     await alex.page.keyboard.press("Tab");
-    assert.equal(await scoreboard.isHidden(), true, "plain Tab closes a Tab-opened scoreboard");
+    assert.equal(await scoreboard.isHidden(), true, "plain Tab closes the scoreboard");
     assert.equal(await alex.page.evaluate(() => document.activeElement?.dataset.tab), "chat", "Tab close restores the opener's focus");
     await alex.page.keyboard.press("Tab");
     await scoreboard.waitFor({ state: "visible" });
@@ -237,10 +239,11 @@ async function main() {
     await alex.page.locator('[data-score-open]').click();
     await saveScreenshot(alex.page, "mobile-opponent-turn.png", 390, 844);
     await alex.page.keyboard.press("Tab");
-    assert.equal(await scoreboard.isVisible(), true, "pointer-opened scoreboard stays open on Tab");
-    assert.equal(await alex.page.evaluate(() => document.activeElement?.matches("[data-score-close]")), true, "pointer-opened modal contains forward focus");
+    assert.equal(await scoreboard.isHidden(), true, "plain Tab closes a pointer-opened scoreboard");
+    await alex.page.locator("[data-score-open]").click();
+    await scoreboard.waitFor({ state: "visible" });
     await alex.page.keyboard.press("Shift+Tab");
-    assert.equal(await scoreboard.isVisible(), true, "pointer-opened scoreboard stays open on Shift+Tab");
+    assert.equal(await scoreboard.isVisible(), true, "Shift+Tab keeps a pointer-opened scoreboard open");
     assert.equal(await alex.page.evaluate(() => document.activeElement?.matches("[data-score-close]")), true, "pointer-opened modal contains reverse focus");
     await alex.page.locator("[data-score-close]").click();
     assert.equal(await alex.page.evaluate(() => document.activeElement?.matches("[data-score-open]")), true, "pointer dismissal restores Scoreboard focus");
@@ -280,7 +283,7 @@ async function main() {
     }
 
     assert.deepEqual(pageErrors, [], "browser pages report no uncaught JavaScript errors");
-    console.log(`room ${roomCode}: 2 players, 2 spectators; spin/letter miss and pass, successful solve, scoreboard Tab toggle/focus restoration, Shift+Tab, pointer focus trap, native/editable controls, modified Tab, host Settings navigation, ping fallback, chat, and spectator controls passed`);
+    console.log(`room ${roomCode}: 2 players, 2 spectators; spin/letter miss and pass, successful solve, scoreboard Tab close regardless of opener, focus restoration, Shift+Tab, focus containment, native/editable controls, modified Tab, host Settings navigation, ping fallback, chat, and spectator controls passed`);
     console.log(`screenshots: ${screenshotDir}`);
     for (const file of ["desktop-active-turn.png", "desktop-opponent-turn.png", "mobile-active-turn.png", "mobile-opponent-turn.png", "spectator-desktop.png", "spectator-mobile.png"]) {
       console.log(path.join(screenshotDir, file));

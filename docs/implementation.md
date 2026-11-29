@@ -47,11 +47,10 @@ spin/letter/solve controls, chat, and spectator updates. It sends actions throug
 they do not change GameHub's own modal dialogs.
 
 The scoreboard opens as a modal from the shared panel, moves focus to its close button,
-restores focus on dismissal, and marks the scoreboard panel as selected. Opening it with plain
-Tab from the game board enables plain Tab to close it again. Pointer-opened scoreboards keep
-normal modal focus containment; Shift+Tab navigates within either modal without closing it.
-The shortcut is registered only while mounted. Modified or already-handled keystrokes,
-text/editable targets, other dialogs, and targets outside the game retain normal navigation.
+restores focus on dismissal, and marks the scoreboard panel as selected. Plain Tab closes the scoreboard regardless of how it was opened; Shift+Tab navigates within
+the modal without closing it. The shortcut is registered only while mounted. Modified or
+already-handled keystrokes, text/editable targets, other dialogs, and targets outside the game
+retain normal navigation.
 
 The scoreboard displays a finite `pingMs` value if the host includes one in player data. The
 pinned GameHub SDK's `GameMember` type has no ping field or per-player ping event, so the normal

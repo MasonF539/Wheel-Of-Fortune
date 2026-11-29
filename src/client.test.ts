@@ -245,6 +245,15 @@ test("reveal count uses tile positions including masked letters", () => {
   assert.equal(view.nodes.get("[data-revealed]")!.textContent, "0 of 5 revealed");
 });
 
+test("helper explains solving before a spin and after a guessed letter", () => {
+  const view = createClient();
+  view.client.receiveState(state());
+  assert.equal(view.nodes.get("[data-helper]")!.textContent, "Spin to guess a letter, or solve the phrase now.");
+  view.client.receiveState(state({ pendingSpin: 400 }));
+  assert.equal(view.nodes.get("[data-helper]")!.textContent, "Choose any unused letter; solve after your guess.");
+  view.client.destroy();
+});
+
 test("masked phrase keeps punctuation visible and groups whole words for wrapping", () => {
   const view = createClient();
   view.client.receiveState(state({ maskedPhrase: "___'__ ___" }));
@@ -269,6 +278,7 @@ function pressTab(view: ReturnType<typeof createClient>, target: FakeElement, ch
 test("Tab opens then closes the scoreboard, restoring focus and the selected panel", () => {
   const view = createClient();
   view.client.receiveState(state());
+  assert.equal(view.nodes.get("[data-helper]")!.textContent, "Spin to guess a letter, or solve the phrase now.");
   const opener = view.nodes.get("[data-tab='spectators']")!;
   opener.dispatch("click");
   opener.focus();
@@ -284,7 +294,7 @@ test("Tab opens then closes the scoreboard, restoring focus and the selected pan
   assert.equal(view.docListeners.has("keydown"), false);
 });
 
-test("pointer-opened modal retains focus containment and resets the Tab shortcut origin", () => {
+test("plain Tab closes a pointer-opened scoreboard while Shift+Tab keeps it open", () => {
   const view = createClient();
   view.client.receiveState(state());
   const opener = view.nodes.get("[data-score-open]")!, close = view.nodes.get("[data-score-close]")!;
@@ -292,12 +302,10 @@ test("pointer-opened modal retains focus containment and resets the Tab shortcut
   pressTab(view, opener);
   pressTab(view, close);
   opener.dispatch("click");
-  assert.equal(pressTab(view, close).defaultPrevented, true);
-  assert.equal(view.nodes.get("[data-score-modal]")!.hidden, false);
-  assert.equal(view.document.activeElement, close);
   assert.equal(pressTab(view, close, { shiftKey: true }).defaultPrevented, true);
   assert.equal(view.nodes.get("[data-score-modal]")!.hidden, false);
-  pressTab(view, close, { key: "Escape" });
+  assert.equal(view.document.activeElement, close);
+  assert.equal(pressTab(view, close).defaultPrevented, true);
   assert.equal(view.nodes.get("[data-score-modal]")!.hidden, true);
   assert.equal(view.document.activeElement, opener);
   view.client.destroy();

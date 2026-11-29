@@ -7,7 +7,7 @@
       const modal = $("[data-score-modal]"), backdrop = $("[data-modal-backdrop]"), closeButton = $("[data-score-close]");
       const chat = $("[data-chat]"), spectatorsEl = $("[data-spectators]");
       if (!playersEl || !puzzleEl || !keypad || !modal || !backdrop) throw new Error("Wheel of Fortune markup is incomplete.");
-      let state = null, latestSpin = null, destroyed = false, submitting = false, previousFocus = null, modalOpen = false, openedByTab = false;
+      let state = null, latestSpin = null, destroyed = false, submitting = false, previousFocus = null, modalOpen = false;
       let spectators = [], chatHistory = [], selectedPanel = "chat", panelBeforeScoreboard = "chat";
       const buttons = [];
       const safe = (value) => String(value == null ? "" : value);
@@ -38,7 +38,7 @@
         $("[data-wheel-cap]").textContent=spinning?"SPIN RESULT":latestSpin?`${safe(latestSpin.playerName).toUpperCase()} SPUN`:"WHEEL READY";
         $("[data-spin-result]").hidden=!spinning; $("[data-spin-result]").textContent=spinning?`${money(state.pendingSpin)} · Pick a letter`:"";
         $("[data-letter-state]").textContent=spinning?(active?"Choose now":"Unavailable"):"After spin";
-        $("[data-helper]").textContent=state?.phase==="complete"?(state.result?.winnerIds?.length?"Final scores are shown in the scoreboard.":"The game ended without a winner."):active?(spinning?"Choose any unused letter, then solve if you know it.":"Spin to unlock letter and solve controls"):"Letter and solve controls are unavailable";
+        $("[data-helper]").textContent=state?.phase==="complete"?(state.result?.winnerIds?.length?"Final scores are shown in the scoreboard.":"The game ended without a winner."):active?(spinning?"Choose any unused letter; solve after your guess.":"Spin to guess a letter, or solve the phrase now."):"Letter and solve controls are unavailable";
         keypad.replaceChildren(); buttons.length=0; "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").forEach(letter=>{const used=(state.guesses||[]).includes(letter.toLowerCase()); const b=el("button",`letter${used?" used":""}`,letter); b.type="button"; b.disabled=!active||!spinning||used||submitting; b.setAttribute("aria-label",used?`${letter}, already guessed`: `Guess ${letter}`); b.addEventListener("click",()=>submit({type:"guess-letter",payload:letter})); keypad.append(b); buttons.push(b);});
         const outcome=$("[data-outcome]"); outcome.hidden=state?.phase!=="complete"; outcome.textContent=state?.phase==="complete"?(state.result?.winnerIds?.length?`🏆 ${state.players.filter(p=>state.result.winnerIds.includes(p.id)).map(p=>`${p.avatar} ${p.name}`).join(" · ")} ${state.result.winnerIds.length===1?"wins":"tie"}!`:"Game complete · no winner"):"";
       }
@@ -46,8 +46,8 @@
       function renderSpectators() { if(!spectatorsEl)return; spectatorsEl.replaceChildren(); if(!spectators.length){spectatorsEl.textContent="No spectators yet";return;} spectators.forEach(person=>{const item=el("span","spectator");item.textContent=`${safe(person.avatar)} ${safe(person.name)}`;spectatorsEl.append(item);}); }
       function render() { if(!state)return; renderPlayers(); renderPhrase(); renderControls(); scoreRows(); }
       async function submit(action) { if(destroyed||submitting)return; submitting=true; renderControls(); try {const result=await context.submitAction(action); if(!destroyed&&!result.success&&result.message)context.notify(result.message);} catch {if(!destroyed)context.notify("The action could not be sent. Try again.");} finally {if(!destroyed){submitting=false;renderControls();}} }
-      function openModal(fromTab = false) { if(destroyed||modalOpen)return; openedByTab=fromTab; previousFocus=document.activeElement; panelBeforeScoreboard=selectedPanel; switchPanel("scoreboard"); modalOpen=true; modal.hidden=false;backdrop.hidden=false;modal.classList.add("show");backdrop.classList.add("show");document.body.classList.add("modal-open");closeButton.focus(); }
-      function closeModal() { if(!modalOpen)return;modalOpen=false;openedByTab=false;modal.hidden=true;backdrop.hidden=true;modal.classList.remove("show");backdrop.classList.remove("show");document.body.classList.remove("modal-open");switchPanel(panelBeforeScoreboard);if(previousFocus?.isConnected)previousFocus.focus();previousFocus=null; }
+      function openModal() { if(destroyed||modalOpen)return; previousFocus=document.activeElement; panelBeforeScoreboard=selectedPanel; switchPanel("scoreboard"); modalOpen=true; modal.hidden=false;backdrop.hidden=false;modal.classList.add("show");backdrop.classList.add("show");document.body.classList.add("modal-open");closeButton.focus(); }
+      function closeModal() { if(!modalOpen)return;modalOpen=false;modal.hidden=true;backdrop.hidden=true;modal.classList.remove("show");backdrop.classList.remove("show");document.body.classList.remove("modal-open");switchPanel(panelBeforeScoreboard);if(previousFocus?.isConnected)previousFocus.focus();previousFocus=null; }
       function onKeyDown(event) {
         if(event.defaultPrevented||event.altKey||event.ctrlKey||event.metaKey)return;
         const target=event.target;
@@ -58,7 +58,7 @@
         if(event.key!=="Tab")return;
         if(target?.isContentEditable||target?.closest?.("input,textarea,select,[contenteditable]:not([contenteditable='false']),[role='textbox']"))return;
         if(insideModal){
-          if(openedByTab&&!event.shiftKey){event.preventDefault();closeModal();return;}
+          if(!event.shiftKey){event.preventDefault();closeModal();return;}
           const items=[...modal.querySelectorAll("button:not([disabled]),a[href],input:not([disabled]),[tabindex]:not([tabindex='-1'])")];
           if(!items.length)return;
           const first=items[0],last=items[items.length-1];
@@ -67,7 +67,7 @@
           return;
         }
         if(event.shiftKey||modalOpen||!root.contains(target))return;
-        event.preventDefault();openModal(true);
+        event.preventDefault();openModal();
       }
       function switchPanel(name) { selectedPanel=name; root.querySelectorAll("[data-tab]").forEach(tab=>{const on=tab.dataset.tab===name;tab.classList.toggle("is-active",on);tab.setAttribute("aria-selected",String(on));});root.querySelectorAll("[data-panel]").forEach(panel=>panel.hidden=panel.dataset.panel!==name); }
       $("[data-spin]").addEventListener("click",()=>submit({type:"spin",payload:null}));
