@@ -1,6 +1,6 @@
 ---
 slug: wheel-of-fortune
-status: ready-for-review
+status: approved
 created: 2026-11-29
 # adopted-from: <path>   # only when adopted from an external document; omit otherwise
 ---
@@ -61,6 +61,19 @@ Append-only. A reversal is a new entry superseding the old, never an edit.
 - One game has one randomly selected phrase and category from a bundled list of at least 20 suitable phrases. Keep the answer and random outcome on the server; publish only the category, masked phrase, revealed letters, guesses, players, scores, current turn, game phase and result. Preserve spaces and punctuation and reveal matching letters case-insensitively. Never send hidden letters in public state or events before completion.
 - Start at zero points, select the first player by room order, and cycle through connected players. On a turn, a player can spin or submit a complete solution. A spin chooses one of 250, 500, 750, or 1000 points using the server random source, then requires one unused letter. A correct letter reveals all occurrences, adds spin value per occurrence, and keeps the turn; a missing letter passes the turn. All letters, including vowels, follow the same free spin-and-guess rule. An incorrect solution passes the turn; a correct solution ends the game, adds 1000 points to the solver, reveals the phrase, and displays final scores and winner(s) with the highest score. If all letters are revealed through guesses, end the game with current high score as winner; ties are shown and completion has no single winner. No special spaces, purchases, multiple rounds or teams.
 - Server validates membership, role, turn, phase, letters, duplicate guesses, and solution input. Invalid or out-of-turn actions do not alter state. Spectators cannot play. Reconnect preserves the player's score and turn identity; skip disconnected or removed players. If all remaining players are temporarily disconnected, retain state and wait for reconnection while GameHub retains the room; its host recovery expiry may close the room. Keep permanently removed players in final scores marked as left, but exclude them from winning; finish without a winner only when all players have been permanently removed. If the active player disconnects or is removed after spinning, discard the pending spin and give the next connected player a fresh turn; if nobody is connected, wait for a returning player to start a fresh turn. Respect GameHub pause/resume, finish and cleanup contracts; reject actions while paused or after completion. On a normal win or tie, broadcast the completed state and leave it visible for 15 seconds before invoking GameHub finish; pause and resume this countdown with the game, and clear it on disposal.
+
+```mermaid
+flowchart TD
+  A[Players join the game] --> B[Server selects a hidden phrase]
+  B --> C[Current player spins or solves]
+  C --> D{Guess correct?}
+  D -- Letter correct --> E[Reveal letters and add points]
+  E --> C
+  D -- Incorrect --> F[Pass to the next player]
+  F --> C
+  D -- Phrase solved or fully revealed --> G[Show final scores]
+  G --> H[Return players to the lobby]
+```
 
 ### Game board
 
@@ -148,7 +161,7 @@ round where knowing it matters most.
 
 ### Round 4 — 2026-11-29
 
-**Lanes:** Pending; cross-family: no.
+**Lanes:** gpt / gpt-6.1-terra; cross-family: no.
 
 **Changed since Round 3:** The user confirmed departed players cannot win.
 
@@ -192,3 +205,5 @@ Session id = the `thread_id` of a `codex exec` lane, so remediation can resume i
 
 Free-form running notes: deviations discovered mid-implementation, scope events,
 anything a future session needs that fits nowhere above.
+
+Ready check: session service reachable; Codex preflight passed; session list reports no project tool problems.
