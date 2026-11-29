@@ -75,6 +75,15 @@ async function currentPlayer(page) {
   return page.locator("[data-players] .player-card.is-active .player-name").innerText();
 }
 
+async function hostSettingsStyle(page) {
+  return page.locator("#app-settings-button").evaluate((button) => ({
+    labelDisplay: getComputedStyle(button.querySelector(".app-settings-label")).display,
+    utilityOpacity: getComputedStyle(button.closest(".app-utility-controls")).opacity,
+    mounted: document.body.classList.contains("wheel-game-mounted"),
+    scoreboardOpen: document.body.classList.contains("wheel-scoreboard-open")
+  }));
+}
+
 async function sendChat(page, message) {
   await page.locator("[data-chat-input]").fill(message);
   await page.locator("[data-chat-form] button[type=submit]").click();
@@ -145,6 +154,14 @@ async function main() {
     await alex.page.locator("main.wheel-game").waitFor({ state: "visible" });
     await alex.page.locator("[data-players] .player-card").nth(1).waitFor();
 
+    const desktopSettings = await hostSettingsStyle(alex.page);
+    assert.equal(desktopSettings.labelDisplay, "inline", "desktop host Settings label stays visible while the game is mounted");
+    assert.equal(desktopSettings.utilityOpacity, "1", "host Settings control is undimmed outside the scoreboard");
+    assert.equal(desktopSettings.mounted, true, "plugin-scoped host styling is enabled while mounted");
+    const mobileSettings = await hostSettingsStyle(maya.page);
+    assert.equal(mobileSettings.labelDisplay, "inline", "mobile host Settings label remains visible");
+    assert.equal(mobileSettings.utilityOpacity, "1", "mobile host Settings control is undimmed outside the scoreboard");
+
     assert.equal((await currentPlayer(alex.page)).includes("Alex"), true, "room order gives Alex the opening turn");
     assert.equal(await alex.page.locator("[data-spin]").isEnabled(), true, "active player can spin");
     assert.equal(await maya.page.locator("[data-spin]").isDisabled(), true, "opponent controls are disabled");
@@ -176,6 +193,7 @@ async function main() {
     for (const letter of ["Q", "Z"]) {
       if ((await currentPlayer(alex.page)).includes("Maya")) break;
       await alex.page.locator("[data-spin]").click();
+      await waitFor(() => alex.page.locator("[data-spin-result]").isVisible(), "the authoritative pending-spin state");
       assert.equal(await alex.page.locator("[data-helper]").innerText(), "Choose any unused letter; solve after your guess.");
       await alex.page.getByRole("button", { name: `Guess ${letter}`, exact: true }).click();
       await waitFor(() => alex.page.getByRole("button", { name: `${letter}, already guessed`, exact: true }).count(), "the guessed letter to resolve");
@@ -192,6 +210,9 @@ async function main() {
     await alex.page.keyboard.press("Tab");
     const scoreboard = alex.page.locator("[data-score-modal]");
     await scoreboard.waitFor({ state: "visible" });
+    const dimmedSettings = await hostSettingsStyle(alex.page);
+    assert.equal(dimmedSettings.scoreboardOpen, true, "the scoreboard marks its temporary host-control styling");
+    assert.equal(dimmedSettings.utilityOpacity, "0.35", "host Settings dims while the scoreboard is open");
     assert.equal(await scoreboard.locator("tbody tr").count(), 2, "scoreboard contains both players");
     assert.equal(await scoreboard.locator('[role="img"][aria-label="No ping supplied"]').count(), 2, "missing pings have accessible fallback icons");
     assert.equal(await alex.page.evaluate(() => document.activeElement?.getAttribute("data-score-close")), "", "opening the scoreboard moves focus to Close");
@@ -203,6 +224,7 @@ async function main() {
     await alex.page.locator("[data-score-close]").focus();
     await alex.page.keyboard.press("Tab");
     assert.equal(await scoreboard.isHidden(), true, "plain Tab closes the scoreboard");
+    assert.equal((await hostSettingsStyle(alex.page)).utilityOpacity, "1", "host Settings styling restores when the scoreboard closes");
     assert.equal(await alex.page.evaluate(() => document.activeElement?.dataset.tab), "chat", "Tab close restores the opener's focus");
     await alex.page.keyboard.press("Tab");
     await scoreboard.waitFor({ state: "visible" });
@@ -226,6 +248,9 @@ async function main() {
     // Use the host's real Bootstrap dialog to check that our listener leaves it alone.
     await alex.page.locator("#app-settings-button").click();
     await alex.page.locator("#app-settings-modal.show").waitFor();
+    const settingsDialogStyle = await hostSettingsStyle(alex.page);
+    assert.equal(settingsDialogStyle.scoreboardOpen, false, "the host Settings dialog does not activate scoreboard styling");
+    assert.equal(settingsDialogStyle.utilityOpacity, "1", "the host Settings control remains undimmed in its own dialog");
     await alex.page.locator("#app-settings-game-tab").focus();
     await alex.page.keyboard.press("Tab");
     assert.equal(await scoreboard.isHidden(), true, "Tab in GameHub Settings does not open the scoreboard");
@@ -237,9 +262,13 @@ async function main() {
     await saveScreenshot(spectatorDesktop.page, "spectator-desktop.png", 1280, 800);
     await alex.page.setViewportSize({ width: 390, height: 844 });
     await alex.page.locator('[data-score-open]').click();
+    const dimmedMobileSettings = await hostSettingsStyle(alex.page);
+    assert.equal(dimmedMobileSettings.labelDisplay, "inline", "mobile host Settings label remains visible over the scoreboard");
+    assert.equal(dimmedMobileSettings.utilityOpacity, "0.35", "mobile host Settings dims while the scoreboard is open");
     await saveScreenshot(alex.page, "mobile-opponent-turn.png", 390, 844);
     await alex.page.keyboard.press("Tab");
     assert.equal(await scoreboard.isHidden(), true, "plain Tab closes a pointer-opened scoreboard");
+    assert.equal((await hostSettingsStyle(alex.page)).utilityOpacity, "1", "mobile host Settings styling restores after dismissal");
     await alex.page.locator("[data-score-open]").click();
     await scoreboard.waitFor({ state: "visible" });
     await alex.page.keyboard.press("Shift+Tab");
@@ -280,6 +309,7 @@ async function main() {
     for (const identity of identities) {
       await waitFor(() => identity.page.evaluate(() => window.__wheelKeyHandlers.size === 0), `${identity.name} to unmount`);
       assert.equal(await identity.page.evaluate(() => window.__wheelKeyHandlers.size), 0, `${identity.name}'s client removes its keydown listener on unmount`);
+      assert.equal(await identity.page.evaluate(() => document.body.classList.contains("wheel-game-mounted")), false, `${identity.name}'s client removes its mounted host-style scope on unmount`);
     }
 
     assert.deepEqual(pageErrors, [], "browser pages report no uncaught JavaScript errors");

@@ -1,50 +1,48 @@
 # R1A — UI gap remediation
 
+## Outcome
+
+The code changes and Node 24 package gates pass. The live-room browser gate remains unverified: two setup failures prevented Chromium from launching, so I stopped further attempts as the brief requires. No current-run mockup screenshots were captured.
+
 ## Changes
 
-- `public/client.js`: Plain Tab closes the scoreboard whether opened by the Scoreboard control or by Tab. Shift+Tab, text/editable targets, modified keys, already-handled keys, other dialogs, and outside focus keep their prior navigation behavior. The active-turn helper now says solving is available before spinning and describes the pending-spin step accurately.
-- `public/template.html`: The initial helper copy matches the corrected active-turn guidance.
-- `src/client.test.ts`: Added coverage for helper copy and pointer-opened scoreboard Tab close; retained coverage for Shift+Tab, editable controls, modified keys, foreign dialogs, and focus restoration.
-- `tests/browser-client.cjs`: Updated the pointer-open scoreboard expectation and added helper assertions. The final pending-spin assertion is currently timing-sensitive: it reads immediately after clicking Spin, before the authoritative state update has arrived.
-- `docs/implementation.md`: Updated the keyboard behavior description.
-
-## Settings comparison and remaining difference
-
-The mobile Settings label and scoreboard dimming still differ from v22. In the disposable GameHub copy used for the live test, `public/index.html` puts `#app-settings-button` and its `.app-settings-label` in the host utility controls, outside `[data-game-plugin-root="wheel-of-fortune"]`. GameHub's `public/style.css` hides `.app-settings-label` below 575.98px and positions `.app-utility-controls` at z-index 1040. The SDK `GameClientContext` exposes the plugin `root`; its manifest exposes `stylePaths`, and GameHub emits those paths as document stylesheet links. This evidence does not establish that the host control is impossible to style from a plugin stylesheet, so I am not claiming an SDK limitation. The host Settings overrides were not completed before the repeated browser gate failure required stopping.
+- Cherry-picked `6e24e4c` as `79c8dba`: plain Tab now closes a scoreboard opened by either path, and the active-turn helper correctly describes solving before a spin and choosing a letter after it. The template's initial helper and implementation notes match.
+- `public/client.js`: adds mount and scoreboard state classes to the body and removes them at dismissal and unmount.
+- `public/style.css`: while the game is mounted, reveals the host Settings label at mobile widths; while this game's scoreboard is open, dims the host utility controls. The mobile button expands to fit the label.
+- `src/client.test.ts`: covers both body classes and verifies cleanup.
+- `tests/browser-client.cjs`: waits for the authoritative pending-spin indicator before checking helper text; adds live checks for desktop/mobile Settings visibility, scoreboard dimming/restoration, host Settings dialog isolation, and unmount cleanup.
+- `docs/implementation.md`: documents the mounted host styling and cleanup behavior.
 
 ## Validation
 
-All package gates used Node `v24.22.3`.
+All package commands used Node `v24.22.3`.
 
-`npm install`:
+`npx --yes --package=node@24 --call 'node --version && npm install'`:
 
 ```text
 exit 0
-(node:124267) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and is prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
-(Use `node --trace-deprecation ...` to show where the warning was created)
+v24.22.3
+(node:128837) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and is prone to errors that have security implications.
 
-added 5 packages, and audited 6 packages in 490ms
+added 5 packages, and audited 6 packages in 483ms
 
 found 0 vulnerabilities
 ```
 
-`npm run check`:
+`npx --yes --package=node@24 --call 'npm run check'`:
 
 ```text
 exit 0
-
 > @masonf539/wheel-of-fortune@0.1.0 check
 > tsc --noEmit && tsc --noEmit -p tsconfig.test.json
 ```
 
-`npm test`:
+`npx --yes --package=node@24 --call 'npm test'`:
 
 ```text
 exit 0
-...
-✔ helper explains solving before a spin and after a guessed letter (0.791835ms)
-✔ plain Tab closes a pointer-opened scoreboard while Shift+Tab keeps it open (0.952449ms)
-...
+✔ helper explains solving before a spin and after a guessed letter
+✔ plain Tab closes a pointer-opened scoreboard while Shift+Tab keeps it open
 ℹ tests 29
 ℹ suites 0
 ℹ pass 29
@@ -52,15 +50,12 @@ exit 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 66.283554
 ```
 
-`npm pack --dry-run`:
+`npx --yes --package=node@24 --call 'npm pack --dry-run'`:
 
 ```text
 exit 0
-(node:126584) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and is prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
-...
 npm notice name:     @masonf539/wheel-of-fortune
 npm notice version:  0.1.0
 npm notice filename: masonf539-wheel-of-fortune-0.1.0.tgz
@@ -68,35 +63,43 @@ npm notice total files: 16
 masonf539-wheel-of-fortune-0.1.0.tgz
 ```
 
-Disposable live GameHub test, installed from the fresh plugin archive into `/tmp/wof-r1a/gamehub` (no separate GameHub repository files changed):
+The plugin was packed into `/tmp/wof-r1a` and installed into the disposable `/tmp/wof-r1a/gamehub` host. The host build used Node 24:
 
 ```text
-First attempt exit 1: The room rendered the old helper because npm retained the prior local archive installation. The archive contained the updated template; reinstalling the package in the disposable copy refreshed it.
+GameHub plugin install exit 0
+up to date, audited 146 packages in 419ms
+3 vulnerabilities (1 moderate, 2 high)
 
-Corrected run exit 0
-room VLKVUH: 2 players, 2 spectators; spin/letter miss and pass, successful solve, scoreboard Tab close regardless of opener, focus restoration, Shift+Tab, focus containment, native/editable controls, modified Tab, host Settings navigation, ping fallback, chat, and spectator controls passed
-screenshots: /tmp/wof-r1a/screenshots
-/tmp/wof-r1a/screenshots/desktop-active-turn.png
-/tmp/wof-r1a/screenshots/desktop-opponent-turn.png
-/tmp/wof-r1a/screenshots/mobile-active-turn.png
-/tmp/wof-r1a/screenshots/mobile-opponent-turn.png
-/tmp/wof-r1a/screenshots/spectator-desktop.png
-/tmp/wof-r1a/screenshots/spectator-mobile.png
-
-Final rerun exit 1: after adding an immediate pending-spin helper assertion, it observed “Spin to guess a letter, or solve the phrase now.” before the server's pending-spin state had arrived; expected “Choose any unused letter; solve after your guess.” This was the second failed browser gate attempt, so I stopped without another iteration.
+GameHub build exit 0
+> gamehub@1.0.0 build
+> npm run clean && npm run build:workspaces && tsc
 ```
 
-## Screenshot comparison
+Live browser attempts against the disposable host:
 
-Mockups were rendered with headless Chromium at the named dimensions. Built screenshots come from the live room; mockup fixtures use four players and preset scores, while the room used two actual players with live scores and phrase state.
+```text
+Attempt 1 exit 1
+Error: Cannot find module '/tmp/wof-r1a/gamehub/tests/browser-client.cjs'
+```
 
-- `/tmp/wof-r1a/screenshots/desktop-active-turn.png` — `mockup-desktop-active-turn-v22.html`, 1280×800. Board layout and desktop Settings label are present; player count, names, scores, phrase, and helper state reflect live data. The helper is corrected.
-- `/tmp/wof-r1a/screenshots/desktop-opponent-turn.png` — `mockup-desktop-opponent-turn-v22.html`, 1280×800. Scoreboard overlay is present; live player count and data differ from the four-player fixture. Host Settings remains undimmed in the built capture.
-- `/tmp/wof-r1a/screenshots/mobile-active-turn.png` — `mockup-mobile-active-turn-v22.html`, 390×844. Layout and helper are captured; host Settings is icon-only because GameHub hides its label at this width.
-- `/tmp/wof-r1a/screenshots/mobile-opponent-turn.png` — `mockup-mobile-opponent-turn-v22.html`, 390×844. Scoreboard overlay is present; the host Settings control remains bright and icon-only, unlike the dimmed “Settings” control in the mockup.
+```text
+Attempt 2 exit 1
+browserType.launch: Executable doesn't exist at
+/home/mason/.cache/wheel-of-fortune-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome
+```
 
-The four rendered reference images are in `/tmp/wof-r1a/mockups/` with matching names and `-v22.png` suffixes.
+The first command used a host-relative test path; the corrected command reached Playwright, but the configured browser executable was absent. The brief says to stop after the same gate fails twice, so there was no third attempt. The second attempt log is `/tmp/wof-r1a/browser-current.log`; both command outputs are pasted above.
+
+Four requested screenshot paths are listed here, but the files currently at these paths are from a prior run before these changes and are not current-run evidence:
+
+- `/tmp/wof-r1a/screenshots/desktop-active-turn.png` — prior `mockup-desktop-active-turn-v22.html` comparison; stale.
+- `/tmp/wof-r1a/screenshots/desktop-opponent-turn.png` — prior `mockup-desktop-opponent-turn-v22.html` comparison; stale.
+- `/tmp/wof-r1a/screenshots/mobile-active-turn.png` — prior `mockup-mobile-active-turn-v22.html` comparison; stale.
+- `/tmp/wof-r1a/screenshots/mobile-opponent-turn.png` — prior `mockup-mobile-opponent-turn-v22.html` comparison; stale.
 
 ## Choices
 
-- `public/client.js` helper copy: chose “Spin to guess a letter, or solve the phrase now.” before a spin and “Choose any unused letter; solve after your guess.” while a spin awaits a letter, since the brief required accurate guidance but did not prescribe exact wording.
+- `public/client.js` helper: kept the concise copy “Spin to guess a letter, or solve the phrase now” before a spin and “Choose any unused letter; solve after your guess” while a spin awaits a letter.
+- `public/client.js` CSS lifecycle: used dedicated body classes for mounted-game and scoreboard-open styling state.
+- `public/style.css` host controls: used `opacity: 0.35` while the scoreboard is open and auto width with `0.75rem` inline padding on mobile to fit “Settings”.
+- `tests/browser-client.cjs` race: waited for the visible spin-result element as the authoritative pending-spin signal before checking the helper text.

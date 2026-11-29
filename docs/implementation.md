@@ -43,8 +43,10 @@ duplicates, and unsupported actions without changing state.
 The board renders player cards, masked word groups with visible punctuation, phase-appropriate
 spin/letter/solve controls, chat, and spectator updates. It sends actions through
 `submitAction`, sends chat through `sendChat`, and consumes the SDK's `chat-message` and
-`spectators` platform events. The board and modal styles are scoped to Wheel of Fortune so
-they do not change GameHub's own modal dialogs.
+`spectators` platform events. While mounted, it scopes two host Settings adjustments to
+temporary body classes: the plugin stylesheet reveals the host label on mobile, and the
+scoreboard-open class dims the host control until dismissal. The client removes both classes
+on unmount; its rules do not target the host Settings dialog.
 
 The scoreboard opens as a modal from the shared panel, moves focus to its close button,
 restores focus on dismissal, and marks the scoreboard panel as selected. Plain Tab closes the scoreboard regardless of how it was opened; Shift+Tab navigates within

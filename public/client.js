@@ -10,6 +10,7 @@
       let state = null, latestSpin = null, destroyed = false, submitting = false, previousFocus = null, modalOpen = false;
       let spectators = [], chatHistory = [], selectedPanel = "chat", panelBeforeScoreboard = "chat";
       const buttons = [];
+      document.body.classList.add("wheel-game-mounted");
       const safe = (value) => String(value == null ? "" : value);
       const money = (value) => `$${Number(value || 0).toLocaleString("en-US")}`;
       function el(tag, cls, text) { const node = document.createElement(tag); if (cls) node.className = cls; if (text != null) node.textContent = text; return node; }
@@ -46,8 +47,8 @@
       function renderSpectators() { if(!spectatorsEl)return; spectatorsEl.replaceChildren(); if(!spectators.length){spectatorsEl.textContent="No spectators yet";return;} spectators.forEach(person=>{const item=el("span","spectator");item.textContent=`${safe(person.avatar)} ${safe(person.name)}`;spectatorsEl.append(item);}); }
       function render() { if(!state)return; renderPlayers(); renderPhrase(); renderControls(); scoreRows(); }
       async function submit(action) { if(destroyed||submitting)return; submitting=true; renderControls(); try {const result=await context.submitAction(action); if(!destroyed&&!result.success&&result.message)context.notify(result.message);} catch {if(!destroyed)context.notify("The action could not be sent. Try again.");} finally {if(!destroyed){submitting=false;renderControls();}} }
-      function openModal() { if(destroyed||modalOpen)return; previousFocus=document.activeElement; panelBeforeScoreboard=selectedPanel; switchPanel("scoreboard"); modalOpen=true; modal.hidden=false;backdrop.hidden=false;modal.classList.add("show");backdrop.classList.add("show");document.body.classList.add("modal-open");closeButton.focus(); }
-      function closeModal() { if(!modalOpen)return;modalOpen=false;modal.hidden=true;backdrop.hidden=true;modal.classList.remove("show");backdrop.classList.remove("show");document.body.classList.remove("modal-open");switchPanel(panelBeforeScoreboard);if(previousFocus?.isConnected)previousFocus.focus();previousFocus=null; }
+      function openModal() { if(destroyed||modalOpen)return; previousFocus=document.activeElement; panelBeforeScoreboard=selectedPanel; switchPanel("scoreboard"); modalOpen=true; modal.hidden=false;backdrop.hidden=false;modal.classList.add("show");backdrop.classList.add("show");document.body.classList.add("modal-open", "wheel-scoreboard-open");closeButton.focus(); }
+      function closeModal() { if(!modalOpen)return;modalOpen=false;modal.hidden=true;backdrop.hidden=true;modal.classList.remove("show");backdrop.classList.remove("show");document.body.classList.remove("modal-open", "wheel-scoreboard-open");switchPanel(panelBeforeScoreboard);if(previousFocus?.isConnected)previousFocus.focus();previousFocus=null; }
       function onKeyDown(event) {
         if(event.defaultPrevented||event.altKey||event.ctrlKey||event.metaKey)return;
         const target=event.target;
@@ -80,7 +81,7 @@
         receiveEvent(event) { if(event.type==="spin-result")latestSpin={value:event.payload?.value,playerName:state?.players?.find(p=>p.id===event.payload?.playerId)?.name||"Player"}; if(event.type==="letter-guessed"&&event.payload?.hitCount===0)latestSpin=null;render(); },
         receivePlatformEvent(event) { if(event.type==="chat-message"){chatHistory.push(event.payload);renderChat();} if(event.type==="spectators"){spectators=Array.isArray(event.payload)?event.payload:[];renderSpectators();} },
         setPaused(isPaused) {if(state){state={...state,isPaused};renderControls();}},
-        destroy() {destroyed=true;document.removeEventListener("keydown",onKeyDown);if(modalOpen)closeModal();playersEl.replaceChildren();puzzleEl.replaceChildren();keypad.replaceChildren();chat?.replaceChildren();}
+        destroy() {destroyed=true;document.removeEventListener("keydown",onKeyDown);if(modalOpen)closeModal();document.body.classList.remove("wheel-game-mounted", "wheel-scoreboard-open");playersEl.replaceChildren();puzzleEl.replaceChildren();keypad.replaceChildren();chat?.replaceChildren();}
       };
     }
   });

@@ -217,6 +217,7 @@ test("GameHub chat and spectator events render and chat sends through the shared
 
 test("scoreboard displays a real supplied ping and the no-ping fallback, then restores focus", () => {
   const view = createClient(), opener = view.nodes.get("[data-score-open]")!;
+  assert.equal(view.document.body.classList.contains("wheel-game-mounted"), true);
   view.client.receiveState(state({ players: [
     { id: "p1", name: "Alex", avatar: "🦊", score: 1250, pingMs: 42.4 },
     { id: "p2", name: "Maya", avatar: "🐼", score: 900 }
@@ -224,6 +225,7 @@ test("scoreboard displays a real supplied ping and the no-ping fallback, then re
   view.document.activeElement = opener;
   opener.dispatch("click");
   const modal = view.nodes.get("[data-score-modal]")!;
+  assert.equal(view.document.body.classList.contains("wheel-scoreboard-open"), true);
   assert.equal(modal.hidden, false);
   assert.equal(view.document.activeElement, view.nodes.get("[data-score-close]"));
   const rows = view.nodes.get("[data-score-table]")!.children;
@@ -233,8 +235,10 @@ test("scoreboard displays a real supplied ping and the no-ping fallback, then re
   assert.equal(rows[1]!.children[2]!.children[0]!.getAttribute("role"), "img");
   view.nodes.get("[data-score-close]")!.dispatch("click");
   assert.equal(modal.hidden, true);
+  assert.equal(view.document.body.classList.contains("wheel-scoreboard-open"), false);
   assert.equal(view.document.activeElement, opener);
   view.client.destroy();
+  assert.equal(view.document.body.classList.contains("wheel-game-mounted"), false);
 });
 
 test("reveal count uses tile positions including masked letters", () => {
