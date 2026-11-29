@@ -1,6 +1,6 @@
 ---
 slug: wheel-of-fortune
-status: planning   # planning | ready-for-review | approved | implementing | verifying | done
+status: ready-for-review
 created: 2026-11-29
 # adopted-from: <path>   # only when adopted from an external document; omit otherwise
 ---
@@ -44,27 +44,40 @@ Append-only. A reversal is a new entry superseding the old, never an edit.
 | 10 | Show scoreboard as a pop-up with ping inside; pin player cards left and the chat/spectators/scoreboard panel right below letter controls. Highlight the active player card; remove turn labels and the footer. | User supplied a reference image and layout changes, superseding the earlier ping placement. | user |
 | 11 | Agree the four v22 mockups, including the icon-only disconnected indicator and emoji before each name. | The user approved these designs. | user |
 | 12 | Support two to eight players. | The user specified the game limit. | user |
-| 13 | Follow Egyptian War’s scoreboard ping behavior: display a supplied ping, a plug for disconnected players, Left for departed players, and -- when the measurement is unavailable. | The user asked to match Egyptian War’s current implementation on fix/egyptian-war-sizing. | user |
+| 13 | Follow Egyptian War’s scoreboard ping behavior. | The user asked to match its implementation. | user |
+| 14 | Show the latest supplied ping and a disconnected plug when no ping is supplied. | User specified the unavailable-ping display, superseding decision 13. | user |
+| 15 | Use one phrase per game and simple cash-only spins, with misses passing the turn. | A concrete core game for the proof of concept. | defaulted |
 
 ## Spec
 
-A plan with visible work lists its agreed mockups under “Mockups” (path, screen/state, size) instead of describing the look in prose.
+### Package and integration
 
-Two to eight players take individual turns and compete for their own scores. Show a Scoreboard tab beside Chat and Spectators, show supplied per-player ping on the right within a scoreboard pop-up, with Egyptian War’s disconnected and unavailable states, and support the keyboard Tab key as a game-only shortcut; GameHub does not permit Tab as a configurable shortcut. Provide chat using GameHub’s shared services.
+- Start from `https://github.com/MasonF539/GameHub-Game-Template.git` revision `d967d37f0220d148ede23e809ec69aebefb4a7b7`; copy its tracked starter files into this repository without `.git` or generated files. Rename its identity to `@masonf539/wheel-of-fortune`, game id `wheel-of-fortune`, and game title. Keep the package private and use its SDK peer compatibility, build scripts, license and Node 24 verification approach. Fill in its `docs/design.md` and `docs/implementation.md` with actual rules and implementation. Remove all starter-game behavior and metadata.
+- Implement a GameHub game plugin, not a separate server or connection. Declare 2–8 players, enable GameHub chat, and use its room, member, spectator, lifecycle and client APIs. Support a locally packed archive installed into a disposable GameHub checkout as documented in the template; do not publish packages or change the separate GameHub repository. The reference hub is `https://github.com/MasonF539/GameHub.git` at `17be8e606ed710af7e87299ad2a3348054d820b0`; adapt to its SDK, not a hypothetical newer interface.
 
-## Mockups
+### Rules and state
+
+- One game has one randomly selected phrase and category from a bundled list of at least 20 suitable phrases. Keep the answer and random outcome on the server; publish only the category, masked phrase, revealed letters, guesses, players, scores, current turn, game phase and result. Preserve spaces and punctuation and reveal matching letters case-insensitively. Never send hidden letters in public state or events before completion.
+- Start at zero points, select the first player by room order, and cycle through connected players. On a turn, a player can spin or submit a complete solution. A spin chooses one of 250, 500, 750, or 1000 points using the server random source, then requires one unused letter. A correct letter reveals all occurrences, adds spin value per occurrence, and keeps the turn; a missing letter passes the turn. All letters, including vowels, follow the same free spin-and-guess rule. An incorrect solution passes the turn; a correct solution ends the game, adds 1000 points to the solver, reveals the phrase, and displays final scores and winner(s) with the highest score. If all letters are revealed through guesses, end the game with current high score as winner; ties are shown and completion has no single winner. No special spaces, purchases, multiple rounds or teams.
+- Server validates membership, role, turn, phase, letters, duplicate guesses, and solution input. Invalid or out-of-turn actions do not alter state. Spectators cannot play. Reconnect preserves the player's score and turn identity; skip disconnected or removed players, and finish without a winner if no eligible player remains. Respect GameHub pause/resume, finish and cleanup contracts; reject actions while paused or after completion.
+
+### Game board
+
+- Implement the agreed screens below: player cards pinned left, active card highlighted, no separate turn labels or footer; the letter controls and chat/spectator/scoreboard controls on the right; adaptive layout for mobile. Show player emoji then name without a separator. Provide visible spin, letter and solve controls appropriate to phase, disable controls for other players and spectators, and clearly show spin result and game outcome. Use GameHub chat/spectator events and services rather than a separate connection.
+- Scoreboard opens in a Bootstrap modal from the Scoreboard control and shows player emoji, name, score, and right-aligned latest supplied ping. When a player's ping is absent, show the separated-plug indicator alone with an accessible label; never invent measurements. Use connected member data and the most recent real values the host supplies; on the current SDK no per-player measurements are exposed, so the indicator appears until they are supplied. Do not add GameHub changes. Preserve accessible focus on open/close.
+- Tab opens or closes the scoreboard as a game-only shortcut when focus is on the game board, without intercepting text inputs, editable controls, other modals, modified keystrokes, or Shift+Tab; leave standard navigation available elsewhere. Do not declare Tab as a GameHub keybind, since the SDK reserves it. Remove listeners when the game unmounts.
+
+### Mockups
 
 - `artifacts/mockup-desktop-active-turn-v22.html` — game board, 1280 × 800.
 - `artifacts/mockup-desktop-opponent-turn-v22.html` — scoreboard pop-up, 1280 × 800.
 - `artifacts/mockup-mobile-active-turn-v22.html` — game board, 390 × 844.
 - `artifacts/mockup-mobile-opponent-turn-v22.html` — scoreboard pop-up, 390 × 844.
 
-The settled design, grown as decisions land. Bar: a fresh agent with no conversation
-history can implement from this section alone — behavior, boundaries, edge cases,
-non-goals, and concrete validation commands.
+### Validation
 
-A Mermaid diagram of the flow belongs here, added by Stage 2 at approval — not while the
-Spec is still churning. See `protocol/diagrams.md`.
+- On Node 24 run `npm install`, `npm run check`, `npm test`, and `npm pack --dry-run`. Add meaningful engine and session tests for score calculation, guesses, turn changes, solve/win/ties, privacy, invalid actions, pause, disconnect and reconnect; browser tests for controls, chat, modal, ping fallback and keyboard focus/cleanup.
+- Pack the game, install it into a disposable checkout of the named GameHub revision using the template’s `vendor` archive procedure, add the package to its game configuration, and run `npm run build` and `npm run verify:packages` there. Exercise an actual room with two players, guessing, solve, scoreboard, chat and spectator views, including desktop and mobile layouts; report any environment limitation.
 
 ## Deferred
 
