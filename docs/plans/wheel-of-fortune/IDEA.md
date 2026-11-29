@@ -9,7 +9,7 @@ created: 2026-11-29
 
 ## What we're building
 
-A playable proof of concept for a Wheel of Fortune game. Players try to reveal and solve a hidden phrase while spinning a wheel.
+A playable proof of concept for a Wheel of Fortune game connected to GameHub. Players try to reveal and solve a hidden phrase while spinning a wheel.
 
 ## Why — the problem
 
@@ -25,4 +25,4 @@ A full production release and features beyond what is needed to demonstrate the 
 
 ## Constraints
 
-No additional constraints have been specified.
+The game must connect to GameHub. Use Egyptian War as a reference for how a game connects to the hub.
