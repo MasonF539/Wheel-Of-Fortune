@@ -1,6 +1,6 @@
 ---
 slug: wheel-of-fortune
-status: draft
+status: confirmed
 mode: proof-of-concept
 created: 2026-11-29
 ---
