@@ -229,3 +229,5 @@ Build accepted: approval 2f269356-4532-46f5-9857-6a196b863a6a
 - 2026-11-29 — T2 browser gate failed twice, exposing modal CSS interference; worker then hit a workspace credit limit while preparing its report. Stopped the quiet session and replaced it in its existing worktree at Heavy after sharpening the recovery brief.
 
 - 2026-11-29 — T2 recovery failed its browser gate twice, with a synchronized solve assertion and visible mockup differences; sharpened the retry brief and raised Heavy effort to xhigh.
+
+- 2026-11-29 — T2 Heavy xhigh review found Tab traps focus in scoreboard instead of closing it as required; requested approval through the lead before a Critical escalation. The live-room exercise otherwise passed; GameHub package verification still rejects the local archive.
