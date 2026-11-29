@@ -13,11 +13,6 @@ get buried as this file grows.
 
 ## Open Questions
 
-### Scoreboard shortcut
-- **Context:** GameHub reserves Tab and rejects it as a configurable game shortcut.
-- **Options:** Game-only Tab handling; choose a key supported by GameHub.
-- **Recommendation:** Game-only Tab handling if the user wants Tab despite the difference.
-
 ### Agree the mockups
 - **Context:** The game needs a visible board that works in GameHub on desktop and mobile.
 - **Options:** Agree or request changes after viewing the mockups.
@@ -49,12 +44,13 @@ Append-only. A reversal is a new entry superseding the old, never an edit.
 | 5 | Use the GameHub game package template as the starting point. | The user supplied the template for this game. | user |
 | 6 | Test integration with a packed local package in a disposable GameHub checkout. | The template documents this path without publication. | defaulted |
 | 7 | Follow current GameHub SDK contracts when Egyptian War differs. | The reference source is older than GameHub’s pinned release. | defaulted |
+| 8 | Show Scoreboard as a panel tab and support the keyboard Tab key in the game. | The user wants both, despite GameHub reserving Tab in configurable shortcuts. | user |
 
 ## Spec
 
 A plan with visible work lists its agreed mockups under “Mockups” (path, screen/state, size) instead of describing the look in prose.
 
-Players take individual turns and compete for their own scores. Show a scoreboard and provide chat, using GameHub’s shared chat where available.
+Players take individual turns and compete for their own scores. Show a Scoreboard tab beside Chat and Spectators, include connection status in the scoreboard, and support the keyboard Tab key as a game-only shortcut; GameHub does not permit Tab as a configurable shortcut. Provide chat using GameHub’s shared services.
 
 The settled design, grown as decisions land. Bar: a fresh agent with no conversation
 history can implement from this section alone — behavior, boundaries, edge cases,
