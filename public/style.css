@@ -53,6 +53,7 @@
 .wheel-game h1 {
   margin: 0;
   font-size: 20px;
+  font-weight: 700;
   letter-spacing: .09em;
   text-transform: uppercase;
 }
@@ -317,7 +318,7 @@
 
 .wheel-game .guesscard {
   display: flex;
-  flex: 1;
+  flex: 0 0 auto;
   flex-direction: column;
   min-height: 0;
   padding: 9px;
@@ -372,8 +373,8 @@
 .wheel-game .guessfoot {
   display: flex;
   gap: 7px;
-  margin-top: auto;
-  padding-top: 8px;
+  margin-top: 8px;
+  padding-top: 0;
 }
 
 .wheel-game .solveinput {
@@ -598,6 +599,7 @@
 
 [data-game-plugin-root="wheel-of-fortune"] .modal-dialog {
   width: min(960px, 100%);
+  max-width: 960px;
   margin: auto;
 }
 
@@ -671,6 +673,7 @@
   .wheel-game .players {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-self: stretch;
     gap: 6px;
   }
 
@@ -806,7 +809,8 @@
 
   .wheel-game .guessfoot {
     gap: 6px;
-    padding-top: 7px;
+    margin-top: 7px;
+    padding-top: 0;
   }
 
   .wheel-game .solveinput,

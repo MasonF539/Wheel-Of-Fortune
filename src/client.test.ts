@@ -224,6 +224,14 @@ test("scoreboard displays a real supplied ping and the no-ping fallback, then re
   view.client.destroy();
 });
 
+test("reveal count uses tile positions including masked letters", () => {
+  const view = createClient();
+  view.client.receiveState(state({ maskedPhrase: "A_A A_!", revealedLetters: ["a"] }));
+  assert.equal(view.nodes.get("[data-revealed]")!.textContent, "3 of 5 revealed");
+  view.client.receiveState(state({ maskedPhrase: "___ __!", revealedLetters: [] }));
+  assert.equal(view.nodes.get("[data-revealed]")!.textContent, "0 of 5 revealed");
+});
+
 test("masked phrase keeps punctuation visible and groups whole words for wrapping", () => {
   const view = createClient();
   view.client.receiveState(state({ maskedPhrase: "___'__ ___" }));

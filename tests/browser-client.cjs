@@ -172,9 +172,10 @@ async function main() {
 
     await spectatorDesktop.page.locator('[data-tab="spectators"]').click();
     await saveScreenshot(spectatorDesktop.page, "spectator-desktop.png", 1280, 800);
-    await spectatorMobile.page.locator('[data-score-open]').click();
-    await saveScreenshot(spectatorMobile.page, "mobile-opponent-turn.png", 390, 844);
-    await spectatorMobile.page.locator("[data-score-close]").click();
+    await alex.page.setViewportSize({ width: 390, height: 844 });
+    await alex.page.locator('[data-score-open]').click();
+    await saveScreenshot(alex.page, "mobile-opponent-turn.png", 390, 844);
+    await alex.page.locator("[data-score-close]").click();
     await spectatorMobile.page.locator('[data-tab="spectators"]').click();
     await saveScreenshot(spectatorMobile.page, "spectator-mobile.png", 390, 844);
 
@@ -199,12 +200,14 @@ async function main() {
     }
     assert.equal(solved, true, "a candidate from the bundled phrase list solves the live room");
     assert.equal(await alex.page.locator(".tile.blank").count(), 0, "the completed phrase is revealed");
+    await waitFor(async () => (await maya.page.locator("[data-action-title]").innerText()) === "Game complete", "Maya to receive the authoritative completed state");
     assert.equal(await maya.page.locator(".tile.blank").count(), 0, "all players see the solved phrase");
 
     // The SDK keeps completed games mounted for 15 seconds; after the hub
     // returns all views to the lobby, the client's document listener is gone.
-    await waitFor(() => alex.page.locator("#lobby-view:not(.d-none)").isVisible(), "the game to finish and return to the lobby", 20000);
+    await waitFor(() => alex.page.locator("#lobby-view").evaluate((el) => !el.classList.contains("d-none")), "the game to finish and return to the lobby", 20000);
     for (const identity of identities) {
+      await waitFor(() => identity.page.evaluate(() => window.__wheelKeyHandlers.size === 0), `${identity.name} to unmount`);
       assert.equal(await identity.page.evaluate(() => window.__wheelKeyHandlers.size), 0, `${identity.name}'s client removes its keydown listener on unmount`);
     }
 

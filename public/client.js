@@ -25,7 +25,7 @@
         $("[data-category]").textContent=`Phrase · ${safe(state.category)}`; puzzleEl.replaceChildren();
         const phrase=state.maskedPhrase||""; const words=phrase.split(/ +/).filter(Boolean);
         words.forEach(word=>{ const row=el("span","word"); [...word].forEach(char=>{const kind=char==="_"?"tile blank":/[A-Za-z]/.test(char)?"tile":"tile punctuation"; row.append(el("span",kind,char==="_"?"":char));}); puzzleEl.append(row); });
-        const letters=phrase.replace(/[^A-Za-z]/g,"").length, revealed=state.revealedLetters?.length||0; $("[data-revealed]").textContent=`${revealed} of ${letters} revealed`;
+        const letters=(phrase.match(/[A-Za-z_]/g)||[]).length, revealed=(phrase.match(/[A-Za-z]/g)||[]).length; $("[data-revealed]").textContent=`${revealed} of ${letters} revealed`;
         $("[data-guesses]").textContent=`Guessed: ${(state.guesses||[]).map(x=>x.toUpperCase()).join(" · ")||"—"}`;
       }
       function renderControls() {
