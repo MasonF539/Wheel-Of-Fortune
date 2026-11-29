@@ -199,7 +199,7 @@ Filled by Stage 3. One row per worker brief.
 | # | Objective | Ownership boundary | Lane | Session id | Validation | Status |
 |---|-----------|--------------------|------|-----------|------------|--------|
 | T1 | tricky: Package, server rules and integration | Starter files, src/, server tests, package metadata and docs | standard / gpt-6-luna | wc-4f58d93c2ed6-worker-3 (retry, xhigh effort) | Node 24 npm install, check, test, pack dry-run | done |
-| T2 | tricky: Game board and browser tests | public/ and browser tests | standard / gpt-6-luna (Claude unavailable) | wc-4f58d93c2ed6-worker-4 | Node 24 npm check and browser tests | in progress |
+| T2 | tricky: Game board and browser tests | public/ and browser tests | standard / gpt-6-luna (Claude unavailable) | wc-4f58d93c2ed6-worker-5 (retry, high effort) | Node 24 npm check and browser tests | in progress |
 
 Session id = the `thread_id` of a `codex exec` lane, so remediation can resume it.
 
@@ -221,3 +221,5 @@ Build accepted: approval 2f269356-4532-46f5-9857-6a196b863a6a
 - 2026-11-29 — Choice: T1, package: include design and implementation docs while excluding plan materials from the archive.
 - 2026-11-29 — Choice: T1, lifecycle: finish immediately when all players leave; preserve completed scores and winners through later membership callbacks.
 - 2026-11-29 — Choice: T1, matching: use locale-independent casing.
+
+- 2026-11-29 — T2 first attempt hit its fails-twice guardrail on client test DOM control lookups; retry brief targets the harness and requests a user-local browser for actual room and mockup checks.
