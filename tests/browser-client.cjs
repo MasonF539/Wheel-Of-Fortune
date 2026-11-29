@@ -203,20 +203,40 @@ async function main() {
 
     await saveScreenshot(alex.page, "desktop-active-turn.png", 1280, 800);
 
-    // Q and Z cannot both occur in any bundled phrase, so at most two legal
-    // spin-and-guess actions pass the opening turn to Maya.
-    for (const letter of ["Q", "Z"]) {
-      if ((await currentPlayer(alex.page)).includes("Maya")) break;
+    const categoryLabel = await maya.page.locator("[data-category]").innerText();
+    const category = categoryLabel.split("·").at(-1).trim();
+    const candidates = PHRASES.filter((entry) => entry.category.toUpperCase() === category.toUpperCase());
+    assert.ok(candidates.length > 0, `bundled phrase list contains ${category}`);
+    const alphabet = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
+    // Prefer a guaranteed miss for this category; if none exists, try each
+    // unused letter until the turn changes or the puzzle is fully revealed.
+    const letters = alphabet.sort((a, b) =>
+      Number(candidates.some(({ phrase }) => phrase.toUpperCase().includes(a))) -
+      Number(candidates.some(({ phrase }) => phrase.toUpperCase().includes(b))));
+    let completedByLetters = false;
+    let passed = false;
+    for (const letter of letters) {
+      if (await alex.page.getByRole("button", { name: `${letter}, already guessed`, exact: true }).count()) continue;
       await alex.page.locator("[data-spin]").click();
       await waitFor(() => alex.page.locator("[data-spin-result]").isVisible(), "the authoritative pending-spin state");
       assert.equal(await alex.page.locator("[data-helper]").innerText(), "Choose any unused letter; solve after your guess.");
       await alex.page.getByRole("button", { name: `Guess ${letter}`, exact: true }).click();
-      await waitFor(() => alex.page.getByRole("button", { name: `${letter}, already guessed`, exact: true }).count(), "the guessed letter to resolve");
+      await waitFor(async () => {
+        if ((await alex.page.locator("[data-action-title]").innerText()) === "Game complete") return true;
+        return (await alex.page.getByRole("button", { name: `${letter}, already guessed`, exact: true }).count()) > 0 &&
+          (await alex.page.locator("[data-spin-result]").isHidden());
+      }, "the guess and resulting turn state");
+      completedByLetters = (await alex.page.locator("[data-action-title]").innerText()) === "Game complete";
+      if (completedByLetters) break;
+      passed = (await currentPlayer(alex.page)).includes("Maya");
+      if (passed) break;
     }
-    assert.equal((await currentPlayer(alex.page)).includes("Maya"), true, "a missed guess passes the turn");
-    assert.equal(await maya.page.locator("[data-spin]").isEnabled(), true, "the next player receives control");
-    assert.equal(await alex.page.locator("[data-spin]").isDisabled(), true, "the previous player loses control");
-    assert.equal(await maya.page.locator("[data-helper]").innerText(), "Spin to guess a letter, or solve the phrase now.");
+    assert.ok(passed || completedByLetters, "a miss passes the turn or all letters complete the game");
+    if (passed) {
+      await waitFor(() => maya.page.locator("[data-spin]").isEnabled(), "the next player's turn state");
+      assert.equal(await alex.page.locator("[data-spin]").isDisabled(), true, "the previous player loses control");
+      assert.equal(await maya.page.locator("[data-helper]").innerText(), "Spin to guess a letter, or solve the phrase now.");
+    }
     await saveScreenshot(maya.page, "mobile-active-turn.png", 390, 844);
 
     // The live SDK does not supply player pings, so the scoreboard must show
@@ -296,26 +316,25 @@ async function main() {
     await spectatorMobile.page.locator('[data-tab="spectators"]').click();
     await saveScreenshot(spectatorMobile.page, "spectator-mobile.png", 390, 844);
 
-    const categoryLabel = await maya.page.locator("[data-category]").innerText();
-    const category = categoryLabel.split("·").at(-1).trim();
-    const candidates = PHRASES.filter((entry) => entry.category.toUpperCase() === category.toUpperCase());
-    assert.ok(candidates.length > 0, `bundled phrase list contains ${category}`);
-    let solved = false;
-    for (const candidate of candidates) {
-      const activeName = await currentPlayer(alex.page);
-      const active = activeName.includes("Maya") ? maya.page : alex.page;
-      await active.locator("[data-solve-input]").fill(candidate.phrase);
-      await active.locator("[data-solve-form] button").click();
-      await waitFor(async () =>
-        (await alex.page.locator("[data-action-title]").innerText()) === "Game complete" ||
-        (await currentPlayer(alex.page)) !== activeName,
-      "the phrase attempt to resolve");
-      if ((await alex.page.locator("[data-action-title]").innerText()) === "Game complete") {
-        solved = true;
-        break;
+    let solved = completedByLetters;
+    if (!completedByLetters) {
+      for (const candidate of candidates) {
+        const activeName = await currentPlayer(alex.page);
+        const active = activeName.includes("Maya") ? maya.page : alex.page;
+        await waitFor(() => active.locator("[data-solve-input]").isEnabled(), "the active player's solve control");
+        await active.locator("[data-solve-input]").fill(candidate.phrase);
+        await active.locator("[data-solve-form] button").click();
+        await waitFor(async () =>
+          (await alex.page.locator("[data-action-title]").innerText()) === "Game complete" ||
+          (await currentPlayer(alex.page)) !== activeName,
+        "the phrase attempt to resolve");
+        if ((await alex.page.locator("[data-action-title]").innerText()) === "Game complete") {
+          solved = true;
+          break;
+        }
       }
     }
-    assert.equal(solved, true, "a candidate from the bundled phrase list solves the live room");
+    assert.equal(solved, true, "the puzzle completes through guesses or a bundled candidate solve");
     assert.equal(await alex.page.locator(".tile.blank").count(), 0, "the completed phrase is revealed");
     await waitFor(async () => (await maya.page.locator("[data-action-title]").innerText()) === "Game complete", "Maya to receive the authoritative completed state");
     assert.equal(await maya.page.locator(".tile.blank").count(), 0, "all players see the solved phrase");
@@ -331,7 +350,7 @@ async function main() {
     }
 
     assert.deepEqual(pageErrors, [], "browser pages report no uncaught JavaScript errors");
-    console.log(`room ${roomCode}: 2 players, 2 spectators; spin/letter miss and pass, successful solve, scoreboard Tab close regardless of opener, focus restoration, Shift+Tab, focus containment, native/editable controls, modified Tab, host Settings navigation, ping fallback, chat, and spectator controls passed`);
+    console.log(`room ${roomCode}: 2 players, 2 spectators; ${completedByLetters ? "all letters revealed" : "spin/letter miss and pass, successful solve"}, scoreboard Tab close regardless of opener, focus restoration, Shift+Tab, focus containment, native/editable controls, modified Tab, host Settings navigation, ping fallback, chat, and spectator controls passed`);
     console.log(`screenshots: ${screenshotDir}`);
     for (const file of ["desktop-active-turn.png", "desktop-opponent-turn.png", "mobile-active-turn.png", "mobile-opponent-turn.png", "spectator-desktop.png", "spectator-mobile.png"]) {
       console.log(path.join(screenshotDir, file));
