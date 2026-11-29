@@ -13,10 +13,10 @@ get buried as this file grows.
 
 ## Open Questions
 
-### Player count
-- **Context:** GameHub supports up to twelve people in a room.
-- **Options:** Two to four players; two to twelve players.
-- **Recommendation:** Two to four, keeping turns moving for the proof of concept.
+### Ping for each player
+- **Context:** GameHub’s current game interface does not provide other players’ ping measurements to a game.
+- **Options:** Show the local player’s ping and leave other connected players’ ping unavailable; add per-player ping support to GameHub separately.
+- **Recommendation:** Local ping for this proof of concept, with disconnected players marked by the plug.
 
 ## Watch List
 
@@ -38,7 +38,7 @@ Append-only. A reversal is a new entry superseding the old, never an edit.
 | # | Decision | Rationale | Source |
 |---|----------|-----------|--------|
 | 1 | Use proof-of-concept mode. | Focus the first version on a playable demonstration. | user |
-| 2 | Players take individual turns and compete for their own scores. | Use the shared GameHub room for direct competition. | user |
+| 2 | Two to eight players take individual turns and compete for their own scores. | Use the shared GameHub room for direct competition. | user |
 | 3 | Use simple core rules: spinning, guessing letters, solving a phrase and scoring. | Keep the proof of concept focused. | user |
 | 4 | Include a scoreboard and chat. | The user requested both for the game view. | idea-change |
 | 5 | Use the GameHub game package template as the starting point. | The user supplied the template for this game. | user |
@@ -48,12 +48,13 @@ Append-only. A reversal is a new entry superseding the old, never an edit.
 | 9 | Place connection status in a right-aligned ping tab in the scoreboard. | Match the user’s requested layout. | user |
 | 10 | Show scoreboard as a pop-up with ping inside; pin player cards left and the chat/spectators/scoreboard panel right below letter controls. Highlight the active player card; remove turn labels and the footer. | User supplied a reference image and layout changes, superseding the earlier ping placement. | user |
 | 11 | Agree the four v22 mockups, including the icon-only disconnected indicator and emoji before each name. | The user approved these designs. | user |
+| 12 | Support two to eight players. | The user specified the game limit. | user |
 
 ## Spec
 
 A plan with visible work lists its agreed mockups under “Mockups” (path, screen/state, size) instead of describing the look in prose.
 
-Players take individual turns and compete for their own scores. Show a Scoreboard tab beside Chat and Spectators, show per-player ping on the right within a scoreboard pop-up, and support the keyboard Tab key as a game-only shortcut; GameHub does not permit Tab as a configurable shortcut. Provide chat using GameHub’s shared services.
+Two to eight players take individual turns and compete for their own scores. Show a Scoreboard tab beside Chat and Spectators, show per-player ping on the right within a scoreboard pop-up, and support the keyboard Tab key as a game-only shortcut; GameHub does not permit Tab as a configurable shortcut. Provide chat using GameHub’s shared services.
 
 ## Mockups
 
