@@ -13,11 +13,6 @@ get buried as this file grows.
 
 ## Open Questions
 
-### Q1: How should players compete?
-- **Context:** GameHub hosts rooms with multiple players, and the game needs a turn structure.
-- **Options:** Individual turns; teams; solo play.
-- **Recommendation:** Individual turns, so players in a room can compete directly.
-
 ### Q2: How closely should the proof of concept follow the show's rules?
 - **Context:** The scope of spins, guesses, scoring and rounds needs to be settled.
 - **Options:** Simple core rules; a closer show-style game.
@@ -44,10 +39,13 @@ Append-only. A reversal is a new entry superseding the old, never an edit.
 | # | Decision | Rationale | Source |
 |---|----------|-----------|--------|
 | 1 | Use proof-of-concept mode. | Focus the first version on a playable demonstration. | user |
+| 2 | Players take individual turns and compete for their own scores. | Use the shared GameHub room for direct competition. | user |
 
 ## Spec
 
 A plan with visible work lists its agreed mockups under “Mockups” (path, screen/state, size) instead of describing the look in prose.
+
+Players take individual turns and compete for their own scores.
 
 The settled design, grown as decisions land. Bar: a fresh agent with no conversation
 history can implement from this section alone — behavior, boundaries, edge cases,
