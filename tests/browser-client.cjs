@@ -78,6 +78,8 @@ async function currentPlayer(page) {
 async function hostSettingsStyle(page) {
   return page.locator("#app-settings-button").evaluate((button) => ({
     labelDisplay: getComputedStyle(button.querySelector(".app-settings-label")).display,
+    labelText: button.querySelector(".app-settings-label").innerText.trim(),
+    labelVisible: button.querySelector(".app-settings-label").getClientRects().length > 0,
     utilityOpacity: getComputedStyle(button.closest(".app-utility-controls")).opacity,
     mounted: document.body.classList.contains("wheel-game-mounted"),
     scoreboardOpen: document.body.classList.contains("wheel-scoreboard-open")
@@ -155,11 +157,15 @@ async function main() {
     await alex.page.locator("[data-players] .player-card").nth(1).waitFor();
 
     const desktopSettings = await hostSettingsStyle(alex.page);
-    assert.equal(desktopSettings.labelDisplay, "inline", "desktop host Settings label stays visible while the game is mounted");
+    assert.notEqual(desktopSettings.labelDisplay, "none", "desktop host Settings label stays visible while the game is mounted");
+    assert.equal(desktopSettings.labelText, "Settings", "desktop host Settings label retains its rendered text");
+    assert.equal(desktopSettings.labelVisible, true, "desktop host Settings label occupies visible layout space");
     assert.equal(desktopSettings.utilityOpacity, "1", "host Settings control is undimmed outside the scoreboard");
     assert.equal(desktopSettings.mounted, true, "plugin-scoped host styling is enabled while mounted");
     const mobileSettings = await hostSettingsStyle(maya.page);
     assert.equal(mobileSettings.labelDisplay, "inline", "mobile host Settings label remains visible");
+    assert.equal(mobileSettings.labelText, "Settings", "mobile host Settings label has its actual rendered text");
+    assert.equal(mobileSettings.labelVisible, true, "mobile host Settings label occupies visible layout space");
     assert.equal(mobileSettings.utilityOpacity, "1", "mobile host Settings control is undimmed outside the scoreboard");
 
     assert.equal((await currentPlayer(alex.page)).includes("Alex"), true, "room order gives Alex the opening turn");
@@ -264,6 +270,8 @@ async function main() {
     await alex.page.locator('[data-score-open]').click();
     const dimmedMobileSettings = await hostSettingsStyle(alex.page);
     assert.equal(dimmedMobileSettings.labelDisplay, "inline", "mobile host Settings label remains visible over the scoreboard");
+    assert.equal(dimmedMobileSettings.labelText, "Settings", "mobile host Settings label stays readable over the scoreboard");
+    assert.equal(dimmedMobileSettings.labelVisible, true, "mobile host Settings label remains in visible layout over the scoreboard");
     assert.equal(dimmedMobileSettings.utilityOpacity, "0.35", "mobile host Settings dims while the scoreboard is open");
     await saveScreenshot(alex.page, "mobile-opponent-turn.png", 390, 844);
     await alex.page.keyboard.press("Tab");
