@@ -13,13 +13,15 @@ get buried as this file grows.
 
 ## Open Questions
 
-Ordered by leverage; discussed one at a time. A settled question moves to the Decision
-Log and is deleted from here.
+### Q1: How should players compete?
+- **Context:** GameHub hosts rooms with multiple players, and the game needs a turn structure.
+- **Options:** Individual turns; teams; solo play.
+- **Recommendation:** Individual turns, so players in a room can compete directly.
 
-### Q1: <question>
-- **Context:**
-- **Options:**
-- **Recommendation:**
+### Q2: How closely should the proof of concept follow the show's rules?
+- **Context:** The scope of spins, guesses, scoring and rounds needs to be settled.
+- **Options:** Simple core rules; a closer show-style game.
+- **Recommendation:** Simple core rules for a playable first version.
 
 ## Watch List
 
@@ -32,6 +34,8 @@ promoted to a Constraint or Accepted Risk, or waved off by the user.
 
 | # | Noticed | What needs looking into | Raised to user? | Outcome |
 |---|---------|-------------------------|-----------------|---------|
+| 1 | GameHub loads configured packages from another repository. | Determine a practical local integration and verification path for this package. | No | Open |
+| 2 | Egyptian War source differs from the version pinned by GameHub. | Use current GameHub SDK contracts as authority. | No | Open |
 
 ## Decision Log
 
