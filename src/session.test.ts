@@ -6,11 +6,209 @@ import type { GameCompletion, GameEvent, GameMember, GameSessionContext } from "
 import { validateGamePluginManifest } from "@masonf539/game-sdk";
 import { packageVersion, wheelOfFortuneManifest } from "./definition.js";
 import { WheelOfFortuneSession } from "./session.js";
-const initial:GameMember[]=[{id:"a",name:"Ada",avatar:"🦊",role:"player",isConnected:true},{id:"b",name:"Bo",avatar:"🐼",role:"player",isConnected:true},{id:"s",name:"Sam",avatar:"🐸",role:"spectator",isConnected:true}];
-function harness(){const members=initial.map(m=>({...m}));const events:GameEvent[]=[];const finishes:GameCompletion[]=[];let broadcasts=0;const context:GameSessionContext={roomCode:"ABC123",members:()=>members,broadcastState:()=>{broadcasts++;},emitEvent:e=>events.push(e),finish:c=>finishes.push(c),now:()=>0,randomInteger:max=>max===22?0:1};return {session:new WheelOfFortuneSession(context,{}),members,events,finishes,broadcasts:()=>broadcasts};}
-test("package identity and manifest satisfy the pinned SDK",()=>{const p=JSON.parse(readFileSync(path.join(__dirname,"..","package.json"),"utf8")) as {version:string};assert.equal(packageVersion,p.version);assert.equal(wheelOfFortuneManifest.packageVersion,p.version);assert.equal(wheelOfFortuneManifest.definition.id,"wheel-of-fortune");assert.equal(wheelOfFortuneManifest.definition.chatEnabled,true);assert.doesNotThrow(()=>validateGamePluginManifest(wheelOfFortuneManifest));});
-test("session hides the answer, uses server randomness, and exposes game actions",()=>{const h=harness();h.session.start();const state=h.session.getPublicState({memberId:"a",role:"player"}) as Record<string,unknown>;assert.equal("phrase" in state,false);assert.equal(state.maskedPhrase,"______ ____ ______");assert.equal(h.session.handleAction("a",{type:"spin",payload:999}).success,true);// Spin value comes from the injected server random source (index 1).
- assert.equal((h.session.getPublicState({memberId:"a",role:"player"}) as {pendingSpin:number}).pendingSpin,500);assert.equal(h.session.handleAction("a",{type:"guess-letter",payload:"g"}).success,true);assert.equal(h.events[0]?.type,"spin-result");assert.equal(h.events.some(e=>JSON.stringify(e).includes("Golden Gate Bridge")),false);});
-test("spectators, pause, and out-of-turn submissions cannot change scores",()=>{const h=harness();const before=(h.session.getPublicState({memberId:"a",role:"player"}) as {players:{score:number}[]}).players[0]!.score;assert.equal(h.session.handleAction("s",{type:"spin"}).success,false);assert.equal(h.session.handleAction("b",{type:"spin"}).success,false);assert.equal(h.session.pause().success,true);assert.equal(h.session.handleAction("a",{type:"spin"}).success,false);assert.equal(h.session.getLifecycleState().isPaused,true);assert.equal(h.session.resume().success,true);assert.equal((h.session.getPublicState({memberId:"a",role:"player"}) as {players:{score:number}[]}).players[0]!.score,before);});
-test("disconnection advances and reconnect preserves the turn identity",()=>{const h=harness();h.session.handleAction("a",{type:"spin"});h.members[0]!.isConnected=false;h.session.memberDisconnected("a");assert.equal((h.session.getPublicState({memberId:"b",role:"player"}) as {currentPlayerId:string}).currentPlayerId,"b");h.members[0]!.id="a2";h.members[0]!.isConnected=true;h.session.memberReconnected("a2","a");const state=h.session.getPublicState({memberId:"a2",role:"player"}) as {players:{id:string}[]};assert.equal(state.players[0]!.id,"a2");});
-test("disposed session rejects actions",()=>{const h=harness();h.session.dispose();assert.equal(h.session.handleAction("a",{type:"spin"}).success,false);});
+
+const initial: GameMember[] = [
+  { id: "a", name: "Ada", avatar: "🦊", role: "player", isConnected: true },
+  { id: "b", name: "Bo", avatar: "🐼", role: "player", isConnected: true },
+  { id: "c", name: "Cy", avatar: "🐨", role: "player", isConnected: true },
+  { id: "s", name: "Sam", avatar: "🐸", role: "spectator", isConnected: true }
+];
+
+type Harness = ReturnType<typeof harness>;
+function harness() {
+  const members = initial.map(member => ({ ...member }));
+  const events: GameEvent[] = [];
+  const finishes: GameCompletion[] = [];
+  let broadcasts = 0;
+  let now = 0;
+  const context: GameSessionContext = {
+    roomCode: "ABC123",
+    members: () => members,
+    broadcastState: () => { broadcasts++; },
+    emitEvent: event => events.push(event),
+    finish: completion => finishes.push(completion),
+    now: () => now,
+    randomInteger: max => max === 22 ? 0 : 1
+  };
+  return {
+    session: new WheelOfFortuneSession(context, {}),
+    members,
+    events,
+    finishes,
+    broadcasts: () => broadcasts,
+    advance: (milliseconds: number) => { now += milliseconds; }
+  };
+}
+const publicState = (h: Harness, memberId = "a", role: "player" | "spectator" = "player") =>
+  h.session.getPublicState({ memberId, role }) as {
+    category: string; maskedPhrase: string; phase: string; pendingSpin: number | null;
+    currentPlayerId: string | null; isPaused: boolean; players: { id: string; score: number; isConnected: boolean; hasLeft: boolean }[];
+    result: { winnerIds: string[]; reason: string } | null;
+  };
+const gameState = (h: Harness) => {
+  const state = publicState(h);
+  return JSON.stringify({
+    category: state.category, maskedPhrase: state.maskedPhrase, phase: state.phase,
+    pendingSpin: state.pendingSpin, currentPlayerId: state.currentPlayerId,
+    players: state.players.map(({ id, score, hasLeft }) => ({ id, score, hasLeft })),
+    result: state.result
+  });
+};
+
+ test("package identity and manifest satisfy the pinned SDK", () => {
+  const pkg = JSON.parse(readFileSync(path.join(__dirname, "..", "package.json"), "utf8")) as { version: string };
+  assert.equal(packageVersion, pkg.version);
+  assert.equal(wheelOfFortuneManifest.packageVersion, pkg.version);
+  assert.equal(wheelOfFortuneManifest.definition.id, "wheel-of-fortune");
+  assert.equal(wheelOfFortuneManifest.definition.minPlayers, 2);
+  assert.equal(wheelOfFortuneManifest.definition.maxPlayers, 8);
+  assert.equal(wheelOfFortuneManifest.definition.chatEnabled, true);
+  assert.doesNotThrow(() => validateGamePluginManifest(wheelOfFortuneManifest));
+});
+
+test("session uses server randomness and publishes no hidden phrase in state or events", () => {
+  const h = harness();
+  h.session.start();
+  assert.equal(publicState(h).maskedPhrase, "______ ____ ______");
+  assert.equal("phrase" in (h.session.getPublicState({ memberId: "a", role: "player" }) as object), false);
+  assert.equal(h.session.handleAction("a", { type: "spin", payload: 999 }).success, true);
+  assert.equal(publicState(h).pendingSpin, 500);
+  assert.equal(h.session.handleAction("a", { type: "guess-letter", payload: "g" }).success, true);
+  assert.equal(h.events[0]?.type, "spin-result");
+  assert.equal(h.events.some(event => JSON.stringify(event).includes("Golden Gate Bridge")), false);
+});
+
+test("a pending spin requires a letter and rejects solve without changing state", () => {
+  const h = harness();
+  assert.equal(h.session.handleAction("a", { type: "spin" }).success, true);
+  const before = JSON.stringify(publicState(h));
+  const eventCount = h.events.length;
+  assert.equal(h.session.handleAction("a", { type: "solve", payload: "Golden Gate Bridge" }).success, false);
+  assert.equal(JSON.stringify(publicState(h)), before);
+  assert.equal(h.events.length, eventCount);
+});
+
+test("current room membership and player role are revalidated on every action", () => {
+  const h = harness();
+  const before = gameState(h);
+  assert.equal(h.session.handleAction("missing", { type: "spin" }).success, false);
+  assert.equal(gameState(h), before);
+  h.members.find(member => member.id === "a")!.role = "spectator";
+  assert.equal(h.session.handleAction("a", { type: "spin" }).success, false);
+  assert.equal(gameState(h), before);
+  h.members.find(member => member.id === "a")!.role = "player";
+  h.members.find(member => member.id === "a")!.isConnected = false;
+  assert.equal(h.session.handleAction("a", { type: "spin" }).success, false);
+  assert.equal(gameState(h), before);
+});
+
+test("spectator, out-of-turn, paused, malformed, and duplicate actions do not mutate game state", () => {
+  const h = harness();
+  const before = gameState(h);
+  assert.equal(h.session.handleAction("s", { type: "spin" }).success, false);
+  assert.equal(h.session.handleAction("b", { type: "spin" }).success, false);
+  assert.equal(h.session.handleAction("a", { type: "guess-letter", payload: "g" }).success, false);
+  assert.equal(gameState(h), before);
+  h.session.pause();
+  assert.equal(h.session.handleAction("a", { type: "spin" }).success, false);
+  assert.equal(gameState(h), before);
+  h.session.resume();
+  assert.equal(h.session.handleAction("a", { type: "spin", payload: -1 }).success, false);
+  assert.equal(gameState(h), before);
+  assert.equal(h.session.handleAction("a", { type: "spin" }).success, true);
+  assert.equal(h.session.handleAction("a", { type: "guess-letter", payload: "g" }).success, true);
+  const afterGuess = gameState(h);
+  assert.equal(h.session.handleAction("a", { type: "spin" }).success, true);
+  const beforeDuplicate = gameState(h);
+  assert.equal(h.session.handleAction("a", { type: "guess-letter", payload: "G" }).success, false);
+  assert.equal(gameState(h), beforeDuplicate);
+  assert.notEqual(afterGuess, beforeDuplicate);
+});
+
+test("active disconnect discards a spin, passes the turn, and reconnect preserves player identity", () => {
+  const h = harness();
+  h.session.handleAction("a", { type: "spin" });
+  h.members[0]!.isConnected = false;
+  h.session.memberDisconnected("a");
+  assert.equal(publicState(h, "b").currentPlayerId, "b");
+  assert.equal(publicState(h, "b").pendingSpin, null);
+  h.members[0]!.id = "a2";
+  h.members[0]!.isConnected = true;
+  h.session.memberReconnected("a2", "a");
+  assert.equal(publicState(h, "a2").players[0]!.id, "a2");
+  assert.equal(publicState(h, "a2").currentPlayerId, "b");
+});
+
+test("all disconnected players retain the game and a returning player starts a fresh turn", () => {
+  const h = harness();
+  h.session.handleAction("a", { type: "spin" });
+  for (const member of h.members.filter(item => item.role === "player")) {
+    member.isConnected = false;
+    h.session.memberDisconnected(member.id);
+  }
+  assert.equal(publicState(h).currentPlayerId, null);
+  assert.equal(publicState(h).phase, "playing");
+  h.members[1]!.isConnected = true;
+  h.session.memberReconnected("b");
+  assert.equal(publicState(h, "b").currentPlayerId, "b");
+  assert.equal(publicState(h, "b").pendingSpin, null);
+  assert.equal(h.session.handleAction("b", { type: "solve", payload: "Golden Gate Bridge" }).success, true);
+});
+
+test("permanent removal retains score, skips the player, and completes without winners when all leave", () => {
+  const h = harness();
+  h.session.handleAction("a", { type: "spin" });
+  h.session.memberRemoved("a");
+  assert.equal(publicState(h, "b").currentPlayerId, "b");
+  assert.equal(publicState(h, "b").pendingSpin, null);
+  assert.equal(publicState(h, "b").players[0]!.hasLeft, true);
+  h.session.memberRemoved("b");
+  h.session.memberRemoved("c");
+  assert.equal(publicState(h, "s", "spectator").phase, "complete");
+  assert.deepEqual(publicState(h, "s", "spectator").result?.winnerIds, []);
+});
+
+test("the completed result stays public until the actual 15-second timer expires", t => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const h = harness();
+  h.session.handleAction("a", { type: "solve", payload: "Golden Gate Bridge" });
+  assert.equal(publicState(h).phase, "complete");
+  assert.equal(publicState(h).maskedPhrase, "Golden Gate Bridge");
+  t.mock.timers.tick(14_999);
+  h.advance(14_999);
+  assert.equal(h.finishes.length, 0);
+  t.mock.timers.tick(1);
+  h.advance(1);
+  assert.equal(h.finishes.length, 1);
+  assert.equal(h.finishes[0]?.winnerId, "a");
+});
+
+test("pause freezes and resume continues the remaining result countdown", t => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const h = harness();
+  h.session.handleAction("a", { type: "solve", payload: "Golden Gate Bridge" });
+  t.mock.timers.tick(6_000);
+  h.advance(6_000);
+  h.session.pause();
+  t.mock.timers.tick(30_000);
+  h.advance(30_000);
+  assert.equal(h.finishes.length, 0);
+  assert.equal(publicState(h).isPaused, true);
+  h.session.resume();
+  t.mock.timers.tick(8_999);
+  h.advance(8_999);
+  assert.equal(h.finishes.length, 0);
+  t.mock.timers.tick(1);
+  h.advance(1);
+  assert.equal(h.finishes.length, 1);
+});
+
+test("disposal clears the completion timer and rejects later actions", t => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const h = harness();
+  h.session.handleAction("a", { type: "solve", payload: "Golden Gate Bridge" });
+  h.session.dispose();
+  t.mock.timers.tick(15_000);
+  assert.equal(h.finishes.length, 0);
+  assert.equal(h.session.handleAction("b", { type: "solve", payload: "anything" }).success, false);
+});

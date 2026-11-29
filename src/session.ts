@@ -8,7 +8,7 @@ export class WheelOfFortuneSession implements GameSession {
   start(){this.#engine.syncMembers(this.#context.members());this.#context.broadcastState();}
   getPublicState(viewer:GameViewer):PublicState {this.#engine.syncMembers(this.#context.members());return this.#engine.publicState(viewer.memberId,viewer.role,this.#paused);}
   getLifecycleState():GameLifecycleState{return {isPaused:this.#paused,isBusy:false};}
-  handleAction(memberId:string,action:GameActionEnvelope):GameActionResult {if(this.#disposed||this.#finishing)return {success:false,message:"This game has finished."};if(this.#paused)return {success:false,message:"The game is paused."};let result;
+  handleAction(memberId:string,action:GameActionEnvelope):GameActionResult {if(this.#disposed||this.#finishing)return {success:false,message:"This game has finished."};if(this.#paused)return {success:false,message:"The game is paused."};const member=this.#context.members().find(candidate=>candidate.id===memberId);if(!member||member.role!=="player"||!member.isConnected)return {success:false,message:"Only connected players can play."};let result;
     if(action.type==="spin") result=this.#engine.action(memberId,"spin",this.#context.randomInteger(SPIN_VALUES.length));
     else result=this.#engine.action(memberId,action.type,action.payload);
     if(!result.success)return {success:false,message:result.message};if(result.event)this.#context.emitEvent(result.event);this.#context.broadcastState();if(result.completed)this.#beginFinish();return {success:true};
