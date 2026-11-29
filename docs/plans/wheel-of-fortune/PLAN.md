@@ -239,3 +239,8 @@ Build accepted: approval 2f269356-4532-46f5-9857-6a196b863a6a
 - 2026-11-29 — Choice: T2, layout: wrap whole words, preserve punctuation and scope modal CSS to the game root.
 - 2026-11-29 — Choice: T2, keyboard: respect prevented and modified events, foreign dialogs and editable descendants.
 - 2026-11-29 — Choice: T2, validation: use two player and two spectator contexts, category-based solution candidates, Q/Z for a miss, synthetic modified Tab and optional headed Chromium; refresh the disposable hub install with npm 11.
+
+- 2026-11-29 — R1A accepted (band: self): independent Node 24 checks and live browser room passed; Tab, helper and Settings visual gaps corrected.
+- 2026-11-29 — Choice: R1A, helper: show phase-specific spin-or-solve guidance.
+- 2026-11-29 — Choice: R1A, host Settings: scoped body classes reveal mobile label and dim native control to 0.35 during the scoreboard, keeping native border styling and restoring on unmount.
+- 2026-11-29 — Choice: R1A, browser exercise: choose letters absent from category candidates first, allow completion by letters, and test both actual host control placements.

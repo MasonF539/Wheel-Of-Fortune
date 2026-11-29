@@ -67,4 +67,7 @@ The original GameHub package-verification command cannot pass with its required 
 
 ## Remediation rounds
 
-None yet.
+### Remediation 1
+
+`public/client.js:39` corrects guidance and toggles the scoreboard from either opening method; `public/style.css:910` scopes host Settings label and dimming to the mounted game. Independent Node 24 install/check/test/pack and live two-player/two-spectator browser exercise passed. See `reports/R1A.md` for command output and mockup screenshots. The unmodified GameHub package verification gap remains; see `reports/R1B.md`.
+
