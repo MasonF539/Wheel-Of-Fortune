@@ -13,10 +13,10 @@ get buried as this file grows.
 
 ## Open Questions
 
-### Q2: How closely should the proof of concept follow the show's rules?
-- **Context:** The scope of spins, guesses, scoring and rounds needs to be settled.
-- **Options:** Simple core rules; a closer show-style game.
-- **Recommendation:** Simple core rules for a playable first version.
+### Agree the mockups
+- **Context:** The game needs a visible board that works in GameHub on desktop and mobile.
+- **Options:** Agree or request changes after viewing the mockups.
+- **Recommendation:** Review the proposed screens.
 
 ## Watch List
 
@@ -40,6 +40,7 @@ Append-only. A reversal is a new entry superseding the old, never an edit.
 |---|----------|-----------|--------|
 | 1 | Use proof-of-concept mode. | Focus the first version on a playable demonstration. | user |
 | 2 | Players take individual turns and compete for their own scores. | Use the shared GameHub room for direct competition. | user |
+| 3 | Use simple core rules: spinning, guessing letters, solving a phrase and scoring. | Keep the proof of concept focused. | user |
 
 ## Spec
 
