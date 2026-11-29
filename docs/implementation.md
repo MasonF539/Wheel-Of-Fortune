@@ -2,7 +2,10 @@
 
 ## Implementation scope
 
-This package implements the Wheel of Fortune GameHub plugin, authoritative rules, server session lifecycle, package identity, and server tests. The browser board is implemented in `public/` with responsive desktop/mobile layouts based on the approved v22 mockups; browser behavior validation and actual-room integration remain incomplete, as recorded in the T2 report.
+This package implements the Wheel of Fortune GameHub plugin, authoritative rules, server
+session lifecycle, and browser game board. The board uses GameHub's embedded client context
+for actions, chat, spectator updates, and notifications; it does not open a separate
+connection.
 
 ## Source map
 
@@ -12,34 +15,79 @@ This package implements the Wheel of Fortune GameHub plugin, authoritative rules
 | Rules, state transitions, phrase list | [src/engine.ts](../src/engine.ts) |
 | Session actions, lifecycle, countdown | [src/session.ts](../src/session.ts) |
 | Plugin export | [src/index.ts](../src/index.ts) |
-| Board markup, client behavior, responsive styles | [public/template.html](../public/template.html), [public/client.js](../public/client.js), [public/style.css](../public/style.css) |
+| Client rendering and interactions | [public/client.js](../public/client.js), [public/template.html](../public/template.html), [public/style.css](../public/style.css) |
 | Server rules tests | [src/engine.test.ts](../src/engine.test.ts), [src/session.test.ts](../src/session.test.ts) |
 | Client behavior tests | [src/client.test.ts](../src/client.test.ts) |
 
 ## Authoritative state and viewer-safe state
 
-The engine stores the phrase and category, room-order players, scores, connection/left flags, current turn, phase, pending spin, guesses, revealed letters, and result. `publicState` returns a masked phrase and all shared gameplay fields, never the answer field. Spin result events contain only the acting player and point value; letter events contain the guessed letter, hit count, and points earned; solution events reveal only whether the attempt was correct. The completed public state reveals the phrase through the mask becoming complete.
+The engine stores the phrase and category, room-order players, scores, connection/left flags,
+current turn, phase, pending spin, guesses, revealed letters, and result. `publicState` returns
+a masked phrase and all shared gameplay fields, never the answer field. Spin result events
+contain only the acting player and point value; letter events contain the guessed letter, hit
+count, and points earned; solution events reveal only whether the attempt was correct. The
+completed public state reveals the phrase through the mask becoming complete.
 
 ## Actions and validation
 
-`spin` accepts no client-selected result: the session uses the GameHub server random source to choose one of four point values. The following `guess-letter` action accepts one ASCII letter not previously guessed. A correct guess scores each occurrence and retains the turn; a miss advances to the next connected, nonremoved player. `solve` accepts a nonempty phrase of at most 120 characters; comparison trims outer whitespace and ignores case. Correct solutions add 1,000 points and finish; incorrect solutions pass the turn. The engine rejects spectators, disconnected members, noncurrent players, wrong phases, malformed values, duplicates, and unsupported actions without changing state.
+`spin` accepts no client-selected result: the session uses the GameHub server random source to
+choose one of four point values. The following `guess-letter` action accepts one ASCII letter
+not previously guessed. A correct guess scores each occurrence and retains the turn; a miss
+advances to the next connected, nonremoved player. `solve` accepts a nonempty phrase of at most
+120 characters; comparison trims outer whitespace and ignores case. The engine rejects
+spectators, disconnected/removed members, noncurrent players, wrong phases, malformed values,
+duplicates, and unsupported actions without changing state.
 
-## Browser client
+## Client behavior
 
-The client renders the masked puzzle, player score cards, phase-aware spin/letter/solve controls, the latest spin result, and the completed outcome. Chat messages and spectator lists arrive through GameHub platform events; outgoing messages use the shared `sendChat` service. The scoreboard uses a Bootstrap-style modal, displays only supplied finite ping values, and otherwise renders the separated-plug fallback. Opening and closing restore focus, and the Tab shortcut is limited to the game root and its listener is removed on destroy. Client behavior tests were added, but the current test gate failed twice; the failures and stopping point are documented in the T2 report.
+The board renders player cards, the masked puzzle, phase-appropriate spin/letter/solve
+controls, chat, and spectator updates. It sends actions through `submitAction`, sends chat
+through `sendChat`, and consumes the SDK's `chat-message` and `spectators` platform events.
+The scoreboard opens as a modal, moves focus to its close button, traps focus while open,
+restores focus on dismissal, and follows the Chat/Spectators/Scoreboard panel selection.
+The Tab shortcut is registered only while mounted and only handles unmodified Tab from within
+the game; text/editable targets and targets outside the game or its modal are left alone.
+
+The scoreboard displays a finite `pingMs` value if the host includes one in player data. The
+pinned GameHub SDK's `GameMember` type has no ping field or per-player ping event, so the normal
+current-SDK view shows the accessible separated-plug fallback. No measurement is inferred.
 
 ## Timers, pause, and completion
 
-The ordinary win or tie display uses a 15-second timer. It starts after broadcast, uses the SDK context clock to account for elapsed time, pauses with the session, resumes with remaining duration, and is cleared on disposal. If every player is permanently removed, the session broadcasts the no-winner result and finishes immediately. `finish` is called with a single winner ID only for a sole winner; ties and no-winner completions use `winnerId: null`. There is no game-level busy lock or turn timer.
+The ordinary win or tie display uses a 15-second timer. It starts after broadcast, uses the SDK
+context clock to account for elapsed time, pauses with the session, resumes with remaining
+duration, and is cleared on disposal. If every player is permanently removed, the session
+broadcasts the no-winner result and finishes immediately. `finish` is called with a single
+winner ID only for a sole winner; ties and no-winner completions use `winnerId: null`. There is
+no game-level busy lock or turn timer.
 
 ## Reconnects, removal, and host lifecycle
 
-Disconnecting the active player clears their pending spin and selects the next connected player. If all players are temporarily offline, the current turn is null and the session waits; the first returning eligible player begins a fresh turn. Reconnection can remap a member ID while preserving score, room order, and turn identity. Permanent removal retains the player's displayed score and marks them as having left, excludes them from winning, and advances an active turn. Removing all players completes without a winner. Disconnect, reconnect, and removal callbacks during a completed result display do not revise its winner or scores. Pause and resume follow the SDK lifecycle, and actions are rejected while paused or after completion.
+Disconnecting the active player clears their pending spin and selects the next connected
+player. If all players are temporarily offline, the current turn is null and the session
+waits; the first returning eligible player begins a fresh turn. Reconnection can remap a member
+ID while preserving score, room order, and turn identity. Permanent removal retains the
+player's displayed score and marks them as having left, excludes them from winning, and
+advances an active turn. Removing all players completes without a winner. Disconnect,
+reconnect, and removal callbacks during a completed result display do not revise its winner or
+scores. Pause and resume follow the SDK lifecycle, and actions are rejected while paused or
+after completion.
 
 ## SDK and platform integration
 
-The package uses `@masonf539/game-sdk` 1.0.1 for development and declares the template-compatible peer range `^1.0.1 || ^1.1.0-beta.0`. The manifest enables GameHub chat, allows 2–8 players, and uses the embedded client contract. Room membership, spectators, random values, events, state broadcasts, finish, and lifecycle all use SDK callbacks. The SDK does not expose per-player ping measurements, so the client uses the latest real value if supplied in its launch/member data and otherwise shows the specified fallback. No platform changes are included.
+The package uses `@masonf539/game-sdk` 1.0.1 for development and declares the template-
+compatible peer range `^1.0.1 || ^1.1.0-beta.0`. The manifest enables GameHub chat, allows 2–8
+players, and uses the embedded client contract. Room membership, spectators, random values,
+events, state broadcasts, finish, and lifecycle all use SDK callbacks. The SDK does not expose
+per-player ping measurements; the UI displays the specified fallback unless the host supplies
+a real value with player data. No platform changes are included.
 
-## Verification status
+## Verification
 
-Server tests and package verification were recorded in the T1 report. T2's Node 24 install and type check passed; its new `npm test` gate failed twice, so the worker stop rule prevented further validation. The disposable GameHub build, package verifier, actual-room exercise, and screenshot comparison were not run. See [T2 report](plans/wheel-of-fortune/reports/T2.md) for commands, outputs, and environment details.
+Engine and session tests cover scoring, guesses, privacy, invalid actions, reconnects, removal,
+pause, completion, and disposal. Client tests use a small DOM stand-in to cover action controls,
+chat and spectator events, scoreboard ping/fallback and focus, keyboard scope, and listener
+cleanup. The current Node 24 `npm test` run failed in the client harness; the T2 report records
+the output and the edits made after that run, which could not be rerun under the worker stop
+rule. Browser screenshots, package installation into GameHub, and a live-room exercise were
+therefore not verified by T2.

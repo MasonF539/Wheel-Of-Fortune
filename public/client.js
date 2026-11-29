@@ -8,7 +8,7 @@
       const chat = $("[data-chat]"), spectatorsEl = $("[data-spectators]");
       if (!playersEl || !puzzleEl || !keypad || !modal || !backdrop) throw new Error("Wheel of Fortune markup is incomplete.");
       let state = null, latestSpin = null, destroyed = false, submitting = false, previousFocus = null, modalOpen = false;
-      let spectators = [], chatHistory = [], pings = Object.create(null), selectedPanel = "chat";
+      let spectators = [], chatHistory = [], selectedPanel = "chat", panelBeforeScoreboard = "chat";
       const buttons = [];
       const safe = (value) => String(value == null ? "" : value);
       const money = (value) => `$${Number(value || 0).toLocaleString("en-US")}`;
@@ -16,7 +16,7 @@
       function disabledPlug() { const span=el("span","ping-missing"); span.setAttribute("aria-label","No ping supplied"); span.innerHTML='<svg viewBox="0 0 24 16" aria-hidden="true"><path d="M1 8h3M4 5h4v6H4zM8 6h3M8 10h3M23 8h-3M20 5h-4v6h-4zM16 6h-3M16 10h-3"/></svg>'; return span; }
       function scoreRows() {
         const body=$("[data-score-table]"); if(!body)return; body.replaceChildren();
-        (state?.players||[]).forEach(player=>{const tr=el("tr"),name=el("td", "", `${safe(player.avatar)} ${safe(player.name)}`),score=el("td","",money(player.score)),ping=el("td","ping"); const value=pings[player.id]; if(Number.isFinite(value)) ping.textContent=`${Math.round(value)} ms`; else ping.append(disabledPlug()); tr.append(name,score,ping); body.append(tr);});
+        (state?.players||[]).forEach(player=>{const tr=el("tr"),name=el("td", "", `${safe(player.avatar)} ${safe(player.name)}`),score=el("td","",money(player.score)),ping=el("td","ping"); const value=player.pingMs; if(Number.isFinite(value)) ping.textContent=`${Math.round(value)} ms`; else ping.append(disabledPlug()); tr.append(name,score,ping); body.append(tr);});
       }
       function renderPlayers() {
         playersEl.replaceChildren(); (state?.players||[]).forEach(player=>{const card=el("div",`player-card${player.id===state.currentPlayerId?" is-active":""}`); card.append(el("span","player-name",`${safe(player.avatar)} ${safe(player.name)}`),el("strong","player-score",money(player.score))); if(player.hasLeft) card.append(el("span","player-left","LEFT")); playersEl.append(card);});
@@ -46,11 +46,12 @@
       function renderSpectators() { if(!spectatorsEl)return; spectatorsEl.replaceChildren(); if(!spectators.length){spectatorsEl.textContent="No spectators yet";return;} spectators.forEach(person=>{const item=el("span","spectator");item.textContent=`${safe(person.avatar)} ${safe(person.name)}`;spectatorsEl.append(item);}); }
       function render() { if(!state)return; renderPlayers(); renderPhrase(); renderControls(); scoreRows(); }
       async function submit(action) { if(destroyed||submitting)return; submitting=true; renderControls(); try {const result=await context.submitAction(action); if(!destroyed&&!result.success&&result.message)context.notify(result.message);} catch {if(!destroyed)context.notify("The action could not be sent. Try again.");} finally {if(!destroyed){submitting=false;renderControls();}} }
-      function openModal() { if(destroyed||modalOpen)return; previousFocus=document.activeElement; modalOpen=true; modal.hidden=false;backdrop.hidden=false;modal.classList.add("show");backdrop.classList.add("show");document.body.classList.add("modal-open");closeButton.focus(); }
-      function closeModal() { if(!modalOpen)return;modalOpen=false;modal.hidden=true;backdrop.hidden=true;modal.classList.remove("show");backdrop.classList.remove("show");document.body.classList.remove("modal-open");if(previousFocus?.isConnected)previousFocus.focus();previousFocus=null; }
+      function openModal() { if(destroyed||modalOpen)return; previousFocus=document.activeElement; panelBeforeScoreboard=selectedPanel; switchPanel("scoreboard"); modalOpen=true; modal.hidden=false;backdrop.hidden=false;modal.classList.add("show");backdrop.classList.add("show");document.body.classList.add("modal-open");closeButton.focus(); }
+      function closeModal() { if(!modalOpen)return;modalOpen=false;modal.hidden=true;backdrop.hidden=true;modal.classList.remove("show");backdrop.classList.remove("show");document.body.classList.remove("modal-open");switchPanel(panelBeforeScoreboard);if(previousFocus?.isConnected)previousFocus.focus();previousFocus=null; }
       function onKeyDown(event) {
-        if(event.key==="Escape"&&modalOpen){event.preventDefault();closeModal();return;}
-        if(modalOpen&&event.key==="Tab"){const items=[...modal.querySelectorAll("button:not([disabled]),a[href],input:not([disabled]),[tabindex]:not([tabindex='-1'])")];if(!items.length)return;const first=items[0],last=items[items.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}return;}
+        const insideModal=modalOpen&&modal.contains(event.target);
+        if(event.key==="Escape"&&insideModal){event.preventDefault();closeModal();return;}
+        if(insideModal&&event.key==="Tab"){const items=[...modal.querySelectorAll("button:not([disabled]),a[href],input:not([disabled]),[tabindex]:not([tabindex='-1'])")];if(!items.length)return;const first=items[0],last=items[items.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}return;}
         if(event.key!=="Tab"||event.shiftKey||event.altKey||event.ctrlKey||event.metaKey||modalOpen)return;
         const target=event.target;if(target?.closest?.("input,textarea,select,[contenteditable='true'],[role='textbox']"))return;
         if(!root.contains(target))return; event.preventDefault(); modalOpen?closeModal():openModal();
