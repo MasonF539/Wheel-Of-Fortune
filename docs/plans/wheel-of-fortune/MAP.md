@@ -4,6 +4,7 @@
 
 - GameHub: `17be8e606ed710af7e87299ad2a3348054d820b0` (`/tmp/wc-game-hub`).
 - Egyptian War reference: `b47eaaa8e0b7f559a87a0c6eb57ec6db0f421ce7` (`/tmp/wc-game-reference`).
+- Game package template: `d967d37f0220d148ede23e809ec69aebefb4a7b7` (`/tmp/wc-game-template`).
 
 ## Integration flow
 
@@ -22,10 +23,12 @@ The SDK supports game definition metadata, settings, previews and keybinds (`/tm
 
 Egyptian War is the concrete reference: its root export bundles manifest, public directory and server plugin (`/tmp/wc-game-reference/src/index.ts:37-41`); its manifest declares package assets (`/tmp/wc-game-reference/src/definition.ts:172-181`); session setup translates hub settings/members into engine state (`/tmp/wc-game-reference/src/session.ts:97-127`); and the browser client registers a mount module (`/tmp/wc-game-reference/public/client.js:1170-1201`).
 
+The supplied template packages the same boundary as a private TypeScript package: `src/index.ts` exports the manifest, public directory and session plugin (`/tmp/wc-game-template/src/index.ts:6-20`), while `package.json` exports compiled `dist` files and includes docs/public assets (`/tmp/wc-game-template/package.json:5-20,24-28,30-43`). Its SDK peer range accepts GameHub's installed SDK `1.0.1` (`/tmp/wc-game-template/package.json:36-43`; `/tmp/wc-game-hub/package.json:28-33`). The README calls for completing `docs/design.md` and `docs/implementation.md` (`/tmp/wc-game-template/README.md:15-28`), then local package verification with `npm install`, `npm run check`, `npm test`, and `npm pack --dry-run` (`/tmp/wc-game-template/README.md:47-54`). For GameHub installation it documents packing to a tarball, copying it into `vendor/`, installing with `npm install --save-exact ./vendor/<archive>.tgz`, adding the package to `gamehub.config.json`, then running `npm run build` and `npm run verify:packages` (`/tmp/wc-game-template/README.md:64-77`). The detailed template map is [game-package-template.md](../../maps/game-package-template.md).
+
 ## Integration caveat
 
 The reference clone is revision `b47eaaa...` with package version `1.0.0` and SDK `1.0.0`, but GameHub pins published Egyptian War `1.0.1-beta.5` and SDK `1.0.1` (`/tmp/wc-game-reference/package.json:2-5,44-46`; `/tmp/wc-game-hub/package.json:28-33`). The clone is therefore architectural reference material, not an exact snapshot of the integrated release. GameHub's current configured plugin list contains only Egyptian War (`/tmp/wc-game-hub/gamehub.config.json:1-5`), so a new package requires both dependency/config integration and package verification (`/tmp/wc-game-hub/docs/game-plugin-architecture.md:5-19`).
 
 ## Not checked
 
-Did not inspect detailed lobby workflows, the full Egyptian War engine or UI, GameHub's package verification script, or deployment configuration. The plan's IDEA describes a playable proof of concept, but PLAN.md is still an unfilled planning template; this map does not decide Wheel of Fortune rules or presentation.
+Did not inspect detailed lobby workflows, the full Egyptian War engine or UI, GameHub's package verification script, or deployment configuration. Did not run the template or local installation commands. The plan's IDEA describes a playable proof of concept, but PLAN.md is still an unfilled planning template; this map does not decide Wheel of Fortune rules or presentation.
