@@ -47,6 +47,7 @@ Append-only. A reversal is a new entry superseding the old, never an edit.
 | 13 | Follow Egyptian War’s scoreboard ping behavior. | The user asked to match its implementation. | user |
 | 14 | Show the latest supplied ping and a disconnected plug when no ping is supplied. | User specified the unavailable-ping display, superseding decision 13. | user |
 | 15 | Use one phrase per game and simple cash-only spins, with misses passing the turn. | A concrete core game for the proof of concept. | defaulted |
+| 16 | Keep permanently departed players’ scores visible but exclude them from winning. | The user chose remaining players as eligible winners. | user |
 
 ## Spec
 
@@ -144,6 +145,15 @@ round where knowing it matters most.
 | Lane | Reported | Finding | Lead verdict | Resolution |
 |------|----------|---------|--------------|------------|
 | Both | major | Removed players’ winner eligibility was unspecified. | upheld | Retain their score, mark them left, and exclude them from winning. |
+
+### Round 4 — 2026-11-29
+
+**Lanes:** Pending; cross-family: no.
+
+**Changed since Round 3:** The user confirmed departed players cannot win.
+
+| Lane | Reported | Finding | Lead verdict | Resolution |
+|------|----------|---------|--------------|------------|
 
 Reported severity is the reviewer's opinion; the lead verdict
 (`upheld`/`downgraded`/`declined`/`accepted-risk`/`check-once-built`/`user-decision`) is what gates the
