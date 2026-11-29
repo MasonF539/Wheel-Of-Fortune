@@ -1,6 +1,6 @@
 ---
 slug: wheel-of-fortune
-status: approved
+status: implementing
 created: 2026-11-29
 # adopted-from: <path>   # only when adopted from an external document; omit otherwise
 ---
