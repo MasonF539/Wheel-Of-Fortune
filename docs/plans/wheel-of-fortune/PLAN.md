@@ -199,7 +199,7 @@ Filled by Stage 3. One row per worker brief.
 | # | Objective | Ownership boundary | Lane | Session id | Validation | Status |
 |---|-----------|--------------------|------|-----------|------------|--------|
 | T1 | tricky: Package, server rules and integration | Starter files, src/, server tests, package metadata and docs | standard / gpt-6-luna | wc-4f58d93c2ed6-worker-3 (retry, xhigh effort) | Node 24 npm install, check, test, pack dry-run | done |
-| T2 | tricky: Game board and browser tests | public/ and browser tests | standard / gpt-6-luna (Claude unavailable) | wc-4f58d93c2ed6-worker-9 (retry, critical) | Node 24 npm check and browser tests | in progress |
+| T2 | tricky: Game board and browser tests | public/ and browser tests | standard / gpt-6-luna (Claude unavailable) | wc-4f58d93c2ed6-worker-9 (retry, critical) | Node 24 npm check and browser tests | done |
 
 Session id = the `thread_id` of a `codex exec` lane, so remediation can resume it.
 
@@ -233,3 +233,9 @@ Build accepted: approval 2f269356-4532-46f5-9857-6a196b863a6a
 - 2026-11-29 — T2 Heavy xhigh review found Tab traps focus in scoreboard instead of closing it as required; requested approval through the lead before a Critical escalation. The live-room exercise otherwise passed; GameHub package verification still rejects the local archive.
 
 - 2026-11-29 — Lead authorized continuation of corrected T2 attempt; Critical worker dispatched. Supplemental copy of GameHub artifact verifier passed on the local archive with only Wheel dependency resolution adapted; unmodified verify:packages remains incompatible with file: dependencies.
+
+- 2026-11-29 — T2 accepted (band: self): independently reran Node 24 install, check, 28 tests, pack dry-run and the live room browser exercise; all passed.
+- 2026-11-29 — Choice: T2, scoreboard: shared panel is the pointer launcher, keyboard-opened modal closes on Tab, pointer-opened modal retains focus containment, dismissal restores focus and panel.
+- 2026-11-29 — Choice: T2, layout: wrap whole words, preserve punctuation and scope modal CSS to the game root.
+- 2026-11-29 — Choice: T2, keyboard: respect prevented and modified events, foreign dialogs and editable descendants.
+- 2026-11-29 — Choice: T2, validation: use two player and two spectator contexts, category-based solution candidates, Q/Z for a miss, synthetic modified Tab and optional headed Chromium; refresh the disposable hub install with npm 11.
