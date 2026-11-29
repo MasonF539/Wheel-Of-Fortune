@@ -82,3 +82,5 @@ actual: 'file:vendor/masonf539-wheel-of-fortune-0.1.0.tgz'
 ```
 
 The original verifier's exact-semver assertion runs before its `npm pack <name>@<version>` registry resolution and artifact checks. A scratch copy at `/tmp/wheel-of-fortune-t2/verify-local-artifacts.mjs` substituted only Wheel's version and local tarball path and ran the remaining script unchanged against this fresh checkout; exit 0: `Verified the GameHub SDK artifact and 2 configured game package(s).` This establishes that the `.tgz` installs and passes those artifact checks, while the original registry-version gate remains unpassed. Logs: `/tmp/wof-final-pack.log`, `/tmp/wof-user-install.log`, `/tmp/wof-user-build.log`, `/tmp/wof-user-verify.log`.
+
+The user selected the local archive artifact check in place of the registry-only original command; PLAN.md records that validation choice. The original failure remains reported above.

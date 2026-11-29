@@ -91,7 +91,7 @@ flowchart TD
 ### Validation
 
 - On Node 24 run `npm install`, `npm run check`, `npm test`, and `npm pack --dry-run`. Add meaningful engine and session tests for score calculation, guesses, turn changes, solve/win/ties, privacy, invalid actions, pause, disconnect and reconnect; browser tests for controls, chat, modal, ping fallback and keyboard focus/cleanup.
-- Pack the game, install it into a disposable checkout of the named GameHub revision using the template’s `vendor` archive procedure, add the package to its game configuration, and run `npm run build` and `npm run verify:packages` there. Exercise an actual room with two players, guessing, solve, scoreboard, chat and spectator views, including desktop and mobile layouts; report any environment limitation.
+- Pack the game, install it into a disposable checkout of the named GameHub revision using the template’s `vendor` archive procedure, add the package to its game configuration, and run `npm run build` there. Run the GameHub package-artifact checks against the local archive using a scratch copy of its verifier with only the Wheel dependency resolution adapted to the `.tgz`; the unmodified `npm run verify:packages` rejects `file:` dependencies and its failure must be reported. Exercise an actual room with two players, guessing, solve, scoreboard, chat and spectator views, including desktop and mobile layouts; report any environment limitation.
 
 ## Deferred
 
@@ -244,3 +244,5 @@ Build accepted: approval 2f269356-4532-46f5-9857-6a196b863a6a
 - 2026-11-29 — Choice: R1A, helper: show phase-specific spin-or-solve guidance.
 - 2026-11-29 — Choice: R1A, host Settings: scoped body classes reveal mobile label and dim native control to 0.35 during the scoreboard, keeping native border styling and restoring on unmount.
 - 2026-11-29 — Choice: R1A, browser exercise: choose letters absent from category candidates first, allow completion by letters, and test both actual host control placements.
+
+- 2026-11-29 — User chose the local archive check in place of the unmodified registry-only package verifier; retain the original command failure in the completion report.
