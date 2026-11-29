@@ -217,9 +217,22 @@ test("scoreboard displays a real supplied ping and the no-ping fallback, then re
   assert.equal(rows.length, 2);
   assert.equal(rows[0]!.children[2]!.textContent, "42 ms");
   assert.match(rows[1]!.children[2]!.children[0]!.getAttribute("aria-label"), /No ping/);
+  assert.equal(rows[1]!.children[2]!.children[0]!.getAttribute("role"), "img");
   view.nodes.get("[data-score-close]")!.dispatch("click");
   assert.equal(modal.hidden, true);
   assert.equal(view.document.activeElement, opener);
+  view.client.destroy();
+});
+
+test("masked phrase keeps punctuation visible and groups whole words for wrapping", () => {
+  const view = createClient();
+  view.client.receiveState(state({ maskedPhrase: "___'__ ___" }));
+  const words = view.nodes.get("[data-puzzle]")!.children;
+  assert.equal(words.length, 2);
+  assert.equal(words[0]!.className, "word");
+  assert.equal(words[0]!.children.length, 6);
+  assert.equal(words[0]!.children[3]!.textContent, "'");
+  assert.match(words[0]!.children[3]!.className, /punctuation/);
   view.client.destroy();
 });
 

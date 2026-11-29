@@ -13,7 +13,7 @@
       const safe = (value) => String(value == null ? "" : value);
       const money = (value) => `$${Number(value || 0).toLocaleString("en-US")}`;
       function el(tag, cls, text) { const node = document.createElement(tag); if (cls) node.className = cls; if (text != null) node.textContent = text; return node; }
-      function disabledPlug() { const span=el("span","ping-missing"); span.setAttribute("aria-label","No ping supplied"); span.innerHTML='<svg viewBox="0 0 24 16" aria-hidden="true"><path d="M1 8h3M4 5h4v6H4zM8 6h3M8 10h3M23 8h-3M20 5h-4v6h-4zM16 6h-3M16 10h-3"/></svg>'; return span; }
+      function disabledPlug() { const span=el("span","ping-missing"); span.setAttribute("role","img"); span.setAttribute("aria-label","No ping supplied"); span.innerHTML='<svg viewBox="0 0 24 16" aria-hidden="true"><path d="M1 8h3M4 5h4v6H4zM8 6h3M8 10h3M23 8h-3M20 5h-4v6h-4zM16 6h-3M16 10h-3"/></svg>'; return span; }
       function scoreRows() {
         const body=$("[data-score-table]"); if(!body)return; body.replaceChildren();
         (state?.players||[]).forEach(player=>{const tr=el("tr"),name=el("td", "", `${safe(player.avatar)} ${safe(player.name)}`),score=el("td","",money(player.score)),ping=el("td","ping"); const value=player.pingMs; if(Number.isFinite(value)) ping.textContent=`${Math.round(value)} ms`; else ping.append(disabledPlug()); tr.append(name,score,ping); body.append(tr);});
@@ -23,8 +23,8 @@
       }
       function renderPhrase() {
         $("[data-category]").textContent=`Phrase · ${safe(state.category)}`; puzzleEl.replaceChildren();
-        const phrase=state.maskedPhrase||""; const words=phrase.split(/( +)/);
-        words.forEach(word=>{ if(/^ +$/.test(word)){puzzleEl.append(el("span","tile space"));return;} const row=el("div","word"); [...word].forEach(char=>{const tile=el("span", /[A-Za-z]/.test(char)?(char==="_"?"tile blank":"tile"):"tile space", char==="_"?"":char); row.append(tile);}); puzzleEl.append(row); });
+        const phrase=state.maskedPhrase||""; const words=phrase.split(/ +/).filter(Boolean);
+        words.forEach(word=>{ const row=el("span","word"); [...word].forEach(char=>{const kind=char==="_"?"tile blank":/[A-Za-z]/.test(char)?"tile":"tile punctuation"; row.append(el("span",kind,char==="_"?"":char));}); puzzleEl.append(row); });
         const letters=phrase.replace(/[^A-Za-z]/g,"").length, revealed=state.revealedLetters?.length||0; $("[data-revealed]").textContent=`${revealed} of ${letters} revealed`;
         $("[data-guesses]").textContent=`Guessed: ${(state.guesses||[]).map(x=>x.toUpperCase()).join(" · ")||"—"}`;
       }
@@ -40,7 +40,7 @@
         $("[data-letter-state]").textContent=spinning?(active?"Choose now":"Unavailable"):"After spin";
         $("[data-helper]").textContent=state?.phase==="complete"?(state.result?.winnerIds?.length?"Final scores are shown in the scoreboard.":"The game ended without a winner."):active?(spinning?"Choose any unused letter, then solve if you know it.":"Spin to unlock letter and solve controls"):"Letter and solve controls are unavailable";
         keypad.replaceChildren(); buttons.length=0; "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").forEach(letter=>{const used=(state.guesses||[]).includes(letter.toLowerCase()); const b=el("button",`letter${used?" used":""}`,letter); b.type="button"; b.disabled=!active||!spinning||used||submitting; b.setAttribute("aria-label",used?`${letter}, already guessed`: `Guess ${letter}`); b.addEventListener("click",()=>submit({type:"guess-letter",payload:letter})); keypad.append(b); buttons.push(b);});
-        const outcome=$("[data-outcome]"); outcome.textContent=state?.phase==="complete"?(state.result?.winnerIds?.length?`🏆 ${state.players.filter(p=>state.result.winnerIds.includes(p.id)).map(p=>`${p.avatar} ${p.name}`).join(" · ")} ${state.result.winnerIds.length===1?"wins":"tie"}!`:"Game complete · no winner"):"";
+        const outcome=$("[data-outcome]"); outcome.hidden=state?.phase!=="complete"; outcome.textContent=state?.phase==="complete"?(state.result?.winnerIds?.length?`🏆 ${state.players.filter(p=>state.result.winnerIds.includes(p.id)).map(p=>`${p.avatar} ${p.name}`).join(" · ")} ${state.result.winnerIds.length===1?"wins":"tie"}!`:"Game complete · no winner"):"";
       }
       function renderChat() { if(!chat)return; chat.replaceChildren(); chatHistory.slice(-8).forEach(message=>{const line=el("p"),name=el("b","",safe(message.senderName||message.name||"Player")),text=el("span","",safe(message.message||""));line.append(name,text);chat.append(line);});chat.scrollTop=chat.scrollHeight; }
       function renderSpectators() { if(!spectatorsEl)return; spectatorsEl.replaceChildren(); if(!spectators.length){spectatorsEl.textContent="No spectators yet";return;} spectators.forEach(person=>{const item=el("span","spectator");item.textContent=`${safe(person.avatar)} ${safe(person.name)}`;spectatorsEl.append(item);}); }

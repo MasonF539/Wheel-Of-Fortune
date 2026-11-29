@@ -1,10 +1,905 @@
-*{box-sizing:border-box}:root{--gold:#f5c95d;--cream:#fff5d8;--ink:#171923;--panel:#222631;--line:#414653;--muted:#aeb4c0}.wheel-game{position:relative;width:100%;height:100%;min-height:100%;overflow:auto;background:radial-gradient(ellipse at 48% 38%,#51452e 0,#25252a 44%,#15171d 100%);font:15px/1.4 system-ui,-apple-system,sans-serif;color:#f8f4e9}.wheel-game .toolbar{position:absolute;right:24px;top:16px;z-index:4;display:flex;gap:10px}.wheel-game .toolbar button{height:36px;border:1px solid #60636b;border-radius:9px;background:#242832;color:#f6f4ed;font-weight:700;padding:0 12px;box-shadow:0 2px 8px #0006}.wheel-game .toolbar .icon{width:36px;padding:0;font-size:17px}.wheel-game{width:100%;height:100%;padding:20px 36px 20px;display:grid;grid-template-columns:240px minmax(0,1fr) 250px;grid-template-rows:58px 54px minmax(0,1fr) 40px;gap:14px 22px}.wheel-game header{grid-column:1/3;grid-row:1;display:flex;align-items:center;gap:12px}.wheel-game .mark{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#30220a;background:linear-gradient(#ffe78b,#e4a938);font-size:24px;font-weight:1000;box-shadow:0 0 18px #efbb4b55}.wheel-game h1{font-size:20px;letter-spacing:.09em;text-transform:uppercase;margin:0}.wheel-game .room{font-size:11px;color:#b7bbc4;letter-spacing:.14em;margin-top:3px}.wheel-game .status{margin-left:12px;border:1px solid #9b793b;background:#392e1d;color:#ffe395;border-radius:20px;padding:6px 10px;font-size:10px;font-weight:900;letter-spacing:.08em}.wheel-game .status:before{content:'';display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:#76d79a}.wheel-game .scores{grid-column:1;grid-row:2/4;display:flex;flex-direction:column;gap:10px}.wheel-game .player{position:relative;border:1px solid var(--line);background:#222630;border-radius:12px;padding:12px 13px;min-height:72px}.wheel-game .player.current{border-color:#e7b849;box-shadow:inset 0 0 0 1px #e7b84944}.wheel-game .player.current:after{content:'UP NOW';position:absolute;right:10px;top:10px;font-size:9px;color:#ffe08c;font-weight:900;letter-spacing:.08em}.wheel-game .pname{font-weight:750;font-size:14px}.wheel-game .score{color:#e9c66f;font-size:19px;font-weight:900;margin-top:4px}.wheel-game .score small{font-size:10px;color:#aeb4c0;font-weight:600}.wheel-game .player-meta{font-size:11px;color:#9fa5b0;margin-top:5px}.wheel-game .turntag{grid-column:2;grid-row:2;align-self:center;display:flex;justify-content:space-between;align-items:center;color:#d4d4d4;font-size:13px}.wheel-game .turntag strong{color:#fff0c4;font-size:11px;letter-spacing:.1em;border:1px solid #92733a;border-radius:20px;padding:6px 11px;background:#322b1e}.wheel-game .board{grid-column:2;grid-row:3;border:1px solid #65563a;background:linear-gradient(145deg,#343028,#25262b 58%);border-radius:18px;padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 12px 28px #0005;position:relative}.wheel-game .category{color:#d8bf7d;text-transform:uppercase;letter-spacing:.2em;font-size:11px;font-weight:900;margin-bottom:22px}.wheel-game .puzzle{display:flex;flex-direction:column;gap:10px;align-items:center}.wheel-game .word{display:flex;gap:6px;justify-content:center}.wheel-game .tile{width:40px;height:52px;border-radius:5px;border:1px solid #d8c99f;background:#f1e8cf;color:#22232a;display:grid;place-items:center;font-size:27px;font-weight:900;box-shadow:inset 0 -4px #c6b990}.wheel-game .tile.blank{background:#44413a;border-color:#72694f;box-shadow:none}.wheel-game .tile.space{width:14px;border:0;background:transparent;box-shadow:none}.wheel-game .board-foot{display:flex;align-items:center;gap:12px;margin-top:21px;color:#bcb7a8;font-size:12px}.wheel-game .pill{background:#3a3529;border:1px solid #665638;color:#f1d486;padding:5px 9px;border-radius:99px;font-size:10px;font-weight:800}.wheel-game .right{grid-column:3;grid-row:1/4;padding-top:55px;display:flex;flex-direction:column;gap:12px}.wheel-game .playcard,.wheel-game .guesscard{background:#222630;border:1px solid var(--line);border-radius:15px;padding:14px}.wheel-game .playcard{display:grid;grid-template-columns:120px 1fr;align-items:center;gap:12px;min-height:154px}.wheel-game .wheelbox{display:flex;flex-direction:column;align-items:center;position:relative}.wheel-game .pointer{position:absolute;top:-5px;color:#ffe083;font-size:18px;z-index:1}.wheel-game .wheel{width:104px;height:104px;border-radius:50%;border:5px solid #f4d36c;background:conic-gradient(#c55448 0deg 45deg,#e9bd54 45deg 90deg,#4d9b74 90deg 135deg,#7b68aa 135deg 180deg,#d77f43 180deg 225deg,#4e8fbd 225deg 270deg,#c55448 270deg 315deg,#e9bd54 315deg);display:grid;place-items:center;box-shadow:0 0 0 4px #17191f,0 5px 12px #0009}.wheel-game .hub{width:46px;height:46px;border:2px solid #fff0b3;border-radius:50%;background:#28242b;color:white;display:grid;place-items:center;font-size:9px;font-weight:950}.wheel-game .wheelcap{font-size:9px;color:#c6c8cd;font-weight:800;margin-top:7px}.wheel-game .actionbox{display:flex;flex-direction:column;gap:9px}.wheel-game .actionbox b{font-size:14px}.wheel-game .actionbox p{margin:0;color:#bfc2c9;font-size:12px}.wheel-game .primary{background:linear-gradient(#f8d879,#dfa83c);color:#252018;border:0;border-radius:9px;min-height:42px;font-weight:950;font-size:13px;box-shadow:0 3px 0 #98672c}.wheel-game button:disabled{opacity:.48}.wheel-game .result{border:1px solid #806b3a;border-radius:8px;background:#393322;color:#ffe38b;padding:7px 9px;font-size:11px;font-weight:850}.wheel-game .guesscard{flex:1;display:flex;flex-direction:column;min-height:0}.wheel-game .guesshead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.wheel-game .guesshead strong{font-size:12px;letter-spacing:.08em}.wheel-game .guesshead span{font-size:10px;color:#abb1bc}.wheel-game .keypad{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.wheel-game .letter{height:33px;border-radius:7px;border:1px solid #626774;background:linear-gradient(#393e48,#2c3039);color:#f7f2e3;font-weight:850;font-size:12px;box-shadow:0 2px 0 #181a20}.wheel-game .letter.used{background:#26282d;border-color:#3c3f46;color:#777c86;text-decoration:line-through;box-shadow:none}.wheel-game .letter:disabled{opacity:.43}.wheel-game .guessfoot{margin-top:auto;padding-top:13px;display:flex;gap:8px}.wheel-game .solveinput{height:38px;flex:1;min-width:0;background:#17191e;border:1px solid #545a67;color:#d5d5d5;border-radius:8px;padding:0 10px;font-size:11px}.wheel-game .solve{height:38px;border:1px solid #9d8241;border-radius:8px;background:#554728;color:#f6db97;padding:0 12px;font-weight:850;font-size:11px}.wheel-game .helper{font-size:10px;color:#8e949f;margin-top:8px}.wheel-game .spectators{grid-column:1/4;grid-row:4;border-top:1px solid #454853;padding-top:10px;font-size:10px;color:#969ca8;display:flex;justify-content:space-between}.wheel-game .spectators strong{color:#c4c8d0}.wheel-game .backdrop{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 80px #0004}.wheel-game .score-title{font-size:10px;font-weight:900;letter-spacing:.14em;color:#d8bf7d;padding:0 2px 2px}.wheel-game .chat-preview{border:1px solid #414653;background:#191c23;border-radius:10px;padding:8px 9px;margin-top:10px;min-height:100px}.wheel-game .chat-head{display:flex;justify-content:space-between;align-items:center;font-size:9px;letter-spacing:.1em;color:#e8d394}.wheel-game .chat-head span{font-size:8px;letter-spacing:0;color:#9fa5b0}.wheel-game .chat-lines{display:grid;gap:4px;margin:6px 0;color:#d4d5d8;font-size:10px}.wheel-game .chat-lines b{color:#f0cc6c;margin-right:4px}.wheel-game .chat-compose{display:flex;align-items:center;justify-content:space-between;height:27px;border:1px solid #444a56;border-radius:7px;padding:0 6px 0 8px;color:#868d99;font-size:9px}.wheel-game .chat-compose button{width:20px;height:20px;border:0;border-radius:5px;background:#dcb44e;color:#242018;font-weight:900}.wheel-game .guessfoot{margin-top:8px!important;padding-top:0!important}.wheel-game .helper{margin-top:5px!important}.wheel-game .toolbar .chat-tool{width:auto;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 9px}.wheel-game .chat-tool svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.wheel-game .chat-label{font-size:12px}@media(max-width:500px){.wheel-game .toolbar .chat-tool{width:34px;padding:0;gap:0}.wheel-game .chat-label{display:none}}@media(min-width:501px){.wheel-game{grid-template-columns:minmax(0,1fr) 270px;grid-template-rows:58px 92px 34px minmax(0,1fr) 40px;gap:12px 20px}.wheel-game header{grid-column:1;grid-row:1}.wheel-game .scores{grid-column:1;grid-row:2;display:flex;flex-direction:row;align-items:stretch;gap:8px;padding-top:16px}.wheel-game .score-title{top:0;left:2px;display:flex;align-items:center;justify-content:space-between;width:100%;padding-right:2px}.wheel-game .scores .player{flex:1;min-width:0;min-height:0;height:70px;padding:8px 10px}.wheel-game .scores .player.current:after{top:5px;right:6px;font-size:7px}.wheel-game .scores .pname{font-size:11px}.wheel-game .scores .score{font-size:16px;margin-top:2px}.wheel-game .scores .score small{font-size:9px}.wheel-game .chat-preview{grid-column:2;grid-row:2;margin:16px 0 0;min-height:70px;height:70px;padding:6px 8px;overflow:hidden}.wheel-game .chat-lines{display:flex;gap:9px;margin:5px 0;font-size:9px}.wheel-game .chat-compose{height:22px}.wheel-game .turntag{grid-column:1;grid-row:3}.wheel-game .board{grid-column:1;grid-row:4}.wheel-game .right{grid-column:2;grid-row:3/5;padding-top:0}.wheel-game .spectators{grid-column:1/3;grid-row:5}.wheel-game .toolbar .chat-tool{display:none}}.wheel-game .scores .score-title{display:flex;align-items:center;justify-content:space-between;width:100%;padding-right:2px}.wheel-game .scores .status{display:inline-flex;margin:0;padding:3px 6px;font-size:8px;letter-spacing:.04em}.wheel-game .chat-preview{margin-top:0;min-height:76px;height:76px;padding:6px 8px;overflow:hidden}.wheel-game .chat-lines{display:flex;gap:9px;margin:4px 0;font-size:9px}.wheel-game .chat-compose{height:22px}@media(min-width:501px){.wheel-game .scores{position:relative}.wheel-game .scores .score-title{position:absolute;top:0;left:2px;width:calc(100% - 4px);height:12px;padding:0;}}@media(max-width:500px){.wheel-game .scores{padding-top:19px}}@media(min-width:501px){.wheel-game{grid-template-columns:minmax(0,1fr) 270px;grid-template-rows:58px 112px 34px minmax(0,1fr) 40px;gap:12px 20px}.wheel-game header{grid-column:1;grid-row:1}.wheel-game .shared-panel{grid-column:1/3;grid-row:2;justify-self:end;width:min(100%,680px);height:104px;display:flex;flex-direction:column;overflow:hidden}.wheel-game .panel-tabs{height:32px;flex:0 0 32px;display:flex;gap:6px;padding:4px 7px;background:#15181e;border:1px solid #414653;border-radius:10px 10px 0 0}.wheel-game .panel-tab{flex:1;border:1px solid #727783;border-radius:16px;background:#0f1218;color:#f4f5f7;font-size:11px;font-weight:800}.wheel-game .panel-tab.is-active{background:#f4f5f7;color:#171923;border-color:#f4f5f7}.wheel-game .panel-content{height:72px;min-height:0;padding:5px 8px;background:#222630;border:1px solid #414653;border-top:0;border-radius:0 0 10px 10px}.wheel-game .panel-content[hidden]{display:none}.wheel-game .scoreboard-content{display:flex;flex-direction:column}.wheel-game .score-title{display:flex;align-items:center;justify-content:space-between;font-size:9px;font-weight:900;letter-spacing:.1em;color:#d8bf7d;line-height:14px}.wheel-game .score-title .status{font-size:8px;padding:2px 6px;margin:0;letter-spacing:.04em}.wheel-game .score-list{display:flex;gap:6px;min-height:0}.wheel-game .score-list .player{height:42px;min-height:0;flex:1;padding:4px 7px}.wheel-game .score-list .player.current:after{top:4px;right:4px;font-size:6px}.wheel-game .score-list .pname{font-size:10px}.wheel-game .score-list .score{font-size:14px;margin-top:2px}.wheel-game .score-list .score small{font-size:8px}.wheel-game .chat-content{display:flex;flex-direction:column;justify-content:space-between}.wheel-game .chat-content .chat-lines{display:flex;gap:12px;margin:2px 0;font-size:10px}.wheel-game .chat-compose{height:25px}.wheel-game .spectators-content{display:grid;place-items:center;color:#c7cad0;font-size:12px}.wheel-game .turntag{grid-column:1;grid-row:3}.wheel-game .board{grid-column:1;grid-row:4}.wheel-game .right{grid-column:2;grid-row:3/5;padding-top:0}.wheel-game .spectators{grid-column:1/3;grid-row:5}}@media(max-width:500px){.wheel-game .shared-panel{width:100%;height:100px;flex:0 0 100px;display:flex;flex-direction:column;overflow:hidden}.wheel-game .panel-tabs{height:30px;flex:0 0 30px;display:flex;gap:4px;padding:4px;background:#15181e;border:1px solid #414653;border-radius:9px 9px 0 0}.wheel-game .panel-tab{flex:1;min-width:0;border:1px solid #727783;border-radius:16px;background:#0f1218;color:#f4f5f7;font-size:9px;font-weight:800;padding:0 3px}.wheel-game .panel-tab.is-active{background:#f4f5f7;color:#171923;border-color:#f4f5f7}.wheel-game .panel-content{height:70px;min-height:0;padding:5px 7px;background:#222630;border:1px solid #414653;border-top:0;border-radius:0 0 9px 9px}.wheel-game .panel-content[hidden]{display:none}.wheel-game .scoreboard-content{display:flex;flex-direction:column}.wheel-game .score-title{display:flex;align-items:center;justify-content:space-between;font-size:8px;font-weight:900;letter-spacing:.09em;color:#d8bf7d;line-height:14px}.wheel-game .score-title .status{font-size:7px;padding:2px 5px;margin:0;letter-spacing:.02em}.wheel-game .score-list{display:flex;gap:6px;min-height:0}.wheel-game .score-list .player{height:42px;min-height:0;flex:1;padding:4px 7px}.wheel-game .score-list .player.current:after{top:4px;right:4px;font-size:6px}.wheel-game .score-list .pname{font-size:10px}.wheel-game .score-list .score{font-size:14px;margin-top:2px}.wheel-game .score-list .score small{font-size:8px}.wheel-game .chat-content{display:flex;flex-direction:column;justify-content:space-between}.wheel-game .chat-content .chat-lines{display:flex;gap:10px;margin:2px 0;font-size:9px}.wheel-game .chat-compose{height:23px}.wheel-game .spectators-content{display:grid;place-items:center;color:#c7cad0;font-size:11px}}@media(max-width:500px){.wheel-game .scoreboard-content .score-title{position:static;top:auto;left:auto;width:100%;height:14px}.wheel-game .scoreboard-content .status{display:inline-flex}}.wheel-game .panel-tab.scoreboard-tab{display:flex;align-items:center;justify-content:space-between;gap:4px;padding-inline:6px}.wheel-game .panel-tab:has(.ping-tab){position:relative}.wheel-game .ping-tab{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;padding:2px 4px;border:1px solid #397052;border-radius:10px;background:#173429;color:#d4ebdc;font-size:7px;line-height:1;letter-spacing:0;white-space:nowrap}.wheel-game .ping-tab:before{content:"";width:5px;height:5px;border-radius:50%;background:#76d79a;box-shadow:0 0 5px #76d79a88}@media(min-width:501px){.wheel-game{grid-template-columns:205px minmax(0,1fr) 300px;grid-template-rows:50px minmax(0,1fr);gap:10px 16px;padding:20px 24px}.wheel-game header{grid-column:1/4;grid-row:1}.wheel-game .players{grid-column:1;grid-row:2;display:flex;flex-direction:column;gap:8px;align-self:start;padding-top:2px}.wheel-game .player-card{min-height:58px;padding:9px 10px;border:1px solid #414653;border-radius:11px;background:#222630;display:flex;flex-direction:column;justify-content:center;gap:3px}.wheel-game .player-card.is-active{border-color:#e7b849;box-shadow:inset 0 0 0 1px #e7b84955,0 0 14px #e7b84922;background:#292923}.wheel-game .player-name{font-size:12px;font-weight:800}.wheel-game .player-score{font-size:16px;color:#e9c66f}.wheel-game .board{grid-column:2;grid-row:2;padding:18px 14px}.wheel-game .right{grid-column:3;grid-row:2;display:flex;flex-direction:column;gap:8px;min-height:0;padding-top:0}.wheel-game .playcard{grid-template-columns:88px 1fr;gap:8px;min-height:118px;padding:8px}.wheel-game .playcard .wheel{width:76px;height:76px}.wheel-game .playcard .hub{width:38px;height:38px}.wheel-game .playcard .actionbox{gap:6px}.wheel-game .playcard .actionbox b{font-size:12px}.wheel-game .playcard .actionbox p{font-size:10px}.wheel-game .playcard .primary{min-height:34px;font-size:11px}.wheel-game .guesscard{flex:0 0 auto;min-height:0;padding:9px}.wheel-game .guesshead{margin-bottom:6px}.wheel-game .keypad{gap:4px}.wheel-game .letter{height:26px;font-size:10px}.wheel-game .guessfoot{margin-top:8px!important;padding-top:0!important}.wheel-game .solveinput,.wheel-game .solve{height:32px}.wheel-game .helper{font-size:9px;margin-top:5px!important}.wheel-game .shared-panel{flex:0 0 auto;min-height:190px;display:flex;flex-direction:column;border:1px solid #58616d;border-radius:10px;background:#20252e;box-shadow:0 10px 24px #0007;overflow:hidden}.wheel-game .panel-tabs{height:32px;flex:0 0 32px;display:flex;gap:5px;padding:4px 6px;background:#151a20;border-bottom:1px solid #414653}.wheel-game .panel-tab{flex:1;border:1px solid #747b86;border-radius:16px;background:#0f1218;color:#f5f5f7;font-size:10px;font-weight:800}.wheel-game .panel-tab.is-active{background:#f4f5f7;color:#171923;border-color:#f4f5f7}.wheel-game .panel-view{min-height:0;flex:1;padding:8px;background:#20252e}.wheel-game .panel-view[hidden],.wheel-game .scoreboard-popup[hidden]{display:none}.wheel-game .chat-view{display:flex;flex-direction:column;justify-content:space-between}.wheel-game .chat-messages{display:flex;flex-direction:column;gap:4px;color:#d5d6da;font-size:10px}.wheel-game .chat-messages p{margin:0}.wheel-game .chat-messages b{color:#f0cc6c;margin-right:5px}.wheel-game .chat-compose{height:31px;display:flex;align-items:center;justify-content:space-between;padding:0 7px 0 10px;border:1px solid #484f59;border-radius:7px;color:#aeb4c0;font-size:10px}.wheel-game .chat-compose button{width:auto;min-width:42px;height:24px;padding:0 10px;border:1px solid #bbc1ca;border-radius:7px;background:#11151b;color:#fff;font-size:10px;font-weight:800}.wheel-game .spectators-view{display:grid;place-items:center;color:#d0d3d9;font-size:12px}.wheel-game .scoreboard-popup{flex:1;min-height:0;background:#16232c;color:#f6f7f8}.wheel-game .popup-heading{height:34px;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 10px;background:#16232c}.wheel-game .popup-heading strong{font-size:14px}.wheel-game .popup-heading button{border:0;border-radius:12px;background:#f4f5f7;color:#111820;font-size:9px;font-weight:900;padding:4px 9px}table{width:100%;border-collapse:collapse;background:#20252e;font-size:10px}th,td{text-align:left;padding:5px 7px;border-bottom:1px solid #414653}th{font-weight:850;color:#f7f7f8}td.ping,th.ping{text-align:right;white-space:nowrap}.wheel-game .scoreboard-popup tbody tr:last-child td{border-bottom:0}.wheel-game .board .category{margin-bottom:14px}.wheel-game .board .tile{width:36px;height:46px;font-size:23px}.wheel-game .board .word{gap:5px}.wheel-game .board .puzzle{gap:8px}.wheel-game .player.current:after{content:none!important;display:none!important}}@media(max-width:500px){.wheel-game{display:flex;flex-direction:column;gap:7px;padding:10px 12px 12px}.wheel-game header{height:38px;min-height:38px;padding-right:100px}.wheel-game .mark{width:30px;height:30px;font-size:18px}.wheel-game h1{font-size:14px;letter-spacing:.04em;white-space:nowrap}.wheel-game .players{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.wheel-game .player-card{min-height:49px;padding:6px 8px;border:1px solid #414653;border-radius:10px;background:#222630;display:flex;flex-direction:column;justify-content:center;gap:2px}.wheel-game .player-card.is-active{border-color:#e7b849;box-shadow:inset 0 0 0 1px #e7b84955;background:#292923}.wheel-game .player-name{font-size:10px;font-weight:800}.wheel-game .player-score{font-size:14px;color:#e9c66f}.wheel-game .board{padding:10px 8px;flex:0 0 auto}.wheel-game .category{font-size:8px;margin-bottom:8px}.wheel-game .tile{width:20px;height:26px;font-size:14px}.wheel-game .word{gap:3px}.wheel-game .puzzle{gap:4px}.wheel-game .board-foot{font-size:9px;margin-top:7px}.wheel-game .pill{font-size:8px;padding:2px 5px}.wheel-game .play{grid-template-columns:96px 1fr;gap:7px;min-height:94px}.wheel-game .wheelbox,.wheel-game .actionbox{padding:7px}.wheel-game .wheel{width:66px;height:66px}.wheel-game .hub{width:32px;height:32px;font-size:7px}.wheel-game .pointer{top:4px;font-size:13px}.wheel-game .wheelcap{font-size:8px;margin-top:4px}.wheel-game .actionbox{gap:5px}.wheel-game .actionbox b{font-size:11px}.wheel-game .actionbox p{font-size:9px}.wheel-game .primary{min-height:31px;font-size:10px}.wheel-game .result{padding:4px 6px;font-size:9px}.wheel-game .guess{flex:0 0 auto;min-height:0;padding:8px}.wheel-game .guesshead{margin-bottom:6px}.wheel-game .guesshead strong{font-size:10px}.wheel-game .guesshead span{font-size:9px}.wheel-game .keypad{gap:4px}.wheel-game .letter{height:26px;font-size:10px}.wheel-game .guessfoot{margin-top:7px!important;padding-top:0!important}.wheel-game .solveinput,.wheel-game .solve{height:31px;font-size:9px}.wheel-game .solve{padding:0 9px}.wheel-game .helper{font-size:8px;margin-top:5px!important}.wheel-game .shared-panel{height:148px;flex:0 0 148px;display:flex;flex-direction:column;border:1px solid #58616d;border-radius:9px;background:#20252e;box-shadow:0 6px 16px #0005;overflow:hidden}.wheel-game .panel-tabs{height:29px;flex:0 0 29px;display:flex;gap:4px;padding:4px;background:#151a20;border-bottom:1px solid #414653}.wheel-game .panel-tab{flex:1;min-width:0;border:1px solid #747b86;border-radius:14px;background:#0f1218;color:#f5f5f7;font-size:9px;font-weight:800;padding:0 2px}.wheel-game .panel-tab.is-active{background:#f4f5f7;color:#171923;border-color:#f4f5f7}.wheel-game .panel-view{min-height:0;flex:1;padding:7px;background:#20252e}.wheel-game .panel-view[hidden],.wheel-game .scoreboard-popup[hidden]{display:none}.wheel-game .chat-view{display:flex;flex-direction:column;justify-content:space-between}.wheel-game .chat-messages{display:flex;flex-direction:column;gap:3px;color:#d5d6da;font-size:9px}.wheel-game .chat-messages p{margin:0}.wheel-game .chat-messages b{color:#f0cc6c;margin-right:4px}.wheel-game .chat-compose{height:28px;display:flex;align-items:center;justify-content:space-between;padding:0 5px 0 8px;border:1px solid #484f59;border-radius:7px;color:#aeb4c0;font-size:9px}.wheel-game .chat-compose button{width:auto;min-width:42px;height:22px;padding:0 8px;border:1px solid #bbc1ca;border-radius:7px;background:#11151b;color:#fff;font-size:9px;font-weight:800}.wheel-game .spectators-view{display:grid;place-items:center;color:#d0d3d9;font-size:10px}.wheel-game .scoreboard-popup{flex:1;min-height:0;background:#16232c;color:#f6f7f8}.wheel-game .popup-heading{height:27px;display:flex;align-items:center;justify-content:space-between;padding:0 6px 0 8px;background:#16232c}.wheel-game .popup-heading strong{font-size:12px}.wheel-game .popup-heading button{border:0;border-radius:11px;background:#f4f5f7;color:#111820;font-size:8px;font-weight:900;padding:3px 8px}table{width:100%;border-collapse:collapse;background:#20252e;font-size:9px}th,td{text-align:left;padding:4px 6px;border-bottom:1px solid #414653}th{font-weight:850;color:#f7f7f8}td.ping,th.ping{text-align:right;white-space:nowrap}.wheel-game .scoreboard-popup tbody tr:last-child td{border-bottom:0}.wheel-game .player.current:after{content:none!important;display:none!important}}.wheel-game /* Bootstrap-style scoreboard modal */.modal-backdrop{position:fixed;inset:0;z-index:1040;background:#000;opacity:.62}.modal{position:fixed;inset:0;z-index:1055;display:grid;place-items:center;padding:16px;overflow-x:hidden;overflow-y:auto}.modal[hidden],.modal-backdrop[hidden]{display:none}.modal-dialog{width:min(960px,100%);margin:auto}.modal-content{color:#f6f7f8;background:#16232c;border:1px solid #8ca2b2;border-radius:12px;box-shadow:0 1rem 2rem #0009;overflow:hidden}.modal-header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#16232c;border-bottom:1px solid #52616c}.modal-title{margin:0;font-size:20px;font-weight:700}.modal-close{border:0;border-radius:13px;background:#f4f5f7;color:#111820;font-size:11px;font-weight:900;padding:6px 13px}.modal-body{padding:0 14px 14px}.wheel-game .scoreboard-table{width:100%;border-collapse:collapse;background:#20252e;color:#f6f7f8;font-size:13px}.wheel-game .scoreboard-table th,.wheel-game .scoreboard-table td{text-align:left;padding:9px 10px;border-bottom:1px solid #495057}.wheel-game .scoreboard-table th{font-weight:800}.wheel-game .scoreboard-table tbody tr:last-child td{border-bottom:0}.wheel-game .scoreboard-table .ping{text-align:right;white-space:nowrap}.wheel-game .scoreboard-table td.ping{font-variant-numeric:tabular-nums}@media(max-width:500px){.modal{padding:12px}.modal-header{padding:10px 12px}.modal-title{font-size:17px}.modal-body{padding:0 8px 10px}.wheel-game .scoreboard-table{font-size:11px}.wheel-game .scoreboard-table th,.wheel-game .scoreboard-table td{padding:7px 7px}}.ping-missing{display:inline-flex;align-items:center;justify-content:flex-end;gap:5px;color:#c2c8cf;font-size:11px;white-space:nowrap}.ping-missing svg{width:15px;height:15px;fill:none;stroke:#e7a276;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}@media(max-width:500px){.ping-missing{gap:3px;font-size:9px}.ping-missing svg{width:13px;height:13px}}.ping-missing svg{height:12px;stroke:#d9e0e6}@media(max-width:500px){.ping-missing svg{height:11px}}
-[data-game-plugin-root="wheel-of-fortune"]{position:relative;min-height:100%;color:#f8f4e9;background:radial-gradient(ellipse at 48% 38%,#51452e 0,#25252a 44%,#15171d 100%);font:15px/1.4 system-ui,-apple-system,sans-serif}
-.wheel-game [data-score-open]{cursor:pointer}
-.wheel-game .chat-compose{display:flex;gap:5px}
-.wheel-game .chat-compose input{flex:1;min-width:0;background:transparent;border:0;color:#f6f7f8;outline:none}
-.wheel-game .chat-compose button{width:auto;padding:0 9px}
-.wheel-game .spectators-view [data-spectators]{display:flex;gap:8px}
-.wheel-game .player-left{font-size:9px;color:#aaa}
-.outcome{margin-top:12px;color:#ffe395;font-weight:900}
-@media(max-width:500px){.wheel-game{height:auto;min-height:100%;overflow:auto}}
+[data-game-plugin-root="wheel-of-fortune"] {
+  position: relative;
+  width: 100%;
+  min-height: 100%;
+  color: #f8f4e9;
+  background: radial-gradient(ellipse at 48% 38%, #51452e 0, #25252a 44%, #15171d 100%);
+  font: 15px/1.4 system-ui, -apple-system, sans-serif;
+}
+
+[data-game-plugin-root="wheel-of-fortune"] *,
+[data-game-plugin-root="wheel-of-fortune"] *::before,
+[data-game-plugin-root="wheel-of-fortune"] *::after {
+  box-sizing: border-box;
+}
+
+.wheel-game {
+  position: relative;
+  display: grid;
+  grid-template-columns: 205px minmax(0, 1fr) 300px;
+  grid-template-rows: 50px minmax(0, 1fr);
+  gap: 10px 16px;
+  width: 100%;
+  height: 100%;
+  min-height: 640px;
+  padding: 20px 24px;
+  overflow: auto;
+  color: #f8f4e9;
+  background: radial-gradient(ellipse at 48% 38%, #51452e 0, #25252a 44%, #15171d 100%);
+  font: inherit;
+}
+
+.wheel-game header {
+  grid-column: 1 / 4;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.wheel-game .mark {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: #30220a;
+  background: linear-gradient(#ffe78b, #e4a938);
+  box-shadow: 0 0 18px #efbb4b55;
+  font-size: 24px;
+  font-weight: 1000;
+}
+
+.wheel-game h1 {
+  margin: 0;
+  font-size: 20px;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+
+.wheel-game .players {
+  grid-column: 1;
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  align-self: start;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+.wheel-game .player-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  min-height: 58px;
+  padding: 9px 10px;
+  border: 1px solid #414653;
+  border-radius: 11px;
+  background: #222630;
+}
+
+.wheel-game .player-card.is-active {
+  border-color: #e7b849;
+  background: #292923;
+  box-shadow: inset 0 0 0 1px #e7b84955, 0 0 14px #e7b84922;
+}
+
+.wheel-game .player-name {
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.wheel-game .player-score {
+  color: #e9c66f;
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.wheel-game .player-left {
+  color: #aaa;
+  font-size: 9px;
+}
+
+.wheel-game .board {
+  grid-column: 2;
+  grid-row: 2;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 18px 14px;
+  border: 1px solid #65563a;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #343028, #25262b 58%);
+  box-shadow: 0 12px 28px #0005;
+}
+
+.wheel-game .category {
+  margin-bottom: 14px;
+  color: #d8bf7d;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: .2em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.wheel-game .puzzle {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: center;
+  gap: 8px 12px;
+  max-width: 100%;
+}
+
+.wheel-game .word {
+  display: inline-flex;
+  justify-content: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.wheel-game .tile {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 46px;
+  border: 1px solid #d8c99f;
+  border-radius: 5px;
+  color: #22232a;
+  background: #f1e8cf;
+  box-shadow: inset 0 -4px #c6b990;
+  font-size: 23px;
+  font-weight: 900;
+}
+
+.wheel-game .tile.blank {
+  border-color: #72694f;
+  background: #44413a;
+  box-shadow: none;
+}
+
+.wheel-game .tile.punctuation {
+  width: auto;
+  min-width: 0;
+  border: 0;
+  color: #f1e8cf;
+  background: transparent;
+  box-shadow: none;
+  font-size: 18px;
+}
+
+.wheel-game .board-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 9px;
+  color: #bcb7a8;
+  font-size: 10px;
+  text-align: center;
+}
+
+.wheel-game .pill {
+  padding: 3px 7px;
+  border: 1px solid #665638;
+  border-radius: 99px;
+  color: #f1d486;
+  background: #3a3529;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.wheel-game .outcome {
+  margin-top: 12px;
+  color: #ffe395;
+  font-weight: 900;
+  text-align: center;
+}
+
+.wheel-game .right {
+  grid-column: 3;
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+
+.wheel-game .playcard,
+.wheel-game .guesscard {
+  border: 1px solid #414653;
+  border-radius: 15px;
+  background: #222630;
+}
+
+.wheel-game .playcard {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  min-height: 118px;
+  padding: 8px;
+}
+
+.wheel-game .wheelbox {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.wheel-game .pointer {
+  position: absolute;
+  top: -5px;
+  z-index: 1;
+  color: #ffe083;
+  font-size: 18px;
+}
+
+.wheel-game .wheel {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border: 5px solid #f4d36c;
+  border-radius: 50%;
+  background: conic-gradient(#c55448 0deg 45deg, #e9bd54 45deg 90deg, #4d9b74 90deg 135deg, #7b68aa 135deg 180deg, #d77f43 180deg 225deg, #4e8fbd 225deg 270deg, #c55448 270deg 315deg, #e9bd54 315deg);
+  box-shadow: 0 0 0 4px #17191f, 0 5px 12px #0009;
+}
+
+.wheel-game .hub {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 2px solid #fff0b3;
+  border-radius: 50%;
+  color: #fff;
+  background: #28242b;
+  font-size: 9px;
+  font-weight: 950;
+}
+
+.wheel-game .wheelcap {
+  margin-top: 7px;
+  color: #c6c8cd;
+  font-size: 9px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.wheel-game .actionbox {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.wheel-game .actionbox b {
+  font-size: 12px;
+}
+
+.wheel-game .actionbox p {
+  margin: 0;
+  color: #bfc2c9;
+  font-size: 10px;
+}
+
+.wheel-game .primary {
+  min-height: 34px;
+  border: 0;
+  border-radius: 9px;
+  color: #252018;
+  background: linear-gradient(#f8d879, #dfa83c);
+  box-shadow: 0 3px 0 #98672c;
+  font-size: 11px;
+  font-weight: 950;
+}
+
+.wheel-game button:disabled {
+  opacity: .48;
+}
+
+.wheel-game .result {
+  padding: 5px 7px;
+  border: 1px solid #806b3a;
+  border-radius: 8px;
+  color: #ffe38b;
+  background: #393322;
+  font-size: 10px;
+  font-weight: 850;
+}
+
+.wheel-game .guesscard {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding: 9px;
+}
+
+.wheel-game .guesshead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.wheel-game .guesshead strong {
+  font-size: 11px;
+  letter-spacing: .08em;
+}
+
+.wheel-game .guesshead span {
+  color: #abb1bc;
+  font-size: 9px;
+}
+
+.wheel-game .keypad {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.wheel-game .letter {
+  height: 26px;
+  border: 1px solid #626774;
+  border-radius: 7px;
+  color: #f7f2e3;
+  background: linear-gradient(#393e48, #2c3039);
+  box-shadow: 0 2px 0 #181a20;
+  font-size: 10px;
+  font-weight: 850;
+}
+
+.wheel-game .letter.used {
+  border-color: #3c3f46;
+  color: #777c86;
+  background: #26282d;
+  box-shadow: none;
+  text-decoration: line-through;
+}
+
+.wheel-game .letter:disabled {
+  opacity: .43;
+}
+
+.wheel-game .guessfoot {
+  display: flex;
+  gap: 7px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.wheel-game .solveinput {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  padding: 0 9px;
+  border: 1px solid #545a67;
+  border-radius: 8px;
+  color: #d5d5d5;
+  background: #17191e;
+  font-size: 10px;
+}
+
+.wheel-game .solve {
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid #9d8241;
+  border-radius: 8px;
+  color: #f6db97;
+  background: #554728;
+  font-size: 10px;
+  font-weight: 850;
+}
+
+.wheel-game .helper {
+  margin-top: 5px;
+  color: #8e949f;
+  font-size: 9px;
+}
+
+.wheel-game .shared-panel {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  min-height: 190px;
+  overflow: hidden;
+  border: 1px solid #58616d;
+  border-radius: 10px;
+  background: #20252e;
+  box-shadow: 0 10px 24px #0007;
+}
+
+.wheel-game .panel-tabs {
+  display: flex;
+  flex: 0 0 32px;
+  gap: 5px;
+  height: 32px;
+  padding: 4px 6px;
+  border-bottom: 1px solid #414653;
+  background: #151a20;
+}
+
+.wheel-game .panel-tab {
+  flex: 1;
+  min-width: 0;
+  padding: 0 4px;
+  border: 1px solid #747b86;
+  border-radius: 16px;
+  color: #f5f5f7;
+  background: #0f1218;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.wheel-game .panel-tab.is-active {
+  border-color: #f4f5f7;
+  color: #171923;
+  background: #f4f5f7;
+}
+
+.wheel-game .panel-view {
+  flex: 1;
+  min-height: 0;
+  padding: 8px;
+  background: #20252e;
+}
+
+.wheel-game .panel-view[hidden] {
+  display: none;
+}
+
+.wheel-game .chat-view {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.wheel-game .chat-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: #d5d6da;
+  font-size: 10px;
+}
+
+.wheel-game .chat-messages p {
+  margin: 0;
+}
+
+.wheel-game .chat-messages b {
+  margin-right: 5px;
+  color: #f0cc6c;
+}
+
+.wheel-game .chat-compose {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 31px;
+  padding: 0 7px 0 10px;
+  border: 1px solid #484f59;
+  border-radius: 7px;
+  color: #aeb4c0;
+  font-size: 10px;
+}
+
+.wheel-game .chat-compose input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  color: #f6f7f8;
+  background: transparent;
+  font: inherit;
+}
+
+.wheel-game .chat-compose button {
+  min-width: 42px;
+  height: 24px;
+  padding: 0 10px;
+  border: 1px solid #bbc1ca;
+  border-radius: 7px;
+  color: #fff;
+  background: #11151b;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.wheel-game .spectators-view {
+  display: grid;
+  place-items: center;
+  color: #d0d3d9;
+  font-size: 12px;
+}
+
+.wheel-game .spectators-view [data-spectators] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+[data-game-plugin-root="wheel-of-fortune"] .scoreboard-table {
+  width: 100%;
+  border-collapse: collapse;
+  color: #f6f7f8;
+  background: #20252e;
+  font-size: 13px;
+}
+
+[data-game-plugin-root="wheel-of-fortune"] .scoreboard-table th,
+[data-game-plugin-root="wheel-of-fortune"] .scoreboard-table td {
+  padding: 9px 10px;
+  border-bottom: 1px solid #495057;
+  text-align: left;
+}
+
+[data-game-plugin-root="wheel-of-fortune"] .scoreboard-table th {
+  font-weight: 800;
+}
+
+[data-game-plugin-root="wheel-of-fortune"] .scoreboard-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+[data-game-plugin-root="wheel-of-fortune"] .scoreboard-table .ping {
+  text-align: right;
+  white-space: nowrap;
+}
+
+[data-game-plugin-root="wheel-of-fortune"] .ping-missing {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  color: #c2c8cf;
+  white-space: nowrap;
+}
+
+[data-game-plugin-root="wheel-of-fortune"] .ping-missing svg {
+  width: 15px;
+  height: 12px;
+  fill: none;
+  stroke: #d9e0e6;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+[data-game-plugin-root="wheel-of-fortune"] .modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1040;
+  background: #000;
+  opacity: .62;
+}
+
+[data-game-plugin-root="wheel-of-fortune"] .modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1055;
+  display: grid;
+  place-items: center;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 16px;
+}
+
+[data-game-plugin-root="wheel-of-fortune"] .modal[hidden],
+[data-game-plugin-root="wheel-of-fortune"] .modal-backdrop[hidden] {
+  display: none;
+}
+
+[data-game-plugin-root="wheel-of-fortune"] .modal-dialog {
+  width: min(960px, 100%);
+  margin: auto;
+}
+
+[data-game-plugin-root="wheel-of-fortune"] .modal-content {
+  overflow: hidden;
+  border: 1px solid #8ca2b2;
+  border-radius: 12px;
+  color: #f6f7f8;
+  background: #16232c;
+  box-shadow: 0 1rem 2rem #0009;
+}
+
+[data-game-plugin-root="wheel-of-fortune"] .modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid #52616c;
+  background: #16232c;
+}
+
+[data-game-plugin-root="wheel-of-fortune"] .modal-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+[data-game-plugin-root="wheel-of-fortune"] .modal-close {
+  padding: 6px 13px;
+  border: 0;
+  border-radius: 13px;
+  color: #111820;
+  background: #f4f5f7;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+[data-game-plugin-root="wheel-of-fortune"] .modal-body {
+  padding: 0 14px 14px;
+}
+
+@media (max-width: 500px) {
+  .wheel-game {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    height: auto;
+    min-height: 100%;
+    padding: 10px 12px 12px;
+    overflow: auto;
+  }
+
+  .wheel-game header {
+    height: 38px;
+    min-height: 38px;
+    padding-right: 100px;
+  }
+
+  .wheel-game .mark {
+    width: 30px;
+    height: 30px;
+    font-size: 18px;
+  }
+
+  .wheel-game h1 {
+    font-size: 14px;
+    letter-spacing: .04em;
+    white-space: nowrap;
+  }
+
+  .wheel-game .players {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .wheel-game .player-card {
+    min-height: 49px;
+    padding: 6px 8px;
+    border-radius: 10px;
+    gap: 2px;
+  }
+
+  .wheel-game .player-name {
+    font-size: 10px;
+  }
+
+  .wheel-game .player-score {
+    font-size: 14px;
+  }
+
+  .wheel-game .board {
+    flex: 0 0 auto;
+    padding: 10px 8px;
+    border-radius: 16px;
+  }
+
+  .wheel-game .category {
+    margin-bottom: 8px;
+    font-size: 8px;
+  }
+
+  .wheel-game .puzzle {
+    gap: 4px 8px;
+  }
+
+  .wheel-game .word {
+    gap: 3px;
+  }
+
+  .wheel-game .tile {
+    width: 20px;
+    height: 26px;
+    font-size: 14px;
+  }
+
+  .wheel-game .board-foot {
+    gap: 4px;
+    margin-top: 7px;
+    font-size: 9px;
+  }
+
+  .wheel-game .pill {
+    padding: 2px 5px;
+    font-size: 8px;
+  }
+
+  .wheel-game .right {
+    gap: 7px;
+  }
+
+  .wheel-game .playcard {
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 7px;
+    min-height: 94px;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .wheel-game .wheelbox,
+  .wheel-game .actionbox {
+    justify-content: center;
+    padding: 7px;
+    border: 1px solid #414653;
+    border-radius: 14px;
+    background: #222630;
+  }
+
+  .wheel-game .wheel {
+    width: 66px;
+    height: 66px;
+  }
+
+  .wheel-game .hub {
+    width: 32px;
+    height: 32px;
+    font-size: 7px;
+  }
+
+  .wheel-game .pointer {
+    top: 4px;
+    font-size: 13px;
+  }
+
+  .wheel-game .wheelcap {
+    margin-top: 4px;
+    font-size: 8px;
+  }
+
+  .wheel-game .actionbox {
+    gap: 5px;
+  }
+
+  .wheel-game .actionbox b {
+    font-size: 11px;
+  }
+
+  .wheel-game .actionbox p {
+    font-size: 9px;
+  }
+
+  .wheel-game .primary {
+    min-height: 31px;
+    font-size: 10px;
+  }
+
+  .wheel-game .result {
+    padding: 4px 6px;
+    font-size: 9px;
+  }
+
+  .wheel-game .guesscard {
+    flex: 0 0 auto;
+    padding: 8px;
+  }
+
+  .wheel-game .guesshead strong {
+    font-size: 10px;
+  }
+
+  .wheel-game .guesshead span {
+    font-size: 9px;
+  }
+
+  .wheel-game .guessfoot {
+    gap: 6px;
+    padding-top: 7px;
+  }
+
+  .wheel-game .solveinput,
+  .wheel-game .solve {
+    height: 31px;
+    font-size: 9px;
+  }
+
+  .wheel-game .solve {
+    padding: 0 9px;
+  }
+
+  .wheel-game .helper {
+    font-size: 8px;
+  }
+
+  .wheel-game .shared-panel {
+    flex: 0 0 148px;
+    height: 148px;
+    min-height: 148px;
+    border-radius: 9px;
+    box-shadow: 0 6px 16px #0005;
+  }
+
+  .wheel-game .panel-tabs {
+    flex-basis: 29px;
+    height: 29px;
+    gap: 4px;
+    padding: 4px;
+  }
+
+  .wheel-game .panel-tab {
+    padding: 0 2px;
+    border-radius: 14px;
+    font-size: 9px;
+  }
+
+  .wheel-game .panel-view {
+    padding: 7px;
+  }
+
+  .wheel-game .chat-messages {
+    gap: 3px;
+    font-size: 9px;
+  }
+
+  .wheel-game .chat-messages b {
+    margin-right: 4px;
+  }
+
+  .wheel-game .chat-compose {
+    height: 28px;
+    padding: 0 5px 0 8px;
+    font-size: 9px;
+  }
+
+  .wheel-game .chat-compose button {
+    height: 22px;
+    padding: 0 8px;
+    font-size: 9px;
+  }
+
+  .wheel-game .spectators-view {
+    font-size: 10px;
+  }
+
+  [data-game-plugin-root="wheel-of-fortune"] .scoreboard-table {
+    font-size: 11px;
+  }
+
+  [data-game-plugin-root="wheel-of-fortune"] .scoreboard-table th,
+  [data-game-plugin-root="wheel-of-fortune"] .scoreboard-table td {
+    padding: 7px;
+  }
+
+  [data-game-plugin-root="wheel-of-fortune"] .ping-missing svg {
+    width: 13px;
+    height: 11px;
+  }
+
+  [data-game-plugin-root="wheel-of-fortune"] .modal {
+    padding: 12px;
+  }
+
+  [data-game-plugin-root="wheel-of-fortune"] .modal-header {
+    padding: 10px 12px;
+  }
+
+  [data-game-plugin-root="wheel-of-fortune"] .modal-title {
+    font-size: 17px;
+  }
+
+  [data-game-plugin-root="wheel-of-fortune"] .modal-body {
+    padding: 0 8px 10px;
+  }
+}

@@ -17,7 +17,7 @@ connection.
 | Plugin export | [src/index.ts](../src/index.ts) |
 | Client rendering and interactions | [public/client.js](../public/client.js), [public/template.html](../public/template.html), [public/style.css](../public/style.css) |
 | Server rules tests | [src/engine.test.ts](../src/engine.test.ts), [src/session.test.ts](../src/session.test.ts) |
-| Client behavior tests | [src/client.test.ts](../src/client.test.ts) |
+| Client behavior tests | [src/client.test.ts](../src/client.test.ts), [tests/browser-client.cjs](../tests/browser-client.cjs) |
 
 ## Authoritative state and viewer-safe state
 
@@ -40,11 +40,14 @@ duplicates, and unsupported actions without changing state.
 
 ## Client behavior
 
-The board renders player cards, the masked puzzle, phase-appropriate spin/letter/solve
-controls, chat, and spectator updates. It sends actions through `submitAction`, sends chat
-through `sendChat`, and consumes the SDK's `chat-message` and `spectators` platform events.
-The scoreboard opens as a modal, moves focus to its close button, traps focus while open,
-restores focus on dismissal, and follows the Chat/Spectators/Scoreboard panel selection.
+The board renders player cards, masked word groups with visible punctuation, phase-appropriate
+spin/letter/solve controls, chat, and spectator updates. It sends actions through
+`submitAction`, sends chat through `sendChat`, and consumes the SDK's `chat-message` and
+`spectators` platform events. The board and modal styles are scoped to Wheel of Fortune so
+they do not change GameHub's own modal dialogs.
+
+The scoreboard opens as a modal from the shared panel, moves focus to its close button, traps
+focus while open, restores focus on dismissal, and marks the scoreboard panel as selected.
 The Tab shortcut is registered only while mounted and only handles unmodified Tab from within
 the game; text/editable targets and targets outside the game or its modal are left alone.
 
@@ -87,7 +90,7 @@ a real value with player data. No platform changes are included.
 Engine and session tests cover scoring, guesses, privacy, invalid actions, reconnects, removal,
 pause, completion, and disposal. Client tests use a small DOM stand-in to cover action controls,
 chat and spectator events, scoreboard ping/fallback and focus, keyboard scope, and listener
-cleanup. The current Node 24 `npm test` run failed in the client harness; the T2 report records
-the output and the edits made after that run, which could not be rerun under the worker stop
-rule. Browser screenshots, package installation into GameHub, and a live-room exercise were
-therefore not verified by T2.
+cleanup. `tests/browser-client.cjs` drives a disposable GameHub room with two players and two
+spectators to check the board controls, shared chat, scoreboard, no-ping display, keyboard
+focus, phrase solve, and unmount cleanup. It writes four mockup-sized screenshots plus desktop
+and mobile spectator screenshots to `WOF_SCREENSHOT_DIR`.
