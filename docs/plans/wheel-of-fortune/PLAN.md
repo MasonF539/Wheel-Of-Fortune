@@ -29,7 +29,7 @@ promoted to a Constraint or Accepted Risk, or waved off by the user.
 
 | # | Noticed | What needs looking into | Raised to user? | Outcome |
 |---|---------|-------------------------|-----------------|---------|
-| 1 | GameHub loads configured packages from another repository. | Determine a practical local integration and verification path for this package. | No | Open |
+| 1 | The supplied template documents local package installation in GameHub. | Map its exact commands and compatibility before writing the Spec. | Yes | Open |
 | 2 | Egyptian War source differs from the version pinned by GameHub. | Use current GameHub SDK contracts as authority. | No | Open |
 
 ## Decision Log
@@ -42,6 +42,7 @@ Append-only. A reversal is a new entry superseding the old, never an edit.
 | 2 | Players take individual turns and compete for their own scores. | Use the shared GameHub room for direct competition. | user |
 | 3 | Use simple core rules: spinning, guessing letters, solving a phrase and scoring. | Keep the proof of concept focused. | user |
 | 4 | Include a scoreboard and chat. | The user requested both for the game view. | idea-change |
+| 5 | Use the GameHub game package template as the starting point. | The user supplied the template for this game. | user |
 
 ## Spec
 
