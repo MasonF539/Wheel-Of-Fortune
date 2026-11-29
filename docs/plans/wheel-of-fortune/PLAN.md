@@ -13,10 +13,10 @@ get buried as this file grows.
 
 ## Open Questions
 
-### Agree the mockups
-- **Context:** The game needs a visible board that works in GameHub on desktop and mobile.
-- **Options:** Agree or request changes after viewing the mockups.
-- **Recommendation:** Review the proposed screens.
+### Player count
+- **Context:** GameHub supports up to twelve people in a room.
+- **Options:** Two to four players; two to twelve players.
+- **Recommendation:** Two to four, keeping turns moving for the proof of concept.
 
 ## Watch List
 
@@ -47,12 +47,20 @@ Append-only. A reversal is a new entry superseding the old, never an edit.
 | 8 | Show Scoreboard as a panel tab and support the keyboard Tab key in the game. | The user wants both, despite GameHub reserving Tab in configurable shortcuts. | user |
 | 9 | Place connection status in a right-aligned ping tab in the scoreboard. | Match the user’s requested layout. | user |
 | 10 | Show scoreboard as a pop-up with ping inside; pin player cards left and the chat/spectators/scoreboard panel right below letter controls. Highlight the active player card; remove turn labels and the footer. | User supplied a reference image and layout changes, superseding the earlier ping placement. | user |
+| 11 | Agree the four v22 mockups, including the icon-only disconnected indicator and emoji before each name. | The user approved these designs. | user |
 
 ## Spec
 
 A plan with visible work lists its agreed mockups under “Mockups” (path, screen/state, size) instead of describing the look in prose.
 
 Players take individual turns and compete for their own scores. Show a Scoreboard tab beside Chat and Spectators, show per-player ping on the right within a scoreboard pop-up, and support the keyboard Tab key as a game-only shortcut; GameHub does not permit Tab as a configurable shortcut. Provide chat using GameHub’s shared services.
+
+## Mockups
+
+- `artifacts/mockup-desktop-active-turn-v22.html` — game board, 1280 × 800.
+- `artifacts/mockup-desktop-opponent-turn-v22.html` — scoreboard pop-up, 1280 × 800.
+- `artifacts/mockup-mobile-active-turn-v22.html` — game board, 390 × 844.
+- `artifacts/mockup-mobile-opponent-turn-v22.html` — scoreboard pop-up, 390 × 844.
 
 The settled design, grown as decisions land. Bar: a fresh agent with no conversation
 history can implement from this section alone — behavior, boundaries, edge cases,
