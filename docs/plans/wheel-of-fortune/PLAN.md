@@ -41,12 +41,13 @@ Append-only. A reversal is a new entry superseding the old, never an edit.
 | 1 | Use proof-of-concept mode. | Focus the first version on a playable demonstration. | user |
 | 2 | Players take individual turns and compete for their own scores. | Use the shared GameHub room for direct competition. | user |
 | 3 | Use simple core rules: spinning, guessing letters, solving a phrase and scoring. | Keep the proof of concept focused. | user |
+| 4 | Include a scoreboard and chat. | The user requested both for the game view. | idea-change |
 
 ## Spec
 
 A plan with visible work lists its agreed mockups under “Mockups” (path, screen/state, size) instead of describing the look in prose.
 
-Players take individual turns and compete for their own scores.
+Players take individual turns and compete for their own scores. Show a scoreboard and provide chat, using GameHub’s shared chat where available.
 
 The settled design, grown as decisions land. Bar: a fresh agent with no conversation
 history can implement from this section alone — behavior, boundaries, edge cases,

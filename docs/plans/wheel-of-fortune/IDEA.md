@@ -17,7 +17,7 @@ There is no game in the repository yet. This will give players a way to try the 
 
 ## What good looks like
 
-A player can start a game, spin the wheel, make guesses and reach an outcome. The game makes its current state clear as they play.
+A player can start a game, spin the wheel, make guesses and reach an outcome. The game makes its current state clear as they play, shows a scoreboard, and provides chat.
 
 ## Not doing
 
