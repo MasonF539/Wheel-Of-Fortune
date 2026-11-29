@@ -14,7 +14,7 @@ get buried as this file grows.
 ## Open Questions
 
 ### Ping for each player
-- **Context:** GameHub’s current game interface does not provide other players’ ping measurements to a game.
+- **Context:** Checked Egyptian War main and v1.0.1-beta.5 (the version pinned by GameHub), plus v1.0.1. The first two show local ping outside a scoreboard; v1.0.1 adds a scoreboard without a ping column. GameHub sends latency updates only to the measured socket. The supplied image appears to show a different version.
 - **Options:** Show the local player’s ping and leave other connected players’ ping unavailable; add per-player ping support to GameHub separately.
 - **Recommendation:** Local ping for this proof of concept, with disconnected players marked by the plug.
 
