@@ -15,7 +15,7 @@
       const chat = $("[data-chat]"), spectatorsEl = $("[data-spectators]");
       if (!playersEl || !puzzleEl || !keypad || !modal || !backdrop || !board || !spinView || !wheelRotor) throw new Error("Wheel of Fortune markup is incomplete.");
       let state = null, latestSpin = null, presentation = null, latestSpinSequence = 0, presentationTimer = null;
-      let wheelSectors = [], wheelLabels = [];
+      let wheelSectors = [], wheelLabels = [], discardedSpinSequence = 0;
       let destroyed = false, submitting = false, previousFocus = null, modalOpen = false, announcedSpinId = null;
       let spectators = [], chatHistory = [], selectedPanel = "chat", panelBeforeScoreboard = "chat";
       const buttons = [];
@@ -89,9 +89,6 @@
         };
         if (!sameSpin) {
           buildWheel();
-          const targetIndex = validWheelIndex(presentation.spin);
-          wheelSectors[targetIndex]?.classList?.add("winning-wedge");
-          wheelLabels[targetIndex]?.classList?.add("winning-label");
         }
       }
       function validWheelIndex(spin) {
@@ -132,6 +129,8 @@
         const endAngle = 2880 - index * 30 - 15;
         const spinning = elapsed < spinDurationMs && !reducedMotion.matches;
         const landed = !spinning;
+        wheelSectors.forEach((sector, i) => sector.classList.toggle("winning-wedge", landed && i === index));
+        wheelLabels.forEach((label, i) => label.classList.toggle("winning-label", landed && i === index));
         const paused = presentation.paused || !!state?.isPaused;
         if (spinCaption) spinCaption.textContent = spinning ? "YOUR SPIN" : "SPIN COMPLETE";
         if (spinTitle) spinTitle.textContent = spinning ? "The wheel is turning" : "The wheel has stopped";
@@ -228,16 +227,20 @@
       function switchPanel(name) { selectedPanel=name; root.querySelectorAll("[data-tab]").forEach(tab=>{const on=tab.dataset.tab===name;tab.classList.toggle("is-active",on);tab.setAttribute("aria-selected",String(on));});root.querySelectorAll("[data-panel]").forEach(panel=>panel.hidden=panel.dataset.panel!==name); }
       function receiveState(next) {
         const incomingSequence = Number(next.spinSequence || next.spin?.sequence || 0);
-        if (incomingSequence < latestSpinSequence && presentation) {
-          state = { ...next, pendingSpin: presentation.spin.value, spin: presentation.spin, spinSequence: latestSpinSequence, canGuess: false };
-          render();
+        if (incomingSequence < latestSpinSequence) {
+          if (!state && presentation) {
+            state = { ...next, pendingSpin: presentation.spin.value, spin: presentation.spin, spinSequence: latestSpinSequence, canGuess: false };
+            render();
+          }
           return;
         }
+        if (next.spin && incomingSequence <= discardedSpinSequence) return;
         state = next;
         latestSpinSequence = Math.max(latestSpinSequence, incomingSequence);
         if (next.spin) {
           syncPresentation(next.spin, !!next.isPaused);
         } else {
+          discardedSpinSequence = Math.max(discardedSpinSequence, incomingSequence);
           presentation = null;
           clearPresentationTimer();
           latestSpin = next.pendingSpin == null ? null : { value: Number(next.pendingSpin), playerName: "Player" };
@@ -257,6 +260,7 @@
         const sequence = Number(payload?.spinSequence || latestSpinSequence);
         if (sequence < latestSpinSequence) return;
         latestSpinSequence = Math.max(latestSpinSequence, sequence);
+        discardedSpinSequence = Math.max(discardedSpinSequence, sequence);
         if (presentation && presentation.spin.sequence <= sequence) presentation = null;
         latestSpin = null;
         clearPresentationTimer();

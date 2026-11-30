@@ -329,7 +329,7 @@ test("the rendered wheel places each authoritative value beneath the fixed point
     assert.equal(sectors.length, 12);
     assert.equal(sectors[index]!.attrs["data-wheel-value"], String(value));
     assert.equal(labels[index]!.textContent, `$${value.toLocaleString("en-US")}`);
-    assert.equal(sectors[index]!.classes.has("winning-wedge"), true);
+    assert.equal(sectors[index]!.classes.has("winning-wedge"), false);
     const centerUnderPointer = (-75 + index * 30 + (2880 - index * 30 - 15)) % 360;
     assert.equal((centerUnderPointer + 360) % 360, 270, "the selected wedge center aligns with the pointer at 12 o'clock");
     assert.equal(rotor.style.getPropertyValue("--wheel-end-angle"), `${2880 - index * 30 - 15}deg`);
@@ -351,11 +351,20 @@ test("the real four-second stop and one-second highlight boundaries restore the 
   assert.equal(view.nodes.get("[data-spin-result]")!.hidden, true);
   assert.match(view.nodes.get("[data-helper]")!.textContent, /including vowels/);
   assert.equal(view.nodes.get("[data-keypad]")!.children[0]!.disabled, true);
+  const rotor = view.nodes.get("[data-wheel-rotor]")!;
+  const wedge = rotor.children.find(child => child.attrs["data-wheel-index"] === "2")!;
+  const label = rotor.children.find(child => child.attrs["data-wheel-label-index"] === "2")!;
+  assert.equal(wedge.classes.has("winning-wedge"), false);
+  assert.equal(label.classes.has("winning-label"), false);
   view.advance(3_999);
+  assert.equal(wedge.classes.has("winning-wedge"), false);
+  assert.equal(label.classes.has("winning-label"), false);
   assert.equal(view.nodes.get("[data-spin-caption]")!.textContent, "YOUR SPIN");
   assert.equal(view.nodes.get("[data-spin-zoom]")!.hidden, true);
   view.advance(1);
   assert.equal(view.nodes.get("[data-spin-caption]")!.textContent, "SPIN COMPLETE");
+  assert.equal(wedge.classes.has("winning-wedge"), true);
+  assert.equal(label.classes.has("winning-label"), true);
   assert.equal(view.nodes.get("[data-spin-status-text]")!.textContent, "STOPPED · $750 AT THE POINTER");
   assert.equal(view.nodes.get("[data-spin-zoom]")!.hidden, false);
   assert.equal(view.nodes.get("[data-spin-zoom-value]")!.textContent, "$750");
@@ -380,20 +389,42 @@ test("event-first, state-first, duplicate, and cancelled spin deliveries share o
   eventFirst.client.receiveState(state({ spinSequence: 0 }));
   assert.equal(eventFirst.nodes.get("[data-spin-view]")!.hidden, false);
   const eventRotor = eventFirst.nodes.get("[data-wheel-rotor]")!;
-  const selectedFromEvent = eventRotor.children.find(child => child.classes.has("winning-wedge"));
+  const selectedFromEvent = eventRotor.children.find(child => child.attrs["data-wheel-index"] === "1");
   eventFirst.client.receiveState(state({ pendingSpin: 500, spin, spinSequence: 1, canGuess: false }));
-  assert.equal(eventRotor.children.find(child => child.classes.has("winning-wedge")), selectedFromEvent, "state reconciles the event without rebuilding or restarting the wheel");
+  assert.equal(eventRotor.children.find(child => child.attrs["data-wheel-index"] === "1"), selectedFromEvent, "state reconciles the event without rebuilding or restarting the wheel");
 
   const stateFirst = createClient();
   stateFirst.client.receiveState(state({ pendingSpin: 500, spin, spinSequence: 1, canGuess: false }));
-  const selectedFromState = stateFirst.nodes.get("[data-wheel-rotor]")!.children.find(child => child.classes.has("winning-wedge"));
+  const selectedFromState = stateFirst.nodes.get("[data-wheel-rotor]")!.children.find(child => child.attrs["data-wheel-index"] === "1");
   stateFirst.client.receiveEvent({ type: "spin-result", payload: spin });
-  assert.equal(stateFirst.nodes.get("[data-wheel-rotor]")!.children.find(child => child.classes.has("winning-wedge")), selectedFromState);
+  assert.equal(stateFirst.nodes.get("[data-wheel-rotor]")!.children.find(child => child.attrs["data-wheel-index"] === "1"), selectedFromState);
   stateFirst.client.receiveState(state({ pendingSpin: null, spin: null, spinSequence: 1 }));
   stateFirst.client.receiveEvent({ type: "spin-result", payload: spin });
   assert.equal(stateFirst.nodes.get("[data-spin-view]")!.hidden, true, "a late start event cannot revive a cancelled or completed spin");
   eventFirst.client.destroy();
   stateFirst.client.destroy();
+});
+
+
+test("discarded same-sequence spins cannot return through delayed state or events", () => {
+  const spin = timedSpin(500, 1, 1, 0, "discarded");
+  const active = state({ pendingSpin: 500, spin, spinSequence: 1, canGuess: false });
+  const cancelled = state({ pendingSpin: null, spin: null, spinSequence: 1, maskedPhrase: "A__" });
+  for (const mode of ["state", "event", "reconnect"]) {
+    const view = createClient();
+    if (mode === "event") view.client.receiveEvent({ type: "spin-result", payload: spin });
+    if (mode !== "reconnect") view.client.receiveState(active);
+    if (mode === "event") view.client.receiveEvent({ type: "letter-guessed", payload: { spinSequence: 1 } });
+    view.client.receiveState(cancelled);
+    view.client.receiveState(active);
+    view.client.receiveEvent({ type: "spin-result", payload: spin });
+    assert.equal(view.nodes.get("[data-spin-view]")!.hidden, true, mode);
+    assert.equal(view.nodes.get("[data-puzzle]")!.hidden, false, mode);
+    assert.match(view.nodes.get("[data-puzzle]")!.textContent, /A/, mode);
+    view.client.receiveState(state({ pendingSpin: 750, spin: timedSpin(750, 2, 2), spinSequence: 2, canGuess: false }));
+    assert.equal(view.nodes.get("[data-spin-view]")!.hidden, false, "a later spin still starts");
+    view.client.destroy();
+  }
 });
 
 test("a reconnect starts at the server's current landing stage and keeps the result after completion", () => {
