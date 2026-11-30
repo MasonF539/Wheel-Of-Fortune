@@ -137,7 +137,7 @@ Filled by Stage 3. One row per worker brief.
 
 | # | Objective | Ownership boundary | Lane | Session id | Validation | Status |
 |---|-----------|--------------------|------|-----------|------------|--------|
-| T1 | tricky: Implement authoritative timed wheel presentation and responsive screens | src/, public/, tests/, package files as needed; own report | standard / gpt-6-luna (Claude unavailable) | wc-d65d8ea2b070-worker | Node 24: npm install, npm run check, npm test, npm pack --dry-run; live browser exercise where available | dispatched |
+| T1 | tricky: Implement authoritative timed wheel presentation and responsive screens | src/, public/, tests/, package files as needed; own report | standard / gpt-6-luna, xhigh retry (first attempt failed test gate; Claude unavailable) | pending retry | Node 24: npm install, npm run check, npm test, npm pack --dry-run; live browser exercise where available | dispatched |
 
 Session id = the `thread_id` of a `codex exec` lane, so remediation can resume it.
 
@@ -147,3 +147,5 @@ Free-form running notes: deviations discovered mid-implementation, scope events,
 anything a future session needs that fits nowhere above.
 
 Ready check: machine service reachable, no project tool problems, and Codex preflight passed.
+
+- 2026-11-29 — T1 first attempt failed: npm test twice; retry brief sharpened, effort raised to xhigh. Node 24 and visual comparison remain required.
