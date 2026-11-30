@@ -141,3 +141,7 @@ The live GameHub exercise requires a disposable configured server and could not 
 ## Remediation rounds
 
 None.
+
+### Remediation 1
+
+The winning sector now uses the approved illuminated fill (`public/style.css:994`); pointer taps track eased peg crossings (`public/client.js:100`); the magnifier renders the selected sector and its neighbors (`public/client.js`). Independently reran Node 24 `npm run check` and `npm test`: 43 tests passed, 0 failed. Desktop and mobile landing screenshots were captured by the starter using `/tmp/wheel-of-fortune-t1-logs/render-screenshots.cjs` (exit 0). See reports/R1.md, R2.md and R3.md for worker evidence.
