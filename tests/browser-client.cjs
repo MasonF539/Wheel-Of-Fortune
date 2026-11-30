@@ -77,6 +77,17 @@ async function currentPlayer(page) {
 
 async function hostSettingsStyle(page) {
   return page.locator("#app-settings-button").evaluate((button) => ({
+    height: button.getBoundingClientRect().height,
+    width: button.getBoundingClientRect().width,
+    padding: getComputedStyle(button).padding,
+    fontFamily: getComputedStyle(button).fontFamily,
+    fontSize: getComputedStyle(button).fontSize,
+    borderColor: getComputedStyle(button).borderTopColor,
+    borderWidth: getComputedStyle(button).borderTopWidth,
+    borderRadius: getComputedStyle(button).borderTopLeftRadius,
+    backgroundColor: getComputedStyle(button).backgroundColor,
+    color: getComputedStyle(button).color,
+    boxShadow: getComputedStyle(button).boxShadow,
     labelDisplay: getComputedStyle(button.querySelector(".app-settings-label")).display,
     labelText: button.querySelector(".app-settings-label").innerText.trim(),
     labelVisible: button.querySelector(".app-settings-label").getClientRects().length > 0,
@@ -84,6 +95,40 @@ async function hostSettingsStyle(page) {
     mounted: document.body.classList.contains("wheel-game-mounted"),
     scoreboardOpen: document.body.classList.contains("wheel-scoreboard-open")
   }));
+}
+
+function assertSettingsMatchesMockup(style, mobile, placement) {
+  assert.equal(style.height, mobile ? 34 : 36, `${placement} Settings height matches its v22 mockup`);
+  assert.ok(Math.abs(style.width - (mobile ? 90.28125 : 94.28125)) < 0.05, `${placement} Settings width matches its v22 mockup`);
+  assert.equal(style.padding, mobile ? "0px 10px" : "0px 12px", `${placement} Settings padding matches its v22 mockup`);
+  assert.equal(style.fontFamily, "Arial, sans-serif", `${placement} Settings uses the v22 toolbar typeface`);
+  assert.equal(style.fontSize, "13.3333px", `${placement} Settings uses the v22 toolbar type size`);
+  assert.equal(style.borderColor, "rgb(96, 99, 107)", `${placement} Settings outline matches the v22 mockup`);
+  assert.equal(style.borderWidth, "1px", `${placement} Settings outline is one pixel`);
+  assert.equal(style.borderRadius, "9px", `${placement} Settings corners match the v22 mockup`);
+  assert.equal(style.backgroundColor, "rgb(36, 40, 50)", `${placement} Settings background matches the v22 mockup`);
+  assert.equal(style.color, "rgb(246, 244, 237)", `${placement} Settings text matches the v22 mockup`);
+  assert.equal(style.boxShadow, "rgba(0, 0, 0, 0.4) 0px 2px 8px 0px", `${placement} Settings shadow matches the v22 mockup`);
+}
+
+async function waitForStableSettingsStyle(page) {
+  let previous = "";
+  let stableFrames = 0;
+  const deadline = Date.now() + 3000;
+  while (Date.now() < deadline) {
+    const style = await hostSettingsStyle(page);
+    const sample = JSON.stringify([style.height, style.width, style.boxShadow, style.utilityOpacity]);
+    stableFrames = sample === previous ? stableFrames + 1 : 0;
+    if (stableFrames >= 3) return style;
+    previous = sample;
+    await page.evaluate(() => new Promise(requestAnimationFrame));
+  }
+  throw new Error("GameHub Settings appearance did not settle before measurement");
+}
+
+async function waitForSettingsOpacity(page, expected) {
+  await waitFor(async () => (await hostSettingsStyle(page)).utilityOpacity === expected, `host Settings opacity ${expected}`);
+  return waitForStableSettingsStyle(page);
 }
 
 async function sendChat(page, message) {
@@ -156,25 +201,32 @@ async function main() {
     await alex.page.locator("main.wheel-game").waitFor({ state: "visible" });
     await alex.page.locator("[data-players] .player-card").nth(1).waitFor();
 
-    const desktopSettings = await hostSettingsStyle(alex.page);
+    const desktopSettings = await waitForStableSettingsStyle(alex.page);
     assert.notEqual(desktopSettings.labelDisplay, "none", "desktop host Settings label stays visible while the game is mounted");
     assert.equal(desktopSettings.labelText, "Settings", "desktop host Settings label retains its rendered text");
     assert.equal(desktopSettings.labelVisible, true, "desktop host Settings label occupies visible layout space");
     assert.equal(desktopSettings.utilityOpacity, "1", "host Settings control is undimmed outside the scoreboard");
     assert.equal(desktopSettings.mounted, true, "plugin-scoped host styling is enabled while mounted");
-    const mobileSettings = await hostSettingsStyle(maya.page);
+    assertSettingsMatchesMockup(desktopSettings, false, "desktop gameplay-placed");
+    await alex.page.evaluate(() => document.body.append(document.querySelector(".app-utility-controls")));
+    assertSettingsMatchesMockup(await waitForStableSettingsStyle(alex.page), false, "desktop body-placed");
+    await alex.page.evaluate(() => document.querySelector("#gameplay-view").append(document.querySelector(".app-utility-controls")));
+    const mobileSettings = await waitForStableSettingsStyle(maya.page);
     assert.notEqual(mobileSettings.labelDisplay, "none", "mobile host Settings label remains visible");
     assert.equal(mobileSettings.labelText, "Settings", "mobile host Settings label has its actual rendered text");
     assert.equal(mobileSettings.labelVisible, true, "mobile host Settings label occupies visible layout space");
     assert.equal(mobileSettings.utilityOpacity, "1", "mobile host Settings control is undimmed outside the scoreboard");
+    assertSettingsMatchesMockup(mobileSettings, true, "mobile gameplay-placed");
 
     // Exercise the alternate host placement with the real GameHub control.
     await maya.page.evaluate(() => document.body.append(document.querySelector(".app-utility-controls")));
-    assert.notEqual((await hostSettingsStyle(maya.page)).labelDisplay, "none", "body-placed mobile Settings label is visible");
+    const bodyPlacedSettings = await waitForStableSettingsStyle(maya.page);
+    assert.notEqual(bodyPlacedSettings.labelDisplay, "none", "body-placed mobile Settings label is visible");
+    assertSettingsMatchesMockup(bodyPlacedSettings, true, "mobile body-placed");
     await maya.page.locator("[data-score-open]").click();
-    assert.equal((await hostSettingsStyle(maya.page)).utilityOpacity, "0.35", "body-placed Settings dims with the scoreboard");
+    assert.equal((await waitForSettingsOpacity(maya.page, "0.35")).utilityOpacity, "0.35", "body-placed Settings dims with the scoreboard");
     await maya.page.locator("[data-score-close]").click();
-    assert.equal((await hostSettingsStyle(maya.page)).utilityOpacity, "1", "body-placed Settings restores after dismissal");
+    assert.equal((await waitForSettingsOpacity(maya.page, "1")).utilityOpacity, "1", "body-placed Settings restores after dismissal");
     await maya.page.evaluate(() => document.querySelector("#gameplay-view").append(document.querySelector(".app-utility-controls")));
 
     assert.equal((await currentPlayer(alex.page)).includes("Alex"), true, "room order gives Alex the opening turn");
@@ -245,7 +297,7 @@ async function main() {
     await alex.page.keyboard.press("Tab");
     const scoreboard = alex.page.locator("[data-score-modal]");
     await scoreboard.waitFor({ state: "visible" });
-    const dimmedSettings = await hostSettingsStyle(alex.page);
+    const dimmedSettings = await waitForSettingsOpacity(alex.page, "0.35");
     assert.equal(dimmedSettings.scoreboardOpen, true, "the scoreboard marks its temporary host-control styling");
     assert.equal(dimmedSettings.utilityOpacity, "0.35", "host Settings dims while the scoreboard is open");
     assert.equal(await scoreboard.locator("tbody tr").count(), 2, "scoreboard contains both players");
@@ -297,7 +349,7 @@ async function main() {
     await saveScreenshot(spectatorDesktop.page, "spectator-desktop.png", 1280, 800);
     await alex.page.setViewportSize({ width: 390, height: 844 });
     await alex.page.locator('[data-score-open]').click();
-    const dimmedMobileSettings = await hostSettingsStyle(alex.page);
+    const dimmedMobileSettings = await waitForSettingsOpacity(alex.page, "0.35");
     assert.notEqual(dimmedMobileSettings.labelDisplay, "none", "mobile host Settings label remains visible over the scoreboard");
     assert.equal(dimmedMobileSettings.labelText, "Settings", "mobile host Settings label stays readable over the scoreboard");
     assert.equal(dimmedMobileSettings.labelVisible, true, "mobile host Settings label remains in visible layout over the scoreboard");
