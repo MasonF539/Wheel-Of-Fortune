@@ -16,10 +16,10 @@ get buried as this file grows.
 Ordered by leverage; discussed one at a time. A settled question moves to the Decision
 Log and is deleted from here.
 
-### Q1: What should automatic spins mean in this game?
-- **Context:** The existing game only spins when a player presses Spin; there is no automatic spin trigger.
-- **Options:** Animate any future automatic spins without adding a trigger, or add an automatic spin trigger now.
-- **Recommendation:** Support future automatic spins without changing the current turn rules.
+### Q1: Should the first spin be automatic?
+- **Context:** Mason wants automatic spins only when there is no player choice, and is unsure whether the first spin should start automatically. The current rules allow the first player to spin or solve.
+- **Options:** Keep the choice, or automatically spin at the start.
+- **Recommendation:** Keep the choice to preserve the approved rules.
 
 ## Watch List
 
