@@ -171,3 +171,6 @@ Ready check: machine service reachable, no project tool problems, and Codex pref
 - 2026-11-29 — Choice: R3, lens orientation: winning sector centered under pointer, preceding and following sectors on left and right.
 - 2026-11-29 — Choice: R3, lens labels: show neighboring values and retain the larger central result.
 - 2026-11-29 — R3 accepted (band: scout): Node 24 check and 43 tests passed independently; starter captured desktop and mobile landing comparisons in Chromium.
+
+- 2026-11-30 — Choice: R4, label angles: use the v5 mockup's twelve-angle sequence and offset it by the authoritative landing rotation.
+- 2026-11-30 — R4 accepted (band: scout): Node 24 check and 44 tests passed independently; desktop and mobile landing screenshots compared with mockups.
