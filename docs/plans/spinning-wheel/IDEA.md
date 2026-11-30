@@ -1,6 +1,6 @@
 ---
 slug: spinning-wheel
-status: draft
+status: confirmed
 mode: thorough
 created: 2026-11-29
 ---
@@ -17,7 +17,7 @@ The current small wheel does not give spins the presence of the reference games.
 
 ## What good looks like
 
-During a player or automatic spin, players see the wheel fill the phrase box, spin, and stop with the result clear at the pointer. The phrase is available again after the spin.
+During a player or automatic spin, players see the wheel fill the phrase box, spin, and stop with the result clear at the pointer, then zoom in and highlight the winning tile. The phrase is available again after the spin.
 
 ## Not doing
 
