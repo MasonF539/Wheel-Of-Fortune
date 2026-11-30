@@ -1,6 +1,6 @@
 ---
 slug: spinning-wheel
-status: planning   # planning | ready-for-review | approved | implementing | verifying | done
+status: ready-for-review   # planning | ready-for-review | approved | implementing | verifying | done
 created: 2026-11-29
 # adopted-from: <path>   # only when adopted from an external document; omit otherwise
 ---
@@ -16,8 +16,6 @@ get buried as this file grows.
 Ordered by leverage; discussed one at a time. A settled question moves to the Decision
 Log and is deleted from here.
 
-### Agree the mockups
-- Review the spinning and winning wheel on desktop and mobile.
 
 ## Watch List
 
@@ -41,17 +39,21 @@ Append-only. A reversal is a new entry superseding the old, never an edit.
 | 2 | Zoom in and highlight the winning tile after the wheel stops. | Requested alongside idea confirmation. | user |
 | 3 | Keep spins player-triggered; do not add automatic spins. | Mason chose to ignore automatic spins. | idea-change |
 | 4 | Present the server-selected result to all viewers, with reduced-motion support. | Preserve game integrity and accessibility. | defaulted |
+| 5 | Use desktop spin v2 and win v5, and mobile spin v2 and win v5. | Mason agreed to the updated screens. | user |
 
 ## Spec
 
 - Keep the existing player-triggered spin-or-solve rules, server-selected values and scoring; do not introduce automatic spins or a roulette ball. The wheel is presentation of the authoritative result, never a source of game randomness.
 - During a spin, replace the phrase display in its board with a large, colorful wheel using the existing cash values. Arrange labeled wedges and perimeter pegs, with a fixed pointer that visibly clicks over the pegs. Stop with the server-selected amount under the pointer, zoom in and highlight the winning tile, then return to the phrase display. Preserve the result for the letter guess and announce it accessibly. Match the agreed mockups for desktop and mobile.
-- All players and spectators who receive the same spin should see its presentation; avoid duplicate animations when both event and state deliver the result. Handle late joining, reconnection, interruption, pause and unmount without stale animations, hiding the phrase indefinitely or showing a wrong result. Do not reveal the hidden phrase. Make interactions consistent with the spin presentation so a letter guess cannot race ahead of the landing. Respect reduced-motion preferences, retaining a clear result without requiring animation. Keep keyboard controls and existing scoreboard and chat behavior.
+- All players and spectators who receive the same spin should see its presentation; avoid duplicate animations when both event and state deliver the result. Handle late joining, reconnection, interruption, pause and unmount without stale animations, hiding the phrase indefinitely or showing a wrong result. Do not reveal the hidden phrase. Keep the letter controls unavailable until the landing and highlight have finished; enforce this on the server as well as in the client. Publish a unique spin identity and timing sufficient for viewers to derive the current presentation, including reconnects and pause/resume. Use a four-second spin followed by a one-second highlighted landing, then enable guessing and restore the phrase. A late viewer sees the current stage or the completed result, not a fresh full spin. Cancel the presentation if the server discards the pending spin. Respect reduced-motion preferences, retaining a clear result without requiring animation. Keep keyboard controls and existing scoreboard and chat behavior.
 - Validate on Node 24 with `npm install`, `npm run check`, `npm test`, `npm pack --dry-run`, and the existing live GameHub browser exercise where available. Add meaningful coverage for authoritative landing values, event/state ordering, spin completion and interruption, reduced motion and responsive presentation.
 
 ### Mockups
 
-Awaiting agreement.
+- `artifacts/mockup-desktop-spin-v2.html` — spinning, 1280 × 800.
+- `artifacts/mockup-desktop-win-v5.html` — winning wedge, 1280 × 800.
+- `artifacts/mockup-mobile-spin-v2.html` — spinning, 390 × 844.
+- `artifacts/mockup-mobile-win-v5.html` — winning wedge, 390 × 844.
 
 ## Deferred
 
@@ -81,9 +83,9 @@ stays as review history.
 
 ## Review Rounds
 
-### Round 1 — <date>
+### Round 1 — 2026-11-29
 
-**Lanes:** <family / model>; <family / model>; cross-family: <yes|no>.
+**Lanes:** gpt / configured reviewer; cross-family: no.
 
 Written for every round, including one where the table below stays empty. The table gets a row
 per finding, so a clean round would otherwise leave no record of which gate ran — which is the
