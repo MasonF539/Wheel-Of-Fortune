@@ -2,7 +2,10 @@
 slug: spinning-wheel
 date: 2026-11-29
 implemented-by: standard gpt-6-luna; heavy gpt-6.1-terra
-verified-by: []
+verified-by:
+  - round: 3
+    lane: gpt / gpt-6.1-terra
+    checks: gpt / gpt-6-luna and gpt / gpt-6.1-terra
 ---
 
 # Completion Report — Spinning wheel
@@ -149,3 +152,7 @@ The winning sector now uses the approved illuminated fill (`public/style.css:994
 ### Remediation 2
 
 The twelve wedge label angles now match the approved win mockups through the authoritative landing rotation (`public/client.js`). Node 24 check and all 44 tests pass. Desktop and mobile Chromium comparisons were captured in reports/R4.md.
+
+### Verification 3
+
+PASS at commit `6341ed13e902d10ad5a46a6c670793001f760696`. The verifier confirmed all prior gaps are resolved and ran Node 24 install, check, all 44 tests, and package dry-run successfully. It compared all four desktop/mobile spin/win mockups. Live GameHub browser exercise could not run because GAMEHUB_URL is unset.
