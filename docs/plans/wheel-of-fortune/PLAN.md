@@ -1,6 +1,6 @@
 ---
 slug: wheel-of-fortune
-status: verifying
+status: done
 created: 2026-11-29
 # adopted-from: <path>   # only when adopted from an external document; omit otherwise
 ---
