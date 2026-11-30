@@ -2,7 +2,7 @@
 slug: wheel-of-fortune
 date: 2026-11-29
 implemented-by: gpt-6-luna standard; gpt-6.1-terra heavy; gpt-6.1-sol critical
-verified-by: []
+verified-by: [gpt-6.1-terra, full verification attempt 3]
 ---
 
 # Completion Report — Wheel of Fortune
@@ -88,3 +88,21 @@ The user selected the local archive artifact check in place of the registry-only
 ### Remediation 2 — Settings mockup
 
 `public/style.css` matches the host Settings control to the v22 dimensions, border, typography and shadow while the game is mounted, including mobile and scoreboard dimming. `tests/browser-client.cjs` checks the two host utility placements at both viewport sizes. See `reports/R2A-retry.md` for the worker's evidence and captures. Independent Node 24 `npm install`, `npm run check`, `npm test` (29 passed), `npm pack --dry-run`, and the live GameHub browser exercise (two players, two spectators, spin/guess, solve, chat, modal, keyboard and both viewport sizes) all exited 0. The first independent browser start found the disposable server stopped; after starting the pinned checkout, the exercise passed in room ERK3R9.
+
+### Full verification attempt 3
+
+Verifier `gpt-6.1-terra` independently checked commit `ef6aa5663022d805f934c337887da50375fbf53f` and returned PASS with no gaps. Node 24 install, check, tests and pack dry-run passed; the test output reported:
+
+```text
+ℹ tests 29
+ℹ pass 29
+ℹ fail 0
+```
+
+A fresh disposable pinned GameHub checkout installed the archive and built successfully. The approved adapted local-archive artifact verifier exited 0:
+
+```text
+Verified the GameHub SDK artifact and 2 configured game package(s).
+```
+
+The original `npm run verify:packages` again failed its exact-version assertion on `file:vendor/masonf539-wheel-of-fortune-0.1.0.tgz`, as recorded above. The real-room browser exercise passed with two players and two spectators, spin and miss, solve, chat, scoreboard, keyboard focus, ping fallback and Settings; the verifier compared all four live screenshots against their v22 mockups. Logs and screenshots: `/tmp/wof-verifier3/`. No rare paths were accepted.
