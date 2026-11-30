@@ -40,17 +40,18 @@ Append-only. A reversal is a new entry superseding the old, never an edit.
 | 1 | Use thorough planning. | Cover the complete wheel change. | user |
 | 2 | Zoom in and highlight the winning tile after the wheel stops. | Requested alongside idea confirmation. | user |
 | 3 | Keep spins player-triggered; do not add automatic spins. | Mason chose to ignore automatic spins. | idea-change |
+| 4 | Present the server-selected result to all viewers, with reduced-motion support. | Preserve game integrity and accessibility. | defaulted |
 
 ## Spec
 
-A plan with visible work lists its agreed mockups under “Mockups” (path, screen/state, size) instead of describing the look in prose.
+- Keep the existing player-triggered spin-or-solve rules, server-selected values and scoring; do not introduce automatic spins or a roulette ball. The wheel is presentation of the authoritative result, never a source of game randomness.
+- During a spin, replace the phrase display in its board with a large, colorful wheel using the existing cash values. Arrange labeled wedges and perimeter pegs, with a fixed pointer that visibly clicks over the pegs. Stop with the server-selected amount under the pointer, zoom in and highlight the winning tile, then return to the phrase display. Preserve the result for the letter guess and announce it accessibly. Match the agreed mockups for desktop and mobile.
+- All players and spectators who receive the same spin should see its presentation; avoid duplicate animations when both event and state deliver the result. Handle late joining, reconnection, interruption, pause and unmount without stale animations, hiding the phrase indefinitely or showing a wrong result. Do not reveal the hidden phrase. Make interactions consistent with the spin presentation so a letter guess cannot race ahead of the landing. Respect reduced-motion preferences, retaining a clear result without requiring animation. Keep keyboard controls and existing scoreboard and chat behavior.
+- Validate on Node 24 with `npm install`, `npm run check`, `npm test`, `npm pack --dry-run`, and the existing live GameHub browser exercise where available. Add meaningful coverage for authoritative landing values, event/state ordering, spin completion and interruption, reduced motion and responsive presentation.
 
-The settled design, grown as decisions land. Bar: a fresh agent with no conversation
-history can implement from this section alone — behavior, boundaries, edge cases,
-non-goals, and concrete validation commands.
+### Mockups
 
-A Mermaid diagram of the flow belongs here, added by Stage 2 at approval — not while the
-Spec is still churning. See `protocol/diagrams.md`.
+Awaiting agreement.
 
 ## Deferred
 
