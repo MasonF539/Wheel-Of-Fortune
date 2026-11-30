@@ -991,7 +991,7 @@ body.wheel-game-mounted.wheel-scoreboard-open #gameplay-view > .app-utility-cont
 .wheel-game .wheel-svg svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .wheel-game [data-wheel-rotor] { transform-box: view-box; transform-origin: 220px 220px; }
 .wheel-game .wheel-sector { transition: filter .18s ease, fill-opacity .18s ease; }
-.wheel-game .winning-wedge { filter: drop-shadow(0 0 7px #ffe266); fill-opacity: .9; stroke: #fff2a1; stroke-width: 8px; }
+.wheel-game .winning-wedge { filter: drop-shadow(0 0 7px #ffe266); fill: #bdd16d; fill-opacity: 1; stroke: #fff2a1; stroke-width: 9px; stroke-linejoin: round; }
 .wheel-game .winning-label { fill: #21191c; stroke: #fff8d8; stroke-width: 2.5px; paint-order: stroke; font-size: 17px; }
 .wheel-game .big-pointer { position: absolute; z-index: 3; top: 0; left: 50%; color: #fff2bf; font-size: 29px; line-height: 1; text-shadow: 0 3px 7px #000; transform: translateX(-50%); }
 .wheel-game .click-mark { position: absolute; top: 9%; left: 54%; color: #fff4c2; font-size: 22px; text-shadow: 0 0 12px #fff; }
