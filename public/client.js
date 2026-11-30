@@ -24,6 +24,7 @@
       const money = (value) => `$${Number(value || 0).toLocaleString("en-US")}`;
       const spinDurationMs = 4000, landingDurationMs = 1000, totalSpinMs = spinDurationMs + landingDurationMs;
       const wheelValues = [250, 500, 750, 1000, 250, 750, 500, 1000, 750, 250, 1000, 500];
+      const wheelLabelAngles = [15, 45, 75, -75, -45, -15, 15, 45, 75, 105, 135, 165];
       const wheelColors = ["#e8493e", "#f4c84b", "#35a866", "#35a8cf", "#f6f0dc", "#df58a5", "#f08a32", "#70bd45", "#43b3ba", "#ef6541", "#f7d856", "#9364c2"];
       const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)") || { matches: false, addEventListener() {}, removeEventListener() {} };
       const clockNow = () => window.performance?.now?.() ?? performance.now();
@@ -200,7 +201,13 @@
         const spinning = elapsed < spinDurationMs && !reducedMotion.matches;
         const landed = !spinning;
         wheelSectors.forEach((sector, i) => sector.classList.toggle("winning-wedge", landed && i === index));
-        wheelLabels.forEach((label, i) => label.classList.toggle("winning-label", landed && i === index));
+        wheelLabels.forEach((label, i) => {
+          label.classList.toggle("winning-label", landed && i === index);
+          const center = -75 + i * 30;
+          const point = wheelPoint(center, 137);
+          const rotationFromMockup = ((endAngle - 285 + 180) % 360 + 360) % 360 - 180;
+          label.setAttribute("transform", `rotate(${wheelLabelAngles[i] + rotationFromMockup} ${point.x.toFixed(2)} ${point.y.toFixed(2)})`);
+        });
         const paused = presentation.paused || !!state?.isPaused;
         if (spinCaption) spinCaption.textContent = spinning ? "YOUR SPIN" : "SPIN COMPLETE";
         if (spinTitle) spinTitle.textContent = spinning ? "The wheel is turning" : "The wheel has stopped";

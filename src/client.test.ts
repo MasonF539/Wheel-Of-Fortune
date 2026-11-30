@@ -343,6 +343,32 @@ test("the rendered wheel places each authoritative value beneath the fixed point
   });
 });
 
+test("landed wheel labels match the approved orientation for every sector", () => {
+  const values = [250, 500, 750, 1000, 250, 750, 500, 1000, 750, 250, 1000, 500];
+  const mockupAngles = [15, 45, 75, -75, -45, -15, 15, 45, 75, 105, 135, 165];
+  for (let selectedIndex = 0; selectedIndex < values.length; selectedIndex++) {
+    const view = createClient();
+    const spin = timedSpin(values[selectedIndex], selectedIndex, 1, 4_000, `orientation-${selectedIndex}`);
+    view.client.receiveState(state({ pendingSpin: values[selectedIndex], spin, spinSequence: 1, canGuess: false }));
+    const rotor = view.nodes.get("[data-wheel-rotor]")!;
+    const sectors = rotor.children.filter(child => child.attrs["data-wheel-index"] !== undefined);
+    const labels = rotor.children.filter(child => child.attrs["data-wheel-label-index"] !== undefined);
+    const endAngle = 2880 - selectedIndex * 30 - 15;
+
+    assert.equal(sectors[selectedIndex]!.classes.has("winning-wedge"), true);
+    assert.equal(labels[selectedIndex]!.classes.has("winning-label"), true);
+    assert.equal(rotor.style.transform, `rotate(${endAngle}deg)`);
+    labels.forEach((label, index) => {
+      const center = -75 + index * 30;
+      const rotationFromMockup = ((endAngle - 285 + 180) % 360 + 360) % 360 - 180;
+      const expected = `rotate(${mockupAngles[index]! + rotationFromMockup} ${(220 + Math.cos(center * Math.PI / 180) * 137).toFixed(2)} ${(220 + Math.sin(center * Math.PI / 180) * 137).toFixed(2)})`;
+      assert.equal(label.attrs.transform, expected, `label ${index} orientation for selected sector ${selectedIndex}`);
+      assert.equal(label.textContent, `$${values[index]!.toLocaleString("en-US")}`);
+    });
+    view.client.destroy();
+  }
+});
+
 // Independent numerical inversion of the CSS timing curve for expected peg times.
 function crossingTime(angle: number, endAngle: number) {
   const curve = (t: number, a: number, b: number) => 3 * (1-t) ** 2 * t * a + 3 * (1-t) * t ** 2 * b + t ** 3;
