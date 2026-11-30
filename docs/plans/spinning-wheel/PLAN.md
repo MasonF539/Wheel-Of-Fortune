@@ -16,10 +16,8 @@ get buried as this file grows.
 Ordered by leverage; discussed one at a time. A settled question moves to the Decision
 Log and is deleted from here.
 
-### Q1: Should the first spin be automatic?
-- **Context:** Mason wants automatic spins only when there is no player choice, and is unsure whether the first spin should start automatically. The current rules allow the first player to spin or solve.
-- **Options:** Keep the choice, or automatically spin at the start.
-- **Recommendation:** Keep the choice to preserve the approved rules.
+### Agree the mockups
+- Review the spinning and winning wheel on desktop and mobile.
 
 ## Watch List
 
@@ -41,6 +39,7 @@ Append-only. A reversal is a new entry superseding the old, never an edit.
 |---|----------|-----------|--------|
 | 1 | Use thorough planning. | Cover the complete wheel change. | user |
 | 2 | Zoom in and highlight the winning tile after the wheel stops. | Requested alongside idea confirmation. | user |
+| 3 | Keep spins player-triggered; do not add automatic spins. | Mason chose to ignore automatic spins. | idea-change |
 
 ## Spec
 

@@ -17,11 +17,11 @@ The current small wheel does not give spins the presence of the reference games.
 
 ## What good looks like
 
-During a player or automatic spin, players see the wheel fill the phrase box, spin, and stop with the result clear at the pointer, then zoom in and highlight the winning tile. The phrase is available again after the spin.
+During a player-triggered spin, players see the wheel fill the phrase box, spin, and stop with the result clear at the pointer, then zoom in and highlight the winning tile. The phrase is available again after the spin.
 
 ## Not doing
 
-Changing the game's phrase-solving and scoring rules or making a separate roulette game.
+Changing the game's phrase-solving and scoring rules, adding automatic spins, or making a separate roulette game.
 
 ## Constraints
 
