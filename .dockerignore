@@ -1,0 +1,16 @@
+node_modules
+dist
+dist-test
+*.tgz
+.git
+.env
+.env.*
+*.log
+
+# Exclude sensitive local files at the root and in nested directories.
+*.pem
+secrets/
+**/.env
+**/.env.*
+**/*.pem
+**/secrets/
