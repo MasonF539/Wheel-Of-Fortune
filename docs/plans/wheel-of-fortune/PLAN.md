@@ -248,3 +248,7 @@ Build accepted: approval 2f269356-4532-46f5-9857-6a196b863a6a
 - 2026-11-29 — User chose the local archive check in place of the unmodified registry-only package verifier; retain the original command failure in the completion report.
 
 - 2026-11-29 — R2A first worker stopped after its browser gate failed twice: the first attempt sampled a transitioning shadow, and the final check found the desktop Settings width still outside its mockup tolerance. Retry sharpened the dimensional comparison and raised Standard effort to high.
+
+- 2026-11-29 — R2A retry accepted (band: scout): independently reran Node 24 install, check, 29 tests, pack dry-run and live GameHub room; all passed. Both host Settings placements and all four viewport/modal views were checked.
+- 2026-11-29 — Choice: R2A retry, Settings styling: use measured fractional widths and 10pt Arial matching v22.
+- 2026-11-29 — Choice: R2A retry, browser validation: wait for three stable frames and exercise both host utility placements at each viewport.
