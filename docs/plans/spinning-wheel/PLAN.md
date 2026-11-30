@@ -162,3 +162,8 @@ Ready check: machine service reachable, no project tool problems, and Codex pref
 - 2026-11-29 — Choice: R1, landing style: solid #bdd16d fill; 9px rounded outline.
 - 2026-11-29 — Choice: R1, screenshot fixture: $750 landing, two players.
 - 2026-11-29 — R1 accepted (band: scout): Node 24 check and 39 tests passed; compared landing screenshots.
+
+- 2026-11-29 — Choice: R2, pointer timing: 160ms one-shot clicks scheduled at rounded-up crossings; missed crossings collapse to one click.
+- 2026-11-29 — Choice: R2, motion: reset on pause or reduced motion and resume at the next crossing; restart rotor at current elapsed time on render.
+- 2026-11-29 — Choice: R2, tests: independently invert easing and use integer-millisecond deadlines.
+- 2026-11-29 — R2 accepted (band: scout): Node 24 check and 42 tests passed independently.
