@@ -11,5 +11,5 @@
 | # | Objective | Ownership | Lane | Validation | Status |
 |---|-----------|-----------|------|------------|--------|
 | R1 | Match landing wedge fill | public/style.css; reports/R1.md | standard / gpt | Node 24 npm run check and npm test; Chromium desktop and mobile win comparison | done |
-| R2 | Synchronize pointer and pegs | public/client.js, src/client.test.ts; reports/R2.md | heavy / gpt-6.1-terra retry; previous attempt failed pause and reduced-motion tests twice | Node 24 npm install, npm run check and npm test, meaningful timing test | dispatched |
-| R3 | Show actual selected wedge and neighbors in zoom | public/client.js, public/style.css, public/template.html, src/client.test.ts; reports/R3.md | standard / gpt | Node 24 npm run check and npm test; Chromium desktop and mobile win comparison | pending R1 and R2 |
+| R2 | Synchronize pointer and pegs | public/client.js, src/client.test.ts; reports/R2.md | heavy / gpt-6.1-terra retry; previous attempt failed pause and reduced-motion tests twice | Node 24 npm install, npm run check and npm test, meaningful timing test | done |
+| R3 | Show actual selected wedge and neighbors in zoom | public/client.js, public/style.css, public/template.html, src/client.test.ts; reports/R3.md | standard / gpt | Node 24 npm run check and npm test; Chromium desktop and mobile win comparison | dispatched |
