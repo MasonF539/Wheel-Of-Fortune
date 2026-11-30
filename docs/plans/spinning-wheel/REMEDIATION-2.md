@@ -8,4 +8,4 @@
 
 | # | Objective | Ownership | Lane | Validation | Status |
 |---|-----------|-----------|------|------------|--------|
-| R4 | Match label orientation on landing wheel | public/client.js, src/client.test.ts, reports/R4.md | standard / gpt | Node 24 check and tests; Chromium desktop and mobile win comparison | dispatched |
+| R4 | Match label orientation on landing wheel | public/client.js, src/client.test.ts, reports/R4.md | standard / gpt | Node 24 check and tests; Chromium desktop and mobile win comparison | done |
