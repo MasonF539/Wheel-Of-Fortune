@@ -158,3 +158,7 @@ Ready check: machine service reachable, no project tool problems, and Codex pref
 - 2026-11-29 — Choice: T1, reduced motion: show the static landing immediately while retaining the five-second server guess lock.
 - 2026-11-29 — Choice: T1, client ordering: use the monotonic spin sequence as a cancellation tombstone.
 - 2026-11-29 — T1 accepted (band: self): independently reviewed the diff and ran Node 24 install, check, 39 tests, and package dry-run; browser screenshots compared with mockups. Live GameHub URL not configured.
+
+- 2026-11-29 — Choice: R1, landing style: solid #bdd16d fill; 9px rounded outline.
+- 2026-11-29 — Choice: R1, screenshot fixture: $750 landing, two players.
+- 2026-11-29 — R1 accepted (band: scout): Node 24 check and 39 tests passed; compared landing screenshots.
