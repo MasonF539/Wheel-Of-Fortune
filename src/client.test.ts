@@ -82,6 +82,8 @@ class FakeElement {
   focus() { (globalThis as any).__doc.activeElement = this; }
   contains(node: any): boolean { return node === this || this.children.some(child => child.contains(node)); }
   isContentEditable = false;
+  layoutReads = 0;
+  get offsetWidth() { this.layoutReads++; return 0; }
   closest(selector: string): FakeElement | null {
     const matches = selector.split(",").some(part => {
       if (["input", "textarea", "select", "dialog"].includes(part)) return this.tagName === part.toUpperCase();
@@ -334,10 +336,92 @@ test("the rendered wheel places each authoritative value beneath the fixed point
     assert.equal((centerUnderPointer + 360) % 360, 270, "the selected wedge center aligns with the pointer at 12 o'clock");
     assert.equal(rotor.style.getPropertyValue("--wheel-end-angle"), `${2880 - index * 30 - 15}deg`);
     assert.equal(rotor.style.animationName, "wheelSpin");
-    assert.equal(view.nodes.get("[data-spin-pointer]")!.style.animationName, "pointerClick");
+    assert.equal(view.nodes.get("[data-spin-pointer]")!.style.animationName, "none");
     assert.equal(view.nodes.get("[data-spin-wheel]")!.getAttribute("aria-label"), "Twelve wedge cash wheel spinning");
     view.client.destroy();
   });
+});
+
+// Independent numerical inversion of the CSS timing curve for expected peg times.
+function crossingTime(angle: number, endAngle: number) {
+  const curve = (t: number, a: number, b: number) => 3 * (1-t) ** 2 * t * a + 3 * (1-t) * t ** 2 * b + t ** 3;
+  let lo = 0, hi = 1;
+  for (let i = 0; i < 50; i++) {
+    const mid = (lo + hi) / 2;
+    if (curve(mid, .72, 1) < angle / endAngle) lo = mid; else hi = mid;
+  }
+  return 4000 * curve((lo + hi) / 2, .12, .16);
+}
+function nextAngleAt(time: number, endAngle: number) {
+  let angle = 10;
+  while (crossingTime(angle, endAngle) <= time) angle += 10;
+  return angle;
+}
+
+test("pointer restarts at successive eased peg crossings and repeated renders preserve the click", () => {
+  const view = createClient();
+  const spin = timedSpin(750, 2);
+  const current = state({ pendingSpin: 750, spin, spinSequence: 1, canGuess: false });
+  view.client.receiveState(current);
+  const pointer = view.nodes.get("[data-spin-pointer]")!;
+  const end = 2805;
+  assert.equal(pointer.style.animationName, "none");
+  let time = 0;
+  for (const angle of [10, 20, 30, 40]) {
+    const deadline = Math.ceil(crossingTime(angle, end));
+    view.advance(deadline - time - 1);
+    assert.equal(pointer.layoutReads, angle / 10 - 1, `no click before ${angle} degrees`);
+    view.advance(1); time = deadline;
+    assert.equal(pointer.layoutReads, angle / 10, `click at ${angle} degrees`);
+    assert.equal(pointer.style.animationName, "pointerClick");
+    if (angle === 10) {
+      view.client.receiveState(current);
+      assert.equal(pointer.layoutReads, 1, "state renders do not restart the pointer");
+      assert.equal(pointer.style.animationName, "pointerClick");
+      assert.equal(view.nodes.get("[data-wheel-rotor]")!.style.animationDelay, `-${time}ms`);
+    }
+  }
+  view.client.destroy();
+});
+
+test("late join schedules the next decelerating peg and pause resumes from the frozen angle", () => {
+  const view = createClient();
+  const end = 2805, join = 3000;
+  view.client.receiveState(state({ pendingSpin: 750, spin: timedSpin(750, 2, 1, join), spinSequence: 1, canGuess: false }));
+  const pointer = view.nodes.get("[data-spin-pointer]")!;
+  const crossing = Math.ceil(crossingTime(nextAngleAt(join, end), end));
+  view.advance(crossing - join - 1);
+  assert.equal(pointer.layoutReads, 0);
+  view.client.setPaused(true);
+  view.advance(30000);
+  assert.equal(pointer.layoutReads, 0);
+  view.client.setPaused(false);
+  view.advance(1);
+  assert.equal(pointer.layoutReads, 1);
+  assert.equal(pointer.style.animationName, "pointerClick");
+  view.client.destroy();
+});
+
+test("motion preference changes cancel clicks and resume at the current peg", () => {
+  const view = createClient();
+  const end = 2805;
+  view.client.receiveState(state({ pendingSpin: 750, spin: timedSpin(750, 2), spinSequence: 1, canGuess: false }));
+  const pointer = view.nodes.get("[data-spin-pointer]")!;
+  view.advance(1000);
+  const prior = pointer.layoutReads;
+  assert.ok(prior > 0);
+  view.media.change(true);
+  assert.equal(pointer.style.animationName, "none");
+  view.advance(1000);
+  assert.equal(pointer.layoutReads, prior);
+  view.media.change(false);
+  const deadline = Math.ceil(crossingTime(nextAngleAt(2000, end), end));
+  view.advance(deadline - 2000 - 1);
+  assert.equal(pointer.layoutReads, prior);
+  view.advance(1);
+  assert.equal(pointer.layoutReads, prior + 1);
+  assert.equal(pointer.style.animationName, "pointerClick");
+  view.client.destroy();
 });
 
 test("the real four-second stop and one-second highlight boundaries restore the phrase before guesses unlock", () => {

@@ -14,7 +14,7 @@
       const modal = $("[data-score-modal]"), backdrop = $("[data-modal-backdrop]"), closeButton = $("[data-score-close]");
       const chat = $("[data-chat]"), spectatorsEl = $("[data-spectators]");
       if (!playersEl || !puzzleEl || !keypad || !modal || !backdrop || !board || !spinView || !wheelRotor) throw new Error("Wheel of Fortune markup is incomplete.");
-      let state = null, latestSpin = null, presentation = null, latestSpinSequence = 0, presentationTimer = null;
+      let state = null, latestSpin = null, presentation = null, latestSpinSequence = 0, presentationTimer = null, pegTimer = null;
       let wheelSectors = [], wheelLabels = [], discardedSpinSequence = 0;
       let destroyed = false, submitting = false, previousFocus = null, modalOpen = false, announcedSpinId = null;
       let spectators = [], chatHistory = [], selectedPanel = "chat", panelBeforeScoreboard = "chat";
@@ -100,6 +100,49 @@
         if (presentationTimer !== null) clearTimeout(presentationTimer);
         presentationTimer = null;
       }
+      function clearPegTimer() {
+        if (pegTimer !== null) clearTimeout(pegTimer);
+        pegTimer = null;
+      }
+      // The rotor uses cubic-bezier(.12,.72,.16,1); invert its x and y
+      // coordinates to find the time at which each 10-degree peg reaches the pointer.
+      function bezier(t, a, b) {
+        return 3 * (1 - t) ** 2 * t * a + 3 * (1 - t) * t ** 2 * b + t ** 3;
+      }
+      function inverseBezier(value, a, b) {
+        let low = 0, high = 1;
+        for (let i = 0; i < 40; i++) {
+          const middle = (low + high) / 2;
+          if (bezier(middle, a, b) < value) low = middle; else high = middle;
+        }
+        return (low + high) / 2;
+      }
+      function nextPegTime(elapsed, endAngle) {
+        const parameter = inverseBezier(elapsed / spinDurationMs, .12, .16);
+        const angle = endAngle * bezier(parameter, .72, 1);
+        const nextAngle = (Math.floor(angle / 10 + 1e-9) + 1) * 10;
+        if (nextAngle >= endAngle) return null;
+        const crossingParameter = inverseBezier(nextAngle / endAngle, .72, 1);
+        return spinDurationMs * bezier(crossingParameter, .12, .16);
+      }
+      function schedulePegClick(elapsed, endAngle) {
+        clearPegTimer();
+        if (!presentation || presentation.paused || state?.isPaused || reducedMotion.matches || elapsed >= spinDurationMs) return;
+        const crossing = nextPegTime(elapsed, endAngle);
+        if (crossing === null) return;
+        const spinId = presentation.spin.id;
+        pegTimer = setTimeout(() => {
+          pegTimer = null;
+          if (destroyed || !presentation || presentation.spin.id !== spinId || presentation.paused || state?.isPaused || reducedMotion.matches) return;
+          const now = presentationElapsed();
+          if (now < spinDurationMs && spinPointer?.style) {
+            spinPointer.style.animationName = "none";
+            void spinPointer.offsetWidth;
+            spinPointer.style.animationName = "pointerClick";
+          }
+          schedulePegClick(now, 2880 - validWheelIndex(presentation.spin) * 30 - 15);
+        }, Math.max(1, Math.ceil(crossing - elapsed)));
+      }
       function schedulePresentationRender(elapsed) {
         clearPresentationTimer();
         if (!presentation || presentation.paused || elapsed >= totalSpinMs) return;
@@ -122,6 +165,8 @@
         board.classList.toggle("spin-board", visible);
         if (!presentation) {
           clearPresentationTimer();
+          clearPegTimer();
+          if (spinPointer?.style) spinPointer.style.animationName = "none";
           return;
         }
         const spin = presentation.spin;
@@ -143,6 +188,10 @@
         if (spinWheel) spinWheel.setAttribute("aria-label", spinning ? "Twelve wedge cash wheel spinning" : `Wheel stopped on ${money(spin.value)} at the pointer`);
         spinView.classList.toggle("is-landed", landed);
         if (wheelRotor?.style) {
+          // Restart at the current presentation time: changing a negative delay on
+          // an existing animation otherwise also retains its original start time.
+          wheelRotor.style.animationName = "none";
+          void wheelRotor.offsetWidth;
           wheelRotor.style.setProperty("--wheel-end-angle", `${endAngle}deg`);
           wheelRotor.style.animationDuration = `${spinDurationMs}ms`;
           wheelRotor.style.animationDelay = `-${Math.min(elapsed, spinDurationMs)}ms`;
@@ -153,11 +202,12 @@
           wheelRotor.style.transform = spinning ? "" : `rotate(${endAngle}deg)`;
         }
         if (spinPointer?.style) {
-          spinPointer.style.animationName = spinning && !paused ? "pointerClick" : "none";
           spinPointer.style.animationDuration = "160ms";
-          spinPointer.style.animationDelay = `-${Math.min(elapsed, spinDurationMs)}ms`;
-          spinPointer.style.animationIterationCount = "infinite";
+          spinPointer.style.animationDelay = "0ms";
+          spinPointer.style.animationIterationCount = "1";
+          if (!spinning || paused || !spinPointer.style.animationName) spinPointer.style.animationName = "none";
         }
+        if (spinning && !paused) schedulePegClick(elapsed, endAngle); else clearPegTimer();
         if (landed && announcedSpinId !== spin.id) {
           announcedSpinId = spin.id;
           if (spinAnnouncement) spinAnnouncement.textContent = `The wheel landed on ${money(spin.value)}.`;
@@ -280,7 +330,7 @@
         receiveEvent(event) { if(event.type==="spin-result")receiveSpinEvent(event.payload||{}); else if(event.type==="letter-guessed")receiveGuessEvent(event.payload||{}); },
         receivePlatformEvent(event) { if(event.type==="chat-message"){chatHistory.push(event.payload);renderChat();} if(event.type==="spectators"){spectators=Array.isArray(event.payload)?event.payload:[];renderSpectators();} },
         setPaused(isPaused) {if(state){state={...state,isPaused};if(presentation){if(isPaused)presentation.baseElapsedMs=presentationElapsed();presentation.paused=!!isPaused;presentation.receivedAt=clockNow();}render();}},
-        destroy() {destroyed=true;clearPresentationTimer();reducedMotion.removeEventListener?.("change",onMotionPreferenceChange);document.removeEventListener("keydown",onKeyDown);if(modalOpen)closeModal();document.body.classList.remove("wheel-game-mounted", "wheel-scoreboard-open");playersEl.replaceChildren();puzzleEl.replaceChildren();keypad.replaceChildren();chat?.replaceChildren();spinView?.replaceChildren();}
+        destroy() {destroyed=true;clearPresentationTimer();clearPegTimer();reducedMotion.removeEventListener?.("change",onMotionPreferenceChange);document.removeEventListener("keydown",onKeyDown);if(modalOpen)closeModal();document.body.classList.remove("wheel-game-mounted", "wheel-scoreboard-open");playersEl.replaceChildren();puzzleEl.replaceChildren();keypad.replaceChildren();chat?.replaceChildren();spinView?.replaceChildren();}
       };
     }
   });
