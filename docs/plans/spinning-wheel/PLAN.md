@@ -1,6 +1,6 @@
 ---
 slug: spinning-wheel
-status: ready-for-review   # planning | ready-for-review | approved | implementing | verifying | done
+status: approved   # planning | ready-for-review | approved | implementing | verifying | done
 created: 2026-11-29
 # adopted-from: <path>   # only when adopted from an external document; omit otherwise
 ---
@@ -44,9 +44,17 @@ Append-only. A reversal is a new entry superseding the old, never an edit.
 ## Spec
 
 - Keep the existing player-triggered spin-or-solve rules, server-selected values and scoring; do not introduce automatic spins or a roulette ball. The wheel is presentation of the authoritative result, never a source of game randomness.
-- During a spin, replace the phrase display in its board with a large, colorful wheel using the existing cash values. Arrange labeled wedges and perimeter pegs, with a fixed pointer that visibly clicks over the pegs. Stop with the server-selected amount under the pointer, zoom in and highlight the winning tile, then return to the phrase display. Preserve the result for the letter guess and announce it accessibly. Match the agreed mockups for desktop and mobile.
+- During a spin, replace the phrase display in its board with a large, colorful wheel using the existing cash values. Arrange labeled wedges and perimeter pegs, with a fixed pointer that visibly clicks over the pegs. Stop with the server-selected amount under the pointer, zoom in and highlight the winning tile, then return to the phrase display. Preserve the result for the letter guess and announce it accessibly. Match the agreed mockups for desktop and mobile, except their helper copy: all unused letters including vowels are valid and solving is available before spinning, as in the existing rules.
 - All players and spectators who receive the same spin should see its presentation; avoid duplicate animations when both event and state deliver the result. Handle late joining, reconnection, interruption, pause and unmount without stale animations, hiding the phrase indefinitely or showing a wrong result. Do not reveal the hidden phrase. Keep the letter controls unavailable until the landing and highlight have finished; enforce this on the server as well as in the client. Publish a unique spin identity and timing sufficient for viewers to derive the current presentation, including reconnects and pause/resume. Use a four-second spin followed by a one-second highlighted landing, then enable guessing and restore the phrase. A late viewer sees the current stage or the completed result, not a fresh full spin. Cancel the presentation if the server discards the pending spin. Respect reduced-motion preferences, retaining a clear result without requiring animation. Keep keyboard controls and existing scoreboard and chat behavior.
 - Validate on Node 24 with `npm install`, `npm run check`, `npm test`, `npm pack --dry-run`, and the existing live GameHub browser exercise where available. Add meaningful coverage for authoritative landing values, event/state ordering, spin completion and interruption, reduced motion and responsive presentation.
+
+```mermaid
+flowchart TD
+  A[Player starts a spin] --> B[Server selects the cash amount]
+  B --> C[Wheel spins in the phrase box]
+  C --> D[Winning wedge is highlighted]
+  D --> E[Phrase returns and player can guess a letter]
+```
 
 ### Mockups
 
@@ -97,6 +105,7 @@ round where knowing it matters most.
 
 | Lane | Reported | Finding | Lead verdict | Resolution |
 |------|----------|---------|--------------|------------|
+| gpt | minor | Mockup helper text conflicts with valid letters and solving before spinning. | upheld | Preserve the existing rules and correct the helper text. |
 
 Reported severity is the reviewer's opinion; the lead verdict
 (`upheld`/`downgraded`/`declined`/`accepted-risk`/`check-once-built`/`user-decision`) is what gates the
@@ -135,3 +144,5 @@ Session id = the `thread_id` of a `codex exec` lane, so remediation can resume i
 
 Free-form running notes: deviations discovered mid-implementation, scope events,
 anything a future session needs that fits nowhere above.
+
+Ready check: machine service reachable, no project tool problems, and Codex preflight passed.
