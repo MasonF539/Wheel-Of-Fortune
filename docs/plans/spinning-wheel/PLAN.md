@@ -167,3 +167,7 @@ Ready check: machine service reachable, no project tool problems, and Codex pref
 - 2026-11-29 — Choice: R2, motion: reset on pause or reduced motion and resume at the next crossing; restart rotor at current elapsed time on render.
 - 2026-11-29 — Choice: R2, tests: independently invert easing and use integer-millisecond deadlines.
 - 2026-11-29 — R2 accepted (band: scout): Node 24 check and 42 tests passed independently.
+
+- 2026-11-29 — Choice: R3, lens orientation: winning sector centered under pointer, preceding and following sectors on left and right.
+- 2026-11-29 — Choice: R3, lens labels: show neighboring values and retain the larger central result.
+- 2026-11-29 — R3 accepted (band: scout): Node 24 check and 43 tests passed independently; starter captured desktop and mobile landing comparisons in Chromium.
