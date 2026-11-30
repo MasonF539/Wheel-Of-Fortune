@@ -246,3 +246,5 @@ Build accepted: approval 2f269356-4532-46f5-9857-6a196b863a6a
 - 2026-11-29 — Choice: R1A, browser exercise: choose letters absent from category candidates first, allow completion by letters, and test both actual host control placements.
 
 - 2026-11-29 — User chose the local archive check in place of the unmodified registry-only package verifier; retain the original command failure in the completion report.
+
+- 2026-11-29 — R2A first worker stopped after its browser gate failed twice: the first attempt sampled a transitioning shadow, and the final check found the desktop Settings width still outside its mockup tolerance. Retry sharpened the dimensional comparison and raised Standard effort to high.
