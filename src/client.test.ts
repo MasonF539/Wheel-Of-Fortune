@@ -120,7 +120,7 @@ function createClient(options: { reducedMotion?: boolean } = {}) {
     "[data-panel='chat']", "[data-panel='spectators']", "[data-board]", "[data-wheel-game]", "[data-board-foot]",
     "[data-spin-view]", "[data-spin-wheel]", "[data-wheel-rotor]", "[data-spin-pointer]",
     "[data-spin-caption]", "[data-spin-title]", "[data-spin-subtitle]", "[data-spin-status]",
-    "[data-spin-status-text]", "[data-landed-dot]", "[data-spin-zoom]", "[data-spin-zoom-value]",
+    "[data-spin-status-text]", "[data-landed-dot]", "[data-spin-zoom]", "[data-spin-zoom-value]", "[data-spin-zoom-wheel]",
     "[data-spin-announcement]", "[data-pulse-dot]"
   ];
   const nodes = new Map(selectors.map(selector => [selector, new FakeElement()]));
@@ -137,6 +137,7 @@ function createClient(options: { reducedMotion?: boolean } = {}) {
   nodes.get("[data-score-modal]")!.append(nodes.get("[data-score-close]")!);
 
   nodes.get("[data-spin-view]")!.className = "spin-view";
+  nodes.get("[data-spin-zoom]")!.append(nodes.get("[data-spin-zoom-wheel]")!, nodes.get("[data-spin-zoom-value]")!);
   nodes.get("[data-spin-view]")!.hidden = true;
   nodes.get("[data-spin-wheel]")!.append(nodes.get("[data-wheel-rotor]")!);
   nodes.get("[data-board]")!.className = "board";
@@ -560,6 +561,29 @@ test("reduced motion shows the authoritative landing without wheel or pointer an
   assert.equal(view.nodes.get("[data-spin-pointer]")!.style.animationName, "none");
   assert.equal(view.nodes.get("[data-keypad]")!.children[0]!.disabled, true);
   view.client.destroy();
+});
+
+test("zoom lens uses the selected wedge and its true neighbors for all twelve indices", () => {
+  const values = [250, 500, 750, 1000, 250, 750, 500, 1000, 750, 250, 1000, 500];
+  const colors = ["#e8493e", "#f4c84b", "#35a866", "#35a8cf", "#f6f0dc", "#df58a5", "#f08a32", "#70bd45", "#43b3ba", "#ef6541", "#f7d856", "#9364c2"];
+  for (let index = 0; index < values.length; index++) {
+    const view = createClient();
+    const spin = timedSpin(values[index], index, index + 1, 4_000, `zoom-${index}`);
+    view.client.receiveState(state({ pendingSpin: values[index], spin, spinSequence: index + 1, canGuess: false }));
+    const lens = view.nodes.get("[data-spin-zoom-wheel]")!;
+    const wedges = lens.children.filter(child => child.attrs["data-zoom-index"] !== undefined);
+    const labels = lens.children.filter(child => child.attrs["data-zoom-label-index"] !== undefined);
+    const expected = [(index + 11) % 12, index, (index + 1) % 12];
+    assert.deepEqual(wedges.map(wedge => Number(wedge.attrs["data-zoom-index"])), expected, `neighbor indices for ${index}`);
+    assert.deepEqual(wedges.map(wedge => wedge.attrs.fill), expected.map(neighbor => colors[neighbor]), `neighbor colors for ${index}`);
+    assert.deepEqual(wedges.map(wedge => Number(wedge.attrs["data-zoom-value"])), expected.map(neighbor => values[neighbor]), `neighbor values for ${index}`);
+    assert.deepEqual(labels.map(label => label.textContent), expected.map(neighbor => `$${values[neighbor].toLocaleString("en-US")}`));
+    assert.equal(wedges.filter(wedge => wedge.attrs.class?.includes("is-selected")).length, 1);
+    assert.match(wedges[1]!.attrs.class || "", /is-selected/);
+    assert.equal(view.nodes.get("[data-spin-zoom-value]")!.textContent, `$${values[index].toLocaleString("en-US")}`);
+    assert.equal(view.nodes.get("[data-spin-status-text]")!.textContent, `STOPPED · $${values[index].toLocaleString("en-US")} AT THE POINTER`);
+    view.client.destroy();
+  }
 });
 
 test("spin layout keeps the approved desktop board and compact mobile board and chat sizing", () => {

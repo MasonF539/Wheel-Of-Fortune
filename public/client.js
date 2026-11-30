@@ -9,7 +9,7 @@
       const spinView = $("[data-spin-view]"), spinWheel = $("[data-spin-wheel]"), wheelRotor = $("[data-wheel-rotor]");
       const spinPointer = $("[data-spin-pointer]"), spinCaption = $("[data-spin-caption]"), spinTitle = $("[data-spin-title]");
       const spinSubtitle = $("[data-spin-subtitle]"), spinStatus = $("[data-spin-status]"), spinStatusText = $("[data-spin-status-text]");
-      const landedDot = $("[data-landed-dot]"), spinZoom = $("[data-spin-zoom]"), spinZoomValue = $("[data-spin-zoom-value]");
+      const landedDot = $("[data-landed-dot]"), spinZoom = $("[data-spin-zoom]"), spinZoomValue = $("[data-spin-zoom-value]"), spinZoomWheel = $("[data-spin-zoom-wheel]");
       const spinAnnouncement = $("[data-spin-announcement]"), pulseDot = $("[data-pulse-dot]");
       const modal = $("[data-score-modal]"), backdrop = $("[data-modal-backdrop]"), closeButton = $("[data-score-close]");
       const chat = $("[data-chat]"), spectatorsEl = $("[data-spectators]");
@@ -95,6 +95,31 @@
         const index = Number(spin.wheelIndex);
         if (Number.isInteger(index) && wheelValues[index] === Number(spin.value)) return index;
         return wheelValues.findIndex(value => value === Number(spin.value));
+      }
+      function renderZoomWheel(selectedIndex) {
+        if (!spinZoomWheel) return;
+        spinZoomWheel.replaceChildren();
+        const center = { x: 50, y: 116 }, radius = 170;
+        // Three enlarged 30-degree wedges meet beneath the fixed pointer. The
+        // center segment always comes from the authoritative selected index.
+        [-1, 0, 1].forEach(offset => {
+          const index = (selectedIndex + offset + wheelValues.length) % wheelValues.length;
+          const middle = -90 + offset * 30;
+          const point = angle => ({ x: center.x + Math.cos(angle * Math.PI / 180) * radius, y: center.y + Math.sin(angle * Math.PI / 180) * radius });
+          const first = point(middle - 15), last = point(middle + 15);
+          const path = svgElement("path", {
+            d: `M ${center.x} ${center.y} L ${first.x.toFixed(2)} ${first.y.toFixed(2)} A ${radius} ${radius} 0 0 1 ${last.x.toFixed(2)} ${last.y.toFixed(2)} Z`,
+            fill: wheelColors[index], "data-zoom-index": index, "data-zoom-value": wheelValues[index],
+            class: offset === 0 ? "zoom-wedge is-selected" : "zoom-wedge"
+          });
+          const label = svgElement("text", {
+            x: String(50 + offset * 31), y: "43",
+            "text-anchor": "middle", "dominant-baseline": "middle", "data-zoom-label-index": index,
+            class: offset === 0 ? "zoom-label is-selected" : "zoom-label"
+          });
+          label.textContent = money(wheelValues[index]);
+          spinZoomWheel.append(path, label);
+        });
       }
       function clearPresentationTimer() {
         if (presentationTimer !== null) clearTimeout(presentationTimer);
@@ -185,6 +210,7 @@
         if (pulseDot) pulseDot.hidden = !spinning;
         if (spinZoom) spinZoom.hidden = !visible || spinning;
         if (spinZoomValue) spinZoomValue.textContent = money(spin.value);
+        if (landed) renderZoomWheel(index);
         if (spinWheel) spinWheel.setAttribute("aria-label", spinning ? "Twelve wedge cash wheel spinning" : `Wheel stopped on ${money(spin.value)} at the pointer`);
         spinView.classList.toggle("is-landed", landed);
         if (wheelRotor?.style) {

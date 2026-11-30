@@ -1003,9 +1003,13 @@ body.wheel-game-mounted.wheel-scoreboard-open #gameplay-view > .app-utility-cont
 .wheel-game .landed-dot[hidden] { display: none; }
 .wheel-game .zoom-card { position: absolute; z-index: 5; top: 108px; right: 20px; display: flex; align-items: center; gap: 10px; padding: 8px 12px 8px 8px; border: 1px solid #f3cf62; border-radius: 48px; background: #20242bef; box-shadow: 0 5px 22px #0009, 0 0 18px #f3cf6240; }
 .wheel-game .zoom-card[hidden] { display: none !important; }
-.wheel-game .zoom-lens { position: relative; display: grid; place-items: center; width: 76px; height: 76px; overflow: hidden; border: 3px solid #fff0ae; border-radius: 50%; background: conic-gradient(from -15deg, #34a866 0 30deg, #35a8cf 30deg 60deg, #f6f0dc 60deg 90deg, #df58a5 90deg 120deg, #f08a32 120deg 150deg, #70bd45 150deg 180deg, #43b3ba 180deg 210deg, #ef6541 210deg 240deg, #f7d856 240deg 270deg, #9364c2 270deg 300deg, #df4a40 300deg 330deg, #f5c84b 330deg); box-shadow: inset 0 0 0 5px #fff7d2, 0 0 15px #ffe47588; }
+.wheel-game .zoom-lens { position: relative; display: grid; place-items: center; width: 76px; height: 76px; overflow: hidden; border: 3px solid #fff0ae; border-radius: 50%; background: #3a291c; box-shadow: inset 0 0 0 5px #fff7d2, 0 0 15px #ffe47588; }
+.wheel-game .zoom-wheel { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; }
+.wheel-game .zoom-wedge { stroke: #fff1bd; stroke-width: 2; }
+.wheel-game .zoom-wedge.is-selected { stroke: #fff5a5; stroke-width: 5; filter: drop-shadow(0 0 3px #ffe266); }
+.wheel-game .zoom-label { fill: #241d20; stroke: #fff7de; stroke-width: 1.5px; paint-order: stroke; font-size: 7px; font-weight: 1000; }
+.wheel-game .zoom-label.is-selected { display: none; }
 .wheel-game .zoom-lens::before { position: absolute; top: 0; left: 50%; width: 0; height: 0; border-top: 19px solid #fff0ae; border-right: 10px solid transparent; border-left: 10px solid transparent; content: ""; filter: drop-shadow(0 2px 3px #38220a); transform: translateX(-50%); }
-.wheel-game .zoom-slice { position: absolute; inset: -25px 13px 14px 14px; border: 3px solid #fff5a5; background: #ffffff22; clip-path: polygon(50% 50%, 0 0, 100% 0); transform: rotate(15deg); }
 .wheel-game .zoom-lens b { z-index: 1; margin-top: 17px; color: #221a16; font-size: 13px; font-weight: 1000; text-shadow: 0 1px #fff7cc; }
 .wheel-game .zoom-copy { display: flex; flex-direction: column; gap: 2px; white-space: nowrap; }
 .wheel-game .zoom-copy strong { color: #ffe497; font-size: 10px; letter-spacing: .1em; }
