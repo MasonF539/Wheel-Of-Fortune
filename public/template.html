@@ -1,13 +1,28 @@
 <main class="wheel-game" data-wheel-game tabindex="-1">
   <header><div class="mark">W</div><div><h1>Wheel of Fortune</h1></div></header>
   <section class="players" data-players aria-label="Players"></section>
-  <section class="board" aria-label="Puzzle board">
+  <section class="board" data-board aria-label="Puzzle board">
     <div class="category" data-category>Phrase</div><div class="puzzle" data-puzzle></div>
-    <div class="board-foot"><span class="pill" data-revealed>0 revealed</span><span data-guesses>Guessed: —</span></div>
+    <div class="board-foot" data-board-foot><span class="pill" data-revealed>0 revealed</span><span data-guesses>Guessed: —</span></div>
+    <div class="spin-view" data-spin-view hidden aria-hidden="true">
+      <div class="spin-caption"><span class="spin-kicker" data-spin-caption>YOUR SPIN</span><strong data-spin-title>The wheel is turning</strong><small data-spin-subtitle>Cash wedges · pointer clicks over each peg</small></div>
+      <div class="big-wheel">
+        <div class="wheel-svg">
+          <svg data-spin-wheel viewBox="0 0 440 440" role="img" aria-label="Twelve wedge cash wheel" focusable="false">
+            <defs><radialGradient id="wheel-wood"><stop stop-color="#f2d58b"/><stop offset=".35" stop-color="#a76829"/><stop offset=".72" stop-color="#613719"/><stop offset="1" stop-color="#382219"/></radialGradient><radialGradient id="wheel-center"><stop stop-color="#15564f"/><stop offset="1" stop-color="#081f2d"/></radialGradient><filter id="wheel-shadow"><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#000" flood-opacity=".5"/></filter></defs>
+            <g filter="url(#wheel-shadow)"><circle cx="220" cy="220" r="216" fill="#322018" stroke="#e5b85b" stroke-width="7"/><g data-wheel-rotor></g><circle cx="220" cy="220" r="67" fill="url(#wheel-wood)" stroke="#fff0b2" stroke-width="5"/><circle cx="220" cy="220" r="54" fill="url(#wheel-center)" stroke="#edc45c" stroke-width="4"/><path d="M220 177l10 28 27-16-16 27 28 10-28 10 16 27-27-16-10 28-10-28-27 16 16-27-28-10 28-10-16-27 27 16z" fill="#efc966" stroke="#fff0ae" stroke-width="2"/><circle cx="220" cy="220" r="10" fill="#fff0ae" stroke="#aa7128" stroke-width="3"/></g>
+          </svg>
+        </div>
+        <span class="big-pointer" data-spin-pointer aria-hidden="true">▼</span><span class="click-mark" aria-hidden="true">✦</span>
+      </div>
+      <div class="spin-status" data-spin-status><span class="pulse-dot" data-pulse-dot></span><span class="landed-dot" data-landed-dot hidden></span><span data-spin-status-text>SPINNING · WAIT FOR THE POINTER</span></div>
+      <div class="zoom-card" data-spin-zoom hidden><div class="zoom-lens"><svg class="zoom-wheel" data-spin-zoom-wheel viewBox="0 0 100 100" aria-hidden="true"></svg><b data-spin-zoom-value>$750</b></div><div class="zoom-copy"><strong>WINNING WEDGE</strong><span>Magnified at the pointer</span></div></div>
+      <div class="visually-hidden" data-spin-announcement role="status" aria-live="polite" aria-atomic="true"></div>
+    </div>
     <div class="outcome" data-outcome aria-live="polite"></div>
   </section>
   <aside class="right">
-    <section class="playcard"><div class="wheelbox"><span class="pointer">▼</span><div class="wheel"><div class="hub" data-wheel-value>READY</div></div><div class="wheelcap" data-wheel-cap>WHEEL READY</div></div><div class="actionbox"><b data-action-title>Ready to spin</b><p data-action-help>Spin, then guess a letter.</p><button class="primary" type="button" data-spin>Spin the wheel</button><div class="result" data-spin-result hidden></div></div></section>
+    <section class="playcard"><div class="wheelbox"><span class="pointer">▼</span><div class="wheel"><div class="hub" data-wheel-value>READY</div></div><div class="wheelcap" data-wheel-cap>WHEEL READY</div></div><div class="actionbox"><b data-action-title>Ready to spin</b><p data-action-help>Spin, then guess any unused letter.</p><button class="primary" type="button" data-spin>Spin the wheel</button><div class="result" data-spin-result hidden></div></div></section>
     <section class="guesscard"><div class="guesshead"><strong>CHOOSE A LETTER</strong><span data-letter-state>After spin</span></div><div class="keypad" data-keypad></div><form class="guessfoot" data-solve-form><input class="solveinput" data-solve-input placeholder="Solve the phrase…" aria-label="Solve the phrase"><button class="solve" type="submit">Solve</button></form><div class="helper" data-helper>Spin to guess a letter, or solve the phrase now.</div></section>
     <aside class="shared-panel" aria-label="GameHub shared panel"><div class="panel-tabs" role="tablist" aria-label="GameHub panel"><button class="panel-tab is-active" type="button" role="tab" data-tab="chat" aria-selected="true">Chat</button><button class="panel-tab" type="button" role="tab" data-tab="spectators" aria-selected="false">Spectators</button><button class="panel-tab scoreboard-tab" type="button" role="tab" data-tab="scoreboard" data-score-open aria-selected="false">Scoreboard</button></div><section class="panel-view chat-view" data-panel="chat" role="tabpanel"><div class="chat-messages" data-chat aria-live="polite"></div><form class="chat-compose" data-chat-form><input data-chat-input maxlength="500" aria-label="Write a message" placeholder="Write a message"><button type="submit">Send</button></form></section><section class="panel-view spectators-view" data-panel="spectators" role="tabpanel" hidden><div data-spectators>No spectators yet</div></section></aside>
   </aside>
