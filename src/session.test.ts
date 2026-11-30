@@ -20,13 +20,14 @@ function harness() {
   const events: GameEvent[] = [];
   const finishes: GameCompletion[] = [];
   const randomBounds: number[] = [];
+  const timeline: string[] = [];
   let broadcasts = 0;
   let now = 0;
   const context: GameSessionContext = {
     roomCode: "ABC123",
     members: () => members,
-    broadcastState: () => { broadcasts++; },
-    emitEvent: event => events.push(event),
+    broadcastState: () => { broadcasts++; timeline.push("state"); },
+    emitEvent: event => { events.push(event); timeline.push(`event:${event.type}`); },
     finish: completion => finishes.push(completion),
     now: () => now,
     randomInteger: max => { randomBounds.push(max); return max === 22 ? 0 : 1; }
@@ -37,6 +38,7 @@ function harness() {
     events,
     finishes,
     randomBounds,
+    timeline,
     broadcasts: () => broadcasts,
     advance: (milliseconds: number) => { now += milliseconds; }
   };
@@ -44,6 +46,7 @@ function harness() {
 const publicState = (h: Harness, memberId = "a", role: "player" | "spectator" = "player") =>
   h.session.getPublicState({ memberId, role }) as {
     category: string; maskedPhrase: string; phase: string; pendingSpin: number | null;
+    spin: {id:string;sequence:number;value:number;wheelIndex:number;elapsedMs:number;stage:string}|null; spinSequence:number; canGuess:boolean;
     currentPlayerId: string | null; isPaused: boolean; players: { id: string; score: number; isConnected: boolean; hasLeft: boolean }[];
     result: { winnerIds: string[]; reason: string } | null;
   };
@@ -68,7 +71,8 @@ const gameState = (h: Harness) => {
   assert.doesNotThrow(() => validateGamePluginManifest(wheelOfFortuneManifest));
 });
 
-test("session uses server randomness and publishes no hidden phrase in state or events", () => {
+test("session uses server randomness, orders event before state, and gates guesses through the landing", t => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
   const h = harness();
   h.session.start();
   assert.deepEqual(h.randomBounds, [22]);
@@ -76,7 +80,23 @@ test("session uses server randomness and publishes no hidden phrase in state or 
   assert.equal("phrase" in (h.session.getPublicState({ memberId: "a", role: "player" }) as object), false);
   assert.equal(h.session.handleAction("a", { type: "spin", payload: 999 }).success, true);
   assert.equal(publicState(h).pendingSpin, 500);
+  assert.equal(publicState(h).canGuess, false);
+  assert.equal(publicState(h).spin?.stage, "spinning");
   assert.deepEqual(h.randomBounds, [22, 4]);
+  assert.deepEqual(h.timeline.slice(-2), ["event:spin-result", "state"]);
+  const eventSpin = h.events[0]?.payload as {id:string;value:number;wheelIndex:number};
+  assert.equal(eventSpin.id, publicState(h).spin?.id);
+  assert.equal(eventSpin.value, publicState(h).pendingSpin);
+  assert.equal(h.session.handleAction("a", { type: "guess-letter", payload: "g" }).success, false);
+  h.advance(4_000);
+  t.mock.timers.tick(4_000);
+  assert.equal(publicState(h).spin?.stage, "landing");
+  assert.equal(publicState(h).canGuess, false);
+  assert.equal(h.session.handleAction("a", { type: "guess-letter", payload: "g" }).success, false);
+  h.advance(1_000);
+  t.mock.timers.tick(1_000);
+  assert.equal(publicState(h).spin?.stage, "complete");
+  assert.equal(publicState(h).canGuess, true);
   assert.equal(h.session.handleAction("a", { type: "guess-letter", payload: "g" }).success, true);
   assert.equal(h.events[0]?.type, "spin-result");
   assert.equal(h.events.some(event => JSON.stringify(event).includes("Golden Gate Bridge")), false);
@@ -106,7 +126,8 @@ test("current room membership and player role are revalidated on every action", 
   assert.equal(gameState(h), before);
 });
 
-test("spectator, out-of-turn, paused, malformed, and duplicate actions do not mutate game state", () => {
+test("spectator, out-of-turn, paused, malformed, and duplicate actions do not mutate game state", t => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
   const h = harness();
   const before = gameState(h);
   assert.equal(h.session.handleAction("s", { type: "spin" }).success, false);
@@ -130,6 +151,8 @@ test("spectator, out-of-turn, paused, malformed, and duplicate actions do not mu
   assert.equal(h.session.handleAction("a", { type: "guess-letter", payload: "gg" }).success, false);
   assert.equal(gameState(h), pendingSpinState);
   assert.equal(h.events.length, eventsBeforeMalformed);
+  h.advance(5_000);
+  t.mock.timers.tick(5_000);
   assert.equal(h.session.handleAction("a", { type: "guess-letter", payload: "g" }).success, true);
   const afterGuess = gameState(h);
   assert.equal(h.session.handleAction("a", { type: "spin" }).success, true);
@@ -139,11 +162,17 @@ test("spectator, out-of-turn, paused, malformed, and duplicate actions do not mu
   assert.notEqual(afterGuess, beforeDuplicate);
 });
 
-test("active disconnect discards a spin, passes the turn, and reconnect preserves player identity", () => {
+test("active disconnect cancels the spin timer, passes the turn, and reconnect preserves player identity", t => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
   const h = harness();
   h.session.handleAction("a", { type: "spin" });
+  const beforeDisconnect = h.broadcasts();
   h.members[0]!.isConnected = false;
   h.session.memberDisconnected("a");
+  const afterDisconnect = h.broadcasts();
+  t.mock.timers.tick(5_000);
+  assert.equal(h.broadcasts(), afterDisconnect);
+  assert.ok(afterDisconnect > beforeDisconnect);
   assert.equal(publicState(h, "b").currentPlayerId, "b");
   assert.equal(publicState(h, "b").pendingSpin, null);
   h.members[0]!.id = "a2";
@@ -151,6 +180,31 @@ test("active disconnect discards a spin, passes the turn, and reconnect preserve
   h.session.memberReconnected("a2", "a");
   assert.equal(publicState(h, "a2").players[0]!.id, "a2");
   assert.equal(publicState(h, "a2").currentPlayerId, "b");
+});
+
+test("pause freezes both wheel stages and resume schedules only the remaining landing time", t => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const h = harness();
+  h.session.handleAction("a", { type: "spin" });
+  h.advance(2_000);
+  t.mock.timers.tick(2_000);
+  assert.equal(h.session.pause().success, true);
+  const paused = publicState(h);
+  assert.equal(paused.isPaused, true);
+  assert.equal(paused.spin?.elapsedMs, 2_000);
+  t.mock.timers.tick(30_000);
+  h.advance(30_000);
+  assert.equal(publicState(h).spin?.elapsedMs, 2_000);
+  assert.equal(publicState(h).canGuess, false);
+  assert.equal(h.session.resume().success, true);
+  h.advance(2_999);
+  t.mock.timers.tick(2_999);
+  assert.equal(publicState(h).spin?.elapsedMs, 4_999);
+  assert.equal(publicState(h).canGuess, false);
+  h.advance(1);
+  t.mock.timers.tick(1);
+  assert.equal(publicState(h).spin?.elapsedMs, 5_000);
+  assert.equal(publicState(h).canGuess, true);
 });
 
 test("all disconnected players retain the game and a returning player starts a fresh turn", () => {
