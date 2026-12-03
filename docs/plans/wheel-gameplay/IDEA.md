@@ -17,7 +17,7 @@ The wheel's current spin and landing do not look or behave as intended, and turn
 
 ## What good looks like
 
-The star is gone during spins, the actual winning tile zooms into view, and the numbers face outward from the center. The main box is wider. Players can buy vowels for $250 and continue buying vowels or spinning, and the wheel includes varied cash tiles and the three chosen special tiles. The game works with the updated GameHub.
+The star is gone during spins, the actual winning tile visibly zooms into view, and the numbers face outward from the center. The main box is wider. It is clear when a player chooses to buy a vowel; vowels cost $250, and players can continue buying vowels or spinning, and the wheel includes varied cash tiles and the three chosen special tiles. The game works with the updated GameHub.
 
 ## Not doing
 
@@ -25,4 +25,4 @@ Do not add the final one-player phrase or held items such as the Wild Card or Mi
 
 ## Constraints
 
-Keep future held items in mind. Check the latest commits of related projects and test compatibility with the current GameHub main branch.
+Use Loaded Roulette as a reference for the zoom effect. Keep future held items in mind. Check the latest commits of related projects and test compatibility with the current GameHub main branch.
