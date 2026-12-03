@@ -1,30 +1,29 @@
-# Spinning wheel feature map
+# Wheel gameplay map
 
-## Existing game flow
+## Flow
 
-The approved [Wheel of Fortune plan](../wheel-of-fortune/PLAN.md) specifies server-owned random results and public state/events. In the built game, the client submits `spin`; the server picks a cash amount, emits `spin-result`, and publishes `pendingSpin`. The client shows the result and accepts a letter; hits score and retain the turn, misses pass it. See [wheel-game map](../../maps/wheel-game.md) for the end-to-end flow and source references.
+The player sends a spin action; the session selects an authoritative cash value and creates a spin id. The engine stores the value and one matching wedge index, then the session emits the result and public state. Every client animates from that state, shows the selected wedge at the pointer, holds the guess lock for five seconds, and then returns to the phrase with the result available for one letter guess. See [wheel-game map](../../maps/wheel-game.md) for source references and current rules.
 
 ```text
-spin action -> server random amount -> event and public pendingSpin -> wheel display
-                                                                  |
-letter action -> hit scores and retains turn / miss advances player
+spin -> authoritative cash wedge -> shared timed presentation -> landing -> guess unlock
+                                                               | hit: score per occurrence, keep turn
+                                                               | miss: next player
 ```
 
-## Integration points and constraints
+## Findings for the requested gameplay changes
 
-- `public/template.html:4-11` puts the phrase in `.board` and the 76px wheel in a separate `.playcard` on the right. Move or enlarge the existing `[data-wheel-value]` presentation within the phrase box rather than changing how phrase answers are masked. `public/client.js:25-30,32-45` separately renders phrase and wheel/action status.
-- `src/engine.ts:3,45-46` and `src/session.ts:11-15` define the authoritative result and event boundary. The client sends no value; it only presents the result. Current spin resolution is immediate, with no automatic spin source or animation timing event. If “automatic spin” means a game-triggered spin rather than automatically animating each player spin, the server needs an explicit trigger path; client-only spinning cannot choose the result.
-- Add animation state in `public/client.js` around `receiveEvent()` / `receiveState()` at lines 80-82, and keep the landing amount coupled to the server result. The current 250/500/750/1000 values need to label four cash wedges; the reference photos suggest colored wedges, perimeter pegs, and a fixed pointer that clicks between wedges. Loaded Roulette's SVG wheel and animation code (`/tmp/wc-loaded-roulette/public/client.js:1509-1576,1653-1687`) is a structural example, but its roulette pockets and rolling ball are not reusable game rules.
-- `.board` and `.right` use a three-column desktop grid, while the mobile breakpoint changes the whole game to a vertical stack and shrinks phrase tiles (`public/style.css:105-119,206-213,644-699,714-718`). A larger wheel must coexist with legible phrase tiles at both layouts. The current wheel and pointer have no motion or peg treatment (`public/style.css:231-276`), and no reduced-motion wheel handling exists.
-- The spin button is the keyboard-accessible action; the graphic itself is presentation. Preserve outcome announcements through the existing polite outcome area or an equivalent live announcement, and consider reduced motion plus non-color value labels (`public/template.html:7,10`; `public/client.js:74`). Existing server, client and browser tests cover value/state, phrase, controls and real room flow, but none assert wheel animation, pegs, clicking pointer, reduced motion or automatic spin behavior (`src/engine.test.ts:6-13`; `src/session.test.ts:71-93`; `src/client.test.ts:177-202,244-270`; `tests/browser-client.cjs:233-290`).
+- The visible star is baked into the spin SVG's central hub; the pointer-adjacent sparkle is a separate `click-mark` element. Both currently appear during spins (`public/template.html:13,16`). Clarify whether the request removes one or both.
+- The landing currently draws a separate three-sector mini wheel over the board. It enlarges neighboring wedges and marks the center result, but does not transform the main wheel or zoom the selected tile in place (`public/template.html:19`; `public/client.js:100-124,218-220`).
+- The main puzzle board is the flexible middle grid column, bordered by the player rail and the 300px action/chat rail; it expands with available desktop width. Mobile stacks it and uses smaller tiles (`public/style.css:16-25,105-119,644-719`). A wider box likely means changing the desktop column proportions and checking board height on mobile.
+- Cash labels currently follow a twelve-angle presentation sequence adjusted for the selected landing (`public/client.js:26-28,203-210`). Mason's request for outward-facing numbers needs a definition of radial vs. upright-readable orientation.
+- Existing rules permit solving before spinning, but a spin locks play until one unused letter is guessed. Vowels are ordinary letters; hits score the selected cash value for each occurrence, and misses pass the turn. There are no purchases, repeat buys/spins in the same pending turn, or special wedges (`src/engine.ts:65-69`; `docs/design.md:23-27`). A $250 vowel purchase and allowed follow-up actions therefore change authoritative engine/session rules and UI controls, not only the wheel.
+- `WHEEL_VALUES` is cash-only. Bankrupt, Lose a Turn, and Free Play each need explicit server-side outcome semantics before wedge indexing, score/turn changes, and presentation can be mapped to implementation (`src/engine.ts:3-4,66`; `src/session.ts:15-17`). Future held items are absent from public state; item grants and use should be modeled as authoritative state/actions if planned (`src/engine.ts:23-28,64`).
+- The current presentation already synchronizes spectators and reconnects through spin identity, sequence, elapsed time, pause state, and a five-second server lock. It reconciles event/state ordering, cancels discarded spins, supports reduced motion and disposes timers (`src/engine.ts:10-28,62-68,75-76`; `src/session.ts:15-24`; `public/client.js:70-94,311-366`). Preserve this boundary if special tiles or purchased actions are added.
 
-## References
+## Integration
 
-- Approved game plan: [PLAN.md](../wheel-of-fortune/PLAN.md).
-- Local implementation map: [wheel-game.md](../../maps/wheel-game.md).
-- Loaded Roulette checked at `03996fe4aa41c35e29f52c91314b7e5837b911a0` for vector wheel construction and animation structure.
-- Mason's supplied reference images show (1) a large multicolor money wheel with raised edge pegs and a stationary pointer, and (2) the existing dark phrase puzzle panel and layout context.
+This plugin targets GameHub's embedded client contract via `@masonf539/game-sdk` 1.0.1, with peer range `^1.0.1 || ^1.1.0-beta.0`; its manifest binds the template, client, and stylesheet (`package.json:37-43`; `src/definition.ts:1-8`). The GameHub host integration is documented separately in [gamehub map](../../maps/gamehub.md); this mapping did not fetch or verify the current host checkout.
 
 ## Not checked
 
-Did not inspect runtime GameHub source, run the existing tests, or render a redesigned wheel. No decision is made here about whether “automatic spins” means an automatic animation for every server result or a new game-triggered spin path.
+Did not run tests or browser exercises, render the screen, inspect the live GameHub checkout, or determine the requested purchase/special-tile/item semantics or visual interpretation of “outward.”
