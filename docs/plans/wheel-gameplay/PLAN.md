@@ -62,3 +62,5 @@ Work in progress; see the confirmed idea and map.
 |---|-----------|--------------------|------|-----------|------------|--------|
 
 ## Log
+
+- 2026-12-03 — Pause checkpoint: idea and visual feedback are recorded through Decision Log item 11. Designer-2 is preparing revised mockups; no-vowels v12/v13 drafts are currently untracked. Compatibility research is waiting. Next: collect those results, replace drafts with final agreed mockups, settle remaining gameplay rules, then finish the Spec and review it.
