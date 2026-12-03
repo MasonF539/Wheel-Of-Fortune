@@ -32,6 +32,7 @@ Review the overall game appearance, spinning wheel, actual landing zoom, and vow
 | 7 | Remove the “Vowel choice” bubble from the phrase box. | Mason requested its removal. | user |
 | 9 | Give player cards eight distinct colors: red, yellow, blue, green, purple, orange, teal, and pink. | Mason requested distinct player colors and five more beyond the original three. | user |
 | 10 | Center revealed letters in their tiles; use a thinner blue reveal highlight and darken the overall board. | Mason reports the A appears left-shifted and asks for a thinner highlight and darker look. | user |
+| 11 | Preserve the green board background, show connection ping only in the scoreboard, and style Chat, Spectators, and Scoreboard as clear buttons. | Mason requested these interface corrections. | user |
 | 8 | Reveal multiple matching letters sequentially, one second apart; each revealed tile turns blue. | Mason requested this cadence; v11 mockups show one intermediate frame. | idea-change |
 
 ## Spec
