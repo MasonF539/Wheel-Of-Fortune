@@ -17,7 +17,7 @@ The wheel's current spin and landing do not look or behave as intended, and turn
 
 ## What good looks like
 
-The star is gone during spins, the actual winning tile visibly zooms into view, and the numbers face outward from the center. The board, colors, and game elements evoke the real Wheel of Fortune, and the main box is wider. Matching letters reveal one at a time with a blue tile animation, one second apart. The category appears in a flowing footer that alternates green, purple, and blue with white text; the letter counter and phrase title are removed. It is clear when a player chooses to buy a vowel; vowels cost $250, and players can continue buying vowels or spinning, and the wheel includes varied cash tiles and the three chosen special tiles. The game works with the updated GameHub.
+The star is gone during spins, the actual winning tile visibly zooms into view, and the numbers face outward from the center. The board, colors, and game elements evoke the real Wheel of Fortune, and the main box is wider. Matching letters reveal one at a time with a blue tile animation, one second apart. The category appears in a flowing footer that alternates green, purple, and blue with white text; the letter counter and phrase title are removed. When no vowels remain, an animated, slightly curved white message appears above the category bar. It is clear when a player chooses to buy a vowel; vowels cost $250, and players can continue buying vowels or spinning, and the wheel includes varied cash tiles and the three chosen special tiles. The game works with the updated GameHub.
 
 ## Not doing
 

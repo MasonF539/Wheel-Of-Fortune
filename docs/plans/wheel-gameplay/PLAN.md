@@ -28,6 +28,7 @@ Review the overall game appearance, spinning wheel, actual landing zoom, and vow
 | 3 | Use GameHub main for compatibility testing. | Mason selected current main. | user |
 | 4 | Give the board and all game elements the look and feel of the real Wheel of Fortune. | Mason requested more faithful colors and atmosphere. | idea-change |
 | 5 | Reveal matching letters one at a time with a blue tile animation, one second apart; show the category in a flowing green, purple and blue footer, with white text, and remove the letter counter and phrase title. | Mason requested the board presentation. | idea-change |
+| 6 | Animate a slightly curved white “No more vowels” message above the category bar when none remain. | Mason requested this cue and supplied a reference. | idea-change |
 
 ## Spec
 
