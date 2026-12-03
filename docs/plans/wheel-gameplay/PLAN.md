@@ -1,0 +1,56 @@
+---
+slug: wheel-gameplay
+status: planning
+created: 2026-12-03
+---
+
+# Improve the wheel and turns
+
+**Idea:** `IDEA.md`
+
+## Open Questions
+
+### Agree the mockups
+Review the spinning wheel, actual landing zoom, and vowel purchase states on desktop and mobile.
+
+## Watch List
+
+| # | Noticed | What needs looking into | Raised to user? | Outcome |
+|---|---------|-------------------------|-----------------|---------|
+| 1 | GameHub and related projects were updated. | Check the latest host and SDK compatibility and Loaded Roulette's zoom. | Yes | Research in progress. |
+
+## Decision Log
+
+| # | Decision | Rationale | Source |
+|---|----------|-----------|--------|
+| 1 | Use thorough planning. | Cover gameplay, visuals and compatibility together. | user |
+| 2 | Include Bankrupt, Lose a Turn and Free Play; leave held items for later. | Mason chose these tiles. | user |
+| 3 | Use GameHub main for compatibility testing. | Mason selected current main. | user |
+
+## Spec
+
+Work in progress; see the confirmed idea and map.
+
+## Accepted Risks
+
+| Risk | Why accepted | Round |
+|------|--------------|-------|
+
+## Check Once Built
+
+| # | What to check | Round |
+|---|---------------|-------|
+
+## Review Rounds
+
+## Prior Work
+
+| Spec item | State | Evidence (file:line) | Confidence |
+|-----------|-------|----------------------|------------|
+
+## Implementation Tasks
+
+| # | Objective | Ownership boundary | Lane | Session id | Validation | Status |
+|---|-----------|--------------------|------|-----------|------------|--------|
+
+## Log
