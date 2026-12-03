@@ -9,7 +9,7 @@ created: 2026-12-03
 
 ## What we're building
 
-Improve the spinning wheel's appearance and make its winning tile clear. Add vowel purchases and more variety to the wheel, including Bankrupt, Lose a Turn, and Free Play.
+Give the board and game elements the look and feel of the real Wheel of Fortune, and make the spinning wheel's winning tile clear. Add vowel purchases and more variety to the wheel, including Bankrupt, Lose a Turn, and Free Play.
 
 ## Why — the problem
 
@@ -17,7 +17,7 @@ The wheel's current spin and landing do not look or behave as intended, and turn
 
 ## What good looks like
 
-The star is gone during spins, the actual winning tile visibly zooms into view, and the numbers face outward from the center. The main box is wider. It is clear when a player chooses to buy a vowel; vowels cost $250, and players can continue buying vowels or spinning, and the wheel includes varied cash tiles and the three chosen special tiles. The game works with the updated GameHub.
+The star is gone during spins, the actual winning tile visibly zooms into view, and the numbers face outward from the center. The board, colors, and game elements evoke the real Wheel of Fortune, and the main box is wider. It is clear when a player chooses to buy a vowel; vowels cost $250, and players can continue buying vowels or spinning, and the wheel includes varied cash tiles and the three chosen special tiles. The game works with the updated GameHub.
 
 ## Not doing
 

@@ -11,7 +11,7 @@ created: 2026-12-03
 ## Open Questions
 
 ### Agree the mockups
-Review the spinning wheel, actual landing zoom, and vowel purchase states on desktop and mobile.
+Review the overall game appearance, spinning wheel, actual landing zoom, and vowel purchase states on desktop and mobile.
 
 ## Watch List
 
@@ -26,6 +26,7 @@ Review the spinning wheel, actual landing zoom, and vowel purchase states on des
 | 1 | Use thorough planning. | Cover gameplay, visuals and compatibility together. | user |
 | 2 | Include Bankrupt, Lose a Turn and Free Play; leave held items for later. | Mason chose these tiles. | user |
 | 3 | Use GameHub main for compatibility testing. | Mason selected current main. | user |
+| 4 | Give the board and all game elements the look and feel of the real Wheel of Fortune. | Mason requested more faithful colors and atmosphere. | idea-change |
 
 ## Spec
 
