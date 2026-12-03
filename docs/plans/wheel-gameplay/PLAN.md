@@ -30,6 +30,7 @@ Review the overall game appearance, spinning wheel, actual landing zoom, and vow
 | 5 | Reveal matching letters one at a time with a blue tile animation, one second apart; show the category in a flowing green, purple and blue footer, with white text, and remove the letter counter and phrase title. | Mason requested the board presentation. | idea-change |
 | 6 | Animate a slightly curved white “No more vowels” message above the category bar when none remain. | Mason requested this cue and supplied a reference. | idea-change |
 | 7 | Clarify or remove the “Vowel choice” bubble in the phrase box; the purchase panel already explains the action. | Mason asked what the bubble means. | planning |
+| 8 | Reveal multiple matching letters sequentially, one second apart; each revealed tile turns blue. | Mason requested this cadence; v11 mockups show one intermediate frame. | idea-change |
 
 ## Spec
 
