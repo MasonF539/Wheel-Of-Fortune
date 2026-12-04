@@ -138,3 +138,5 @@ Work in progress; see the confirmed idea and map.
 - 2026-12-04 — Mason asks for the original rays to be much brighter without changing their length.
 
 - 2026-12-04 — Mason asked to revert the latest brightness increase; the v49 cue restores v47 brightness.
+
+- 2026-12-04 — Mason asks to try a broader blue glow concentrated near the ray origin behind the existing rays.
