@@ -150,3 +150,5 @@ Work in progress; see the confirmed idea and map.
 - 2026-12-04 — Mason asked to revert the latest change to the curved ray fade; v54 restores v52.
 
 - 2026-12-04 — Mason also asks to revert the ray-curving change; v55 restores the straight rays and visible glow from v51.
+
+- 2026-12-04 — Mason asks for more darker rays spreading outward at flatter angles.
