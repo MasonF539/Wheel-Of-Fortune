@@ -104,3 +104,5 @@ Work in progress; see the confirmed idea and map.
 - 2026-12-04 — Mason asks for a second, dimmer layer of rays that stretches farther behind the shorter rays.
 
 - 2026-12-04 — Mason asks that the dimmer rays start at the center and fade more as they spread outward from vertical.
+
+- 2026-12-04 — Mason asks that the dimmer rays do not fade; keep their brightness consistent across the fan.
