@@ -1,6 +1,6 @@
 ---
 slug: wheel-gameplay
-status: planning
+status: ready-for-review
 created: 2026-12-03
 ---
 
@@ -16,7 +16,7 @@ None currently.
 
 | # | Noticed | What needs looking into | Raised to user? | Outcome |
 |---|---------|-------------------------|-----------------|---------|
-| 1 | GameHub and related projects were updated. | Check the latest host and SDK compatibility and Loaded Roulette's zoom. | Yes | Loaded Roulette’s zoom was reviewed. GameHub main 5162f938 uses SDK 1.1.0; the current game package built and passed GameHub’s package verification in a temporary checkout. A live two-player test and a repeat with the finished change remain. |
+
 
 ## Decision Log
 
@@ -34,12 +34,34 @@ None currently.
 | 11 | Preserve the green board background, show connection ping only in the scoreboard, and style Chat, Spectators, and Scoreboard as clear buttons. | Mason requested these interface corrections. | user |
 | 8 | Reveal multiple matching letters sequentially, one second apart; each revealed tile turns blue. | Mason requested this cadence; v11 mockups show one intermediate frame. | idea-change |
 | 12 | Agree the v24 desktop and mobile spin, landing, vowel and reveal screens and the v72 no-more-vowels screens as the visual target. | Mason approved the complete design and the final ray reach. | user |
+| 13 | Use the show’s historical protected choice on Free Play, with $500 per consonant occurrence. | Mason chose it conditional on the show using it. | user |
+| 14 | Select an explicit wedge uniformly from the visible wheel, with one each of Bankrupt, Lose a Turn and Free Play; use nine varied cash wedges. | Makes each displayed wedge correspond to a server-selected outcome without introducing new prize rules. | defaulted |
+| 15 | Reveal letters in board order and lock gameplay until the synchronized reveal completes. | Prevents a later action from overtaking the one-second-per-letter presentation. | defaulted |
 
 ## Spec
 
-Work in progress; see the confirmed idea and map.
+### Authoritative turns and wheel
 
-Free Play uses the show’s historical protected choice: the player may call a consonant for $500 per occurrence, call a free vowel, or attempt to solve. A wrong letter or solve does not end the turn. It is a one-action protection, not a held item. Sources: https://www.gameshows.com/wheel-of-fortune/how-to-play and https://newrepublic.com/article/116732/wheel-fortune-strategy-how-win-gameshow; protected solve also described at https://wofgamerrecap.blogspot.com/2014/04/how-to-play.html.
+- Keep the existing single-puzzle scoring and winner rules, connection handling, pause/resume and answer secrecy. The server alone validates the active connected player, chooses the wedge and updates state. Clients cannot choose an outcome or spend another player’s balance. Reject malformed, duplicate, stale, wrong-turn, spectator and paused actions without mutation.
+- Use 12 visible wedges with equal selection probability: nine cash wedges ($250, $500, $750 and $1,000 in a varied distribution), plus one each of Bankrupt, Lose a Turn and Free Play. Define one shared ordered wedge table so the selected index, result, labels, peg spacing, server effects and every viewer agree. Represent outcomes as typed values, not a fake dollar amount. Resolve Bankrupt by clearing the active player’s current game winnings and ending their turn; Lose a Turn ends the turn without clearing winnings. Apply either only once after the landing presentation, including on reconnect or pause/resume.
+- After a cash spin finishes, permit one unused consonant; award the wedge amount per occurrence, retain the turn on a hit, and pass on a miss. Reject vowels through this path. On a normal turn, allow the active player to choose Buy a vowel before a spin, visibly announce that choice to all viewers, then select an unused vowel. Charge exactly $250 once when the valid vowel is selected, require sufficient balance, reveal hits and keep the turn; a miss passes the turn after the charge. Reject invalid or duplicate vowels without charging. After a hit, allow another vowel purchase, a spin or a solve. Do not offer another vowel if no unrevealed vowels remain in the phrase; expose only that boolean, not hidden letters or the answer.
+- Free Play is a one-action protection, not a held item: after landing, choose a consonant for $500 per occurrence, a free vowel, or a solve attempt. A wrong letter or solution retains the turn; a correct solve completes normally. A successful or missed letter consumes the Free Play choice; no later action inherits its protection. Historical sources: https://newrepublic.com/article/116732/wheel-fortune-strategy-how-win-gameshow and https://wofgamerrecap.blogspot.com/2014/04/how-to-play.html. Keep Wild Card, Million Dollar wedge, other held items and the final one-player phrase out of scope.
+- Preserve the existing spin ID, monotonic sequence, 4-second spin and 1-second landing, pause clock, event/state reconciliation and cancellation on disconnect or turn change. All clients see the same selected wedge and outcomes. Block guesses and special-wedge effects until the landing completes. A restarted/reconnected client reconstructs the current presentation from server state and elapsed time rather than replaying an old spin; stale/duplicate events cannot pay or skip twice.
+
+### Presentation and interaction
+
+- Use the agreed mockups below as the visual targets. The large wheel takes over the main board on both desktop and mobile during the spin and landing, within the double border. Remove the hub star and pointer sparkle. Orient cash labels outward. Render the chosen wedge as part of the actual wheel, zoom toward it after the wheel stops, and draw its highlight on the full wedge edges above adjacent tiles, just touching the central circle. Reset for the next spin; support every cash and special wedge. Honor reduced motion with a clear static result, no forced zoom and unchanged rules/timing.
+- Render the fixed tapered flipper above the outer rim. Center circular pegs across the rim at every tile boundary and two evenly spaced pegs inside each tile. Keep each peg visible at contact. Rotate the flipper as each peg passes, driven by the same wheel angle and timing rather than an unrelated timer; stop cleanly on pause, landing, reduced motion, cancellation and unmount. No sounds in this change; keep a seam for adding sound later.
+- Use the reference board’s green patterned unused spaces, white phrase spaces and centered letters. Reveal matching letters in board order: a tile briefly turns dark blue without showing the letter, then turns white with the letter, with one second between successive letters. Drive presentation from authoritative reveal identity, positions and timing so spectators, late joiners, pause/resume and reconnects converge without exposing unguessed letters or replaying stale reveals. Delay further gameplay until the reveal completes; completion must remain visible before the result view.
+- Remove the phrase title, counter, vowel-choice oval and connection status from the main area. Keep ping only in the scoreboard when supplied by the host; retain its existing no-ping fallback. Chat, Spectators and Scoreboard must be obvious buttons. Give eight player cards the approved distinct colors, legible text and small matching gaps above and below the board. Match the approved thin rounded board outline and separated horizontal lines at each viewport.
+- Show the category only on the phrase board, in a rounded footer inside the main box. Its whole background smoothly changes green → purple → blue → green, with white category text and the approved subtle shine. When no unrevealed vowels remain, show the approved curved white “No more vowels” text and rounded, layered rays above the footer, without lighting the footer itself. Animate the rays subtly and change their colors; the static no-vowels mockups are the appearance target, not timing evidence. Honor reduced motion with readable static alternatives. Avoid repeated announcements on every state update.
+- Keep controls keyboard accessible and expose useful status text for spins, results, purchases, reveals and turn changes. Preserve existing focus, chat, scoreboard, settings and spectator behavior. No answer or future unguessed letter may leak via state, DOM, events or accessibility text.
+
+### Verification and integration
+
+- Add meaningful engine/session tests for all wedge outcomes, weighted/index consistency, free-play choices and missed solve protection, vowel costs/eligibility/repetition, disconnect/pause/reconnect and exactly-once transitions, reveal timing/privacy, and simultaneous or invalid actions. Add client tests for event/state ordering, synchronized reveals, no-vowels and purchase announcement, flipper/peg geometry and cleanup, reduced motion, and responsive wheel takeover. Run `npm run check`, `npm test`, and `npm pack --dry-run`.
+- Test the completed package against freshly fetched GameHub main, recording host commit and SDK version. Pack the game, install a locked local tarball in a disposable GameHub `vendor/` checkout, add the game to its config, then run `npm run build` and `npm run verify:packages`. Start a disposable local host and exercise two players and spectators on desktop and mobile: spin, landing highlight, each special wedge, vowel purchase and announcement, letter-by-letter reveal, solve, pause/resume and reconnect. Extend `tests/browser-client.cjs` as needed; run it with `GAMEHUB_URL` pointing to that disposable host and Playwright available. Inspect rendered captures and animation timing, including the actual flipper meeting each peg, full wedge outline, text centering, footer color changes, and the no-vowels effect. Record any environment limitation rather than claiming an unrun live check passed.
+- Update README.md, docs/design.md and docs/implementation.md for the new rules, messages, synchronized state and host/SDK compatibility. Preserve existing SDK contract or update peer/development version only if required by the verified current host; do not change GameHub itself in this PR.
 
 ### Mockups
 
@@ -234,3 +256,5 @@ Agreed visual target: desktop and mobile `mockup-{desktop,mobile}-{spin,landing,
 - 2026-12-04 — Mason says the shortened flipper no longer reaches the peg. Extend it to make contact and draw pegs above the flipper so they remain visible as it hits each one.
 
 - 2026-12-04 — Mason approves the flipper placement and requires it to rotate when each peg passes. Leave sound effects for later and keep the implementation open to adding them.
+
+- 2026-12-04 — Completed the first buildable Spec and moved the remaining live GameHub exercise into verification of the completed change. Baseline package compatibility was checked against host 5162f938; no live room has been tested.
