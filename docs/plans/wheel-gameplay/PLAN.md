@@ -10,6 +10,9 @@ created: 2026-12-03
 
 ## Open Questions
 
+### Agree the landing zoom
+Mason wants to revisit the zoom and winning-tile highlight.
+
 ### Free Play behavior
 Decide what choices Free Play grants and what happens after a miss.
 
@@ -191,3 +194,5 @@ Agreed visual target: desktop and mobile `mockup-{desktop,mobile}-{spin,landing,
 - 2026-12-04 — Mason says the outer rays extended a tiny bit too far; bring them back slightly.
 
 - 2026-12-04 — Mockups agreed. Settle Free Play behavior and complete the gameplay and compatibility plan.
+
+- 2026-12-04 — Mason asks to fix the landing zoom and highlight before continuing gameplay planning. Revised landing mockups await agreement.
