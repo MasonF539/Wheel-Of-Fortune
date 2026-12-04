@@ -182,3 +182,5 @@ Work in progress; see the confirmed idea and map.
 - 2026-12-04 — Mason approves the text position and asks for slightly longer light rays at the edges so they almost touch the text, while keeping the rounded shape and adding a small text shadow.
 
 - 2026-12-04 — Mason marked x=350, y=586 on the desktop mockup as the desired outer reach of the light rays.
+
+- 2026-12-04 — Mason says the outer rays extended a tiny bit too far; bring them back slightly.
