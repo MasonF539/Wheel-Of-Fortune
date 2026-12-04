@@ -158,3 +158,5 @@ Work in progress; see the confirmed idea and map.
 - 2026-12-04 — Mason marked x=489, y=507 on the desktop mockup as the height both ray layers should reach, just below the board.
 
 - 2026-12-04 — Mason says the ray shape is right and asks to remove the background glare because its color looks odd.
+
+- 2026-12-04 — Mason asks to shorten only the dim rays that extend above the lit rays to the same height, keeping the other dim rays unchanged.
