@@ -178,3 +178,5 @@ Work in progress; see the confirmed idea and map.
 - 2026-12-04 — Mason approves the rounded rays and asks for them to appear to move, with their color changing. Preserve the whole-bar green–purple–blue category transition, and verify both animations in the build.
 
 - 2026-12-04 — Mason says the design looks good, but asks to lower the no-more-vowels text only so it nearly touches the farthest light rays.
+
+- 2026-12-04 — Mason approves the text position and asks for slightly longer light rays at the edges so they almost touch the text, while keeping the rounded shape and adding a small text shadow.
