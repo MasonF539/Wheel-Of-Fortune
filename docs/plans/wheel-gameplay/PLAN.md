@@ -66,3 +66,5 @@ Work in progress; see the confirmed idea and map.
 - 2026-12-03 — Pause checkpoint: idea and visual feedback are recorded through Decision Log item 11. Designer-2 is preparing revised mockups; no-vowels v12/v13 drafts are currently untracked. Compatibility research is waiting. Next: collect those results, replace drafts with final agreed mockups, settle remaining gameplay rules, then finish the Spec and review it.
 
 - 2026-12-04 — Resumed planning. Revised desktop and mobile mockups are available for review. GameHub compatibility remains unverified because current main was inaccessible; the available Loaded Roulette zoom was examined.
+
+- 2026-12-04 — Mason says the revised designs still miss his feedback: remove the vowel-choice/reveal oval; color the player cards themselves; make the entire category bar change together through green, purple and blue; center the A; use a thinner reveal highlight and a darker blue; restore the green box background from the reference; remove connection status except ping in the scoreboard; and make Chat, Spectators and Scoreboard clear buttons. Revised v15 mockups await review.
