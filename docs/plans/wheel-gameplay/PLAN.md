@@ -1,6 +1,6 @@
 ---
 slug: wheel-gameplay
-status: planning
+status: ready-for-review
 created: 2026-12-03
 ---
 
@@ -10,8 +10,7 @@ created: 2026-12-03
 
 ## Open Questions
 
-### Spin speed
-Mason says the mockup spins too fast; agree a slower decelerating spin.
+None currently.
 
 ## Watch List
 
@@ -47,7 +46,7 @@ Mason says the mockup spins too fast; agree a slower decelerating spin.
 - Use 12 visible wedges with equal selection probability: nine cash wedges ($250, $500, $750 and $1,000 in a varied distribution), plus one each of Bankrupt, Lose a Turn and Free Play. Define one shared ordered wedge table so the selected index, result, labels, peg spacing, server effects and every viewer agree. Represent outcomes as typed values, not a fake dollar amount. Resolve Bankrupt by clearing the active player’s current game winnings and ending their turn; Lose a Turn ends the turn without clearing winnings. Apply either only once after the landing presentation, including on reconnect or pause/resume.
 - After a cash spin finishes, permit one unused consonant; award the wedge amount per occurrence, retain the turn on a hit, and pass on a miss. Reject vowels through this path. On a normal turn, allow the active player to choose Buy a vowel before a spin, visibly announce that choice to all viewers, then select an unused vowel. Charge exactly $250 once when the valid vowel is selected, require sufficient balance, reveal hits and keep the turn; a miss passes the turn after the charge. Reject invalid or duplicate vowels without charging. After a hit, allow another vowel purchase, a spin or a solve. Do not offer another vowel if no unrevealed vowels remain in the phrase; expose only that boolean, not hidden letters or the answer.
 - Free Play is a one-action protection, not a held item: after landing, choose a consonant for $500 per occurrence, a free vowel, or a solve attempt. A wrong letter or solution retains the turn; a correct solve completes normally. A successful or missed letter consumes the Free Play choice; no later action inherits its protection. Historical sources: https://newrepublic.com/article/116732/wheel-fortune-strategy-how-win-gameshow and https://wofgamerrecap.blogspot.com/2014/04/how-to-play.html. Keep Wild Card, Million Dollar wedge, other held items and the final one-player phrase out of scope.
-- Preserve the existing spin ID, monotonic sequence, pause clock, event/state reconciliation and cancellation on disconnect or turn change. All clients see the same selected wedge and outcomes. Block guesses and special-wedge effects until the landing completes. A restarted/reconnected client reconstructs the current presentation from server state and elapsed time rather than replaying an old spin; stale/duplicate events cannot pay or skip twice.
+- Use a seven-second decelerating medium spin based on approximately 80% of a revolution, adjusting the final travel as needed to land accurately on the server-selected wedge, followed by a one-second landing. Match the motion in `mockup-mobile-spin-v93.html`; never force the wrong outcome to fit a fixed distance. Preserve the existing spin ID, monotonic sequence, pause clock, event/state reconciliation and cancellation on disconnect or turn change. All clients see the same selected wedge and outcomes. Block guesses and special-wedge effects until the landing completes. A restarted/reconnected client reconstructs the current presentation from server state and elapsed time rather than replaying an old spin; stale/duplicate events cannot pay or skip twice.
 
 ### Presentation and interaction
 
@@ -66,7 +65,7 @@ Mason says the mockup spins too fast; agree a slower decelerating spin.
 
 ### Mockups
 
-Agreed visual target: desktop and mobile `mockup-{desktop,mobile}-{spin,landing,vowel,reveal}-v24.html` (1280 × 800 desktop; 390 × 844 mobile), with desktop landing superseded by `mockup-desktop-landing-v76.html`, mobile spin and landing superseded by `mockup-mobile-{spin,landing}-v88.html`, and `mockup-{desktop,mobile}-no-vowels-v72.html` at the same respective sizes, all under `docs/plans/wheel-gameplay/artifacts/`. The ray and category animations must be exercised in the build; static frames do not establish their timing. The no-vowels v72 effect supersedes the earlier cue mockups.
+Agreed visual target: desktop and mobile `mockup-{desktop,mobile}-{spin,landing,vowel,reveal}-v24.html` (1280 × 800 desktop; 390 × 844 mobile), with desktop landing superseded by `mockup-desktop-landing-v76.html`, mobile spin and landing superseded by `mockup-mobile-spin-v93.html` and `mockup-mobile-landing-v88.html``, and `mockup-{desktop,mobile}-no-vowels-v72.html` at the same respective sizes, all under `docs/plans/wheel-gameplay/artifacts/`. The ray and category animations must be exercised in the build; static frames do not establish their timing. The no-vowels v72 effect supersedes the earlier cue mockups.
 
 ## Accepted Risks
 
@@ -267,3 +266,5 @@ Agreed visual target: desktop and mobile `mockup-{desktop,mobile}-{spin,landing,
 - 2026-12-04 — Mason prefers the earlier starting speed but says it decelerates too slowly. Try that starting speed with a quicker six-second stop.
 
 - 2026-12-04 — Mason says the wheel should be slower and decelerate much faster; as a medium-spin reference he gives 80% of one revolution over eight seconds. Preview that motion.
+
+- 2026-12-04 — Mason asks for the medium spin to take seven seconds and confirms the flipper should move when it hits each peg; the preview is a timing target and the actual flipper movement is required in the build.
