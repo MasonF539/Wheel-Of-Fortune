@@ -43,7 +43,7 @@ Free Play uses the show’s historical protected choice: the player may call a c
 
 ### Mockups
 
-Agreed visual target: desktop and mobile `mockup-{desktop,mobile}-{spin,landing,vowel,reveal}-v24.html` (1280 × 800 desktop; 390 × 844 mobile), with landing superseded by `mockup-{desktop,mobile}-landing-v76.html`, and `mockup-{desktop,mobile}-no-vowels-v72.html` at the same respective sizes, all under `docs/plans/wheel-gameplay/artifacts/`. The ray and category animations must be exercised in the build; static frames do not establish their timing. The no-vowels v72 effect supersedes the earlier cue mockups.
+Agreed visual target: desktop and mobile `mockup-{desktop,mobile}-{spin,landing,vowel,reveal}-v24.html` (1280 × 800 desktop; 390 × 844 mobile), with desktop landing superseded by `mockup-desktop-landing-v76.html`, mobile spin and landing superseded by `mockup-mobile-{spin,landing}-v85.html`, and `mockup-{desktop,mobile}-no-vowels-v72.html` at the same respective sizes, all under `docs/plans/wheel-gameplay/artifacts/`. The ray and category animations must be exercised in the build; static frames do not establish their timing. The no-vowels v72 effect supersedes the earlier cue mockups.
 
 ## Accepted Risks
 
@@ -224,3 +224,5 @@ Agreed visual target: desktop and mobile `mockup-{desktop,mobile}-{spin,landing,
 - 2026-12-04 — Mason asks for a more faithful flipper shape and non-circular pegs, centered between the rim edges and aligned with the tile boundaries like the reference.
 
 - 2026-12-04 — Mason clarifies that the pegs should appear circular and each tile has two additional inner pegs between its boundary pegs.
+
+- 2026-12-04 — Mason approved the mobile flipper and peg layout in v85: pegs on the boundaries plus two within each tile. Apply the same arrangement on desktop.
