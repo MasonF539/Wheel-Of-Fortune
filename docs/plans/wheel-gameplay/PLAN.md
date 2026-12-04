@@ -222,3 +222,5 @@ Agreed visual target: desktop and mobile `mockup-{desktop,mobile}-{spin,landing,
 - 2026-12-04 — Mason supplied a wheel reference: the pointer is a tapered flipper above the rim that reaches the small pegs on the outer rim. Check their placement and movement in spin and landing views.
 
 - 2026-12-04 — Mason asks for a more faithful flipper shape and non-circular pegs, centered between the rim edges and aligned with the tile boundaries like the reference.
+
+- 2026-12-04 — Mason clarifies that the pegs should appear circular and each tile has two additional inner pegs between its boundary pegs.
