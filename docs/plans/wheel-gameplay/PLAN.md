@@ -94,3 +94,5 @@ Work in progress; see the confirmed idea and map.
 - 2026-12-04 — Mason asks for more light rays, tapering shorter near the sides of the no-more-vowels cue.
 
 - 2026-12-04 — Mason clarified the light rays should form a pointed, spade-like shape, with shorter lines toward the sides rather than a rounded fan. The light must not affect the category bar.
+
+- 2026-12-04 — Mason says the no-more-vowels text is too high and the rays still do not match the reference; he supplied the reference again. Lower the text and refine the light fan.
