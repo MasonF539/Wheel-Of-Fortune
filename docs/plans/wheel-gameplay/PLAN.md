@@ -110,3 +110,5 @@ Work in progress; see the confirmed idea and map.
 - 2026-12-04 — Mason clarifies that only the normal rays should fade as they angle outward; the dimmer rays should remain even.
 
 - 2026-12-04 — Mason says both ray layers must share one origin and the normal rays need visibly stronger dimming as they spread outward.
+
+- 2026-12-04 — Mason asks for the no-more-vowels text to curve more.
