@@ -204,3 +204,5 @@ Agreed visual target: desktop and mobile `mockup-{desktop,mobile}-{spin,landing,
 - 2026-12-04 — Mason approved the v76 landing highlight, including its edge alignment and slight contact with the center circle.
 
 - 2026-12-04 — Mason chose the protected-choice Free Play if it matches the show. Historical Free Play did: a free vowel, a $500-per-occurrence consonant, or a protected solve attempt; a miss does not end the turn. The show retired this wedge in 2021, but it is included here as requested.
+
+- 2026-12-04 — Mason asks why mobile has a separate wheel box and requests the wheel use the main board instead. Revise mobile spin and landing mockups so the wheel takes over that area.
