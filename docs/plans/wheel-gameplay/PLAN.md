@@ -65,7 +65,7 @@ None currently.
 
 ### Mockups
 
-Agreed visual target: desktop and mobile `mockup-{desktop,mobile}-{spin,landing,vowel,reveal}-v24.html` (1280 × 800 desktop; 390 × 844 mobile), with desktop landing superseded by `mockup-desktop-landing-v76.html`, mobile spin and landing superseded by `mockup-mobile-spin-v93.html` and `mockup-mobile-landing-v88.html``, and `mockup-{desktop,mobile}-no-vowels-v72.html` at the same respective sizes, all under `docs/plans/wheel-gameplay/artifacts/`. The ray and category animations must be exercised in the build; static frames do not establish their timing. The no-vowels v72 effect supersedes the earlier cue mockups.
+Agreed visual target: desktop and mobile `mockup-{desktop,mobile}-{spin,landing,vowel,reveal}-v24.html` (1280 × 800 desktop; 390 × 844 mobile), with desktop landing superseded by `mockup-desktop-landing-v76.html`, mobile spin and landing superseded by `mockup-mobile-spin-v93.html` and `mockup-mobile-landing-v88.html`, and `mockup-{desktop,mobile}-no-vowels-v72.html` at the same respective sizes, all under `docs/plans/wheel-gameplay/artifacts/`. The ray and category animations must be exercised in the build; static frames do not establish their timing. The no-vowels v72 effect supersedes the earlier cue mockups.
 
 ## Accepted Risks
 
