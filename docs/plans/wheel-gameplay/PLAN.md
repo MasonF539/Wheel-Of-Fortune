@@ -208,3 +208,5 @@ Agreed visual target: desktop and mobile `mockup-{desktop,mobile}-{spin,landing,
 - 2026-12-04 — Mason asks why mobile has a separate wheel box and requests the wheel use the main board instead. Revise mobile spin and landing mockups so the wheel takes over that area.
 
 - 2026-12-04 — Checked GameHub main 5162f938 (1.2.0, SDK 1.1.0). The current Wheel of Fortune package installed in a temporary host checkout, GameHub build passed, and `npm run verify:packages` passed with a locked local archive. No live room was exercised; repeat against the completed change.
+
+- 2026-12-04 — Mason notes that the old board lines remained in the mobile wheel view; remove them during spin and landing.
