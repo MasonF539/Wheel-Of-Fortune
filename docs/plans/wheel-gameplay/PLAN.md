@@ -86,6 +86,15 @@ Agreed visual target: desktop and mobile `mockup-{desktop,mobile}-{spin,landing,
 
 ## Review Rounds
 
+### Round 1 — 2026-12-04
+
+**Lanes:** gpt; cross-family: no.
+
+**Changed since the last round:** n/a (first round — whole Spec in scope).
+
+| Lane | Reported | Finding | Lead verdict | Resolution |
+|------|----------|---------|--------------|------------|
+
 ## Prior Work
 
 | Spec item | State | Evidence (file:line) | Confidence |
