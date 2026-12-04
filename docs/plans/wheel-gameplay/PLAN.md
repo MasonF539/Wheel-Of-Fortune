@@ -160,3 +160,5 @@ Work in progress; see the confirmed idea and map.
 - 2026-12-04 — Mason says the ray shape is right and asks to remove the background glare because its color looks odd.
 
 - 2026-12-04 — Mason asks to shorten only the dim rays that extend above the lit rays to the same height, keeping the other dim rays unchanged.
+
+- 2026-12-04 — Mason asked to undo the dim-ray shortening; v61 restores the v59 effect.
