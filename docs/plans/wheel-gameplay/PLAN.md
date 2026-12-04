@@ -166,3 +166,5 @@ Work in progress; see the confirmed idea and map.
 - 2026-12-04 — Mason clarified that the dim rays to shorten are the ones near x=433, y=511 of the desktop mockup, above the bright rays; leave the other dim rays alone.
 
 - 2026-12-04 — Mason clarifies that the extra set of rays above the words extends too far; shorten that set while preserving the light rays and the dim rays.
+
+- 2026-12-04 — Mason says the wrong ray layer was shortened and asks to revert that change and shorten the light rays above the words instead.
