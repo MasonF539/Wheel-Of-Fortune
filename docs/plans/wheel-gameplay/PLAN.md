@@ -68,3 +68,5 @@ Work in progress; see the confirmed idea and map.
 - 2026-12-04 — Resumed planning. Revised desktop and mobile mockups are available for review. GameHub compatibility remains unverified because current main was inaccessible; the available Loaded Roulette zoom was examined.
 
 - 2026-12-04 — Mason says the revised designs still miss his feedback: remove the vowel-choice/reveal oval; color the player cards themselves; make the entire category bar change together through green, purple and blue; center the A; use a thinner reveal highlight and a darker blue; restore the green box background from the reference; remove connection status except ping in the scoreboard; and make Chat, Spectators and Scoreboard clear buttons. Revised v15 mockups await review.
+
+- 2026-12-04 — Mason asks to remove the corner boxes and correct their proportions, keep the main board wide, add a polished effect to the rounded category bar and raise it, brighten player cards and prevent clipped text, spread the three navigation buttons, highlight the winning tile, remove the shared-game footer text, and place the entire no-more-vowels effect below the tiles.
