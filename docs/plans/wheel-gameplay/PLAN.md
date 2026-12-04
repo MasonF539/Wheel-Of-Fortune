@@ -126,3 +126,5 @@ Work in progress; see the confirmed idea and map.
 - 2026-12-04 — Mason asks for the center rays to be slightly longer, making the light shape taller in the middle like an upward oval.
 
 - 2026-12-04 — Mason asks for a little more length in the center rays and color variation across the light from left to right.
+
+- 2026-12-04 — Mason says the center rays became much too tall; reduce their height while retaining the color variation.
