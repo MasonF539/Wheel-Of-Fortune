@@ -37,7 +37,7 @@ None currently.
 | 13 | Use the show’s historical protected choice on Free Play, with $500 per consonant occurrence. | Mason chose it conditional on the show using it. | user |
 | 14 | Select an explicit wedge uniformly from the visible wheel, with one each of Bankrupt, Lose a Turn and Free Play; use nine varied cash wedges. | Makes each displayed wedge correspond to a server-selected outcome without introducing new prize rules. | defaulted |
 | 15 | Reveal letters in board order and lock gameplay until the synchronized reveal completes. | Prevents a later action from overtaking the one-second-per-letter presentation. | defaulted |
-| 16 | Add touch and mouse dragging, varied spin motion and a shared persistent resting angle, with a spin-button alternative. | Mason chose to include the physical interaction. | idea-change |
+| 16 | Add touch and mouse dragging, varied spin motion and a shared persistent resting angle; offer an automatic spin button as the suggested alternative. | Mason chose physical dragging and clarified the button's role. | user |
 
 ## Spec
 
@@ -51,7 +51,7 @@ None currently.
 
 ### Dragging and shared wheel position
 
-- Show the wheel in the main board when the active player chooses to spin. Let them drag tangentially with a finger or cursor and release to spin; provide an obvious affordance, pointer capture, a minimum-drag threshold, and cancellation that does not consume a turn. A button in the same view starts a normal medium spin without dragging; keyboard and assistive-technology users can complete the entire action without a pointer. Invalid/out-of-turn, paused, disconnected and spectator drags do not spin.
+- Show the wheel in the main board when the active player chooses to spin. Let them drag tangentially with a finger or cursor and release to spin; provide an obvious affordance, pointer capture, a minimum-drag threshold, and cancellation that does not consume a turn. Offer an automatic spin button as the suggested alternative; pressing it starts a normal medium spin without a drag. Keyboard and assistive-technology users can complete the entire action without a pointer. Invalid/out-of-turn, paused, disconnected and spectator drags do not spin.
 - The server remains authoritative: validate and clamp the submitted drag distance and velocity; determine one random wedge and the resulting trajectory, so clients cannot dictate or forge a win. Drag strength affects the visible starting motion and slowdown; the seven-second, approximately 80%-of-a-turn preview is the medium-motion reference, not a fixed distance that can override the selected wedge. Select sensible bounded weak/strong variations and maintain the natural deceleration Mason requested. Integrate the drag and spin continuously from the last resting angle, rather than resetting the wheel at the beginning of a turn.
 - Store the final rotation as shared session state and preserve it between players, normal turns, misses, special outcomes, pauses and reconnects. All viewers converge on the same authoritative wheel orientation, wedge and flipper; no jump at the transition from dragging to accepted motion or from one player’s spin to the next. If a local drag is cancelled or rejected, restore the last authoritative resting orientation; concurrent/stale submissions cannot start duplicate spins. Clear animation and capture on unmount or turn loss. The spin button uses the same authoritative path and shared resting angle.
 
@@ -288,3 +288,4 @@ Agreed visual target: desktop and mobile `mockup-{desktop,mobile}-{spin,landing,
 - 2026-12-04 — Mason requested plan review and proposed dragging the wheel with touch or a cursor, with varied spins and the wheel retaining its last shared resting position. Settle this possible scope change before launching that review.
 
 - 2026-12-04 — Mason chose to add dragging, varied motion and a shared resting position; IDEA.md and the Spec now include it. A visible “drag to spin” affordance is a small addition to the already-agreed wheel screen, so no new mockup is needed. The requested plan review should cover the expanded Spec.
+- 2026-12-04 — Mason clarified that the button is an automatic-spin suggestion. The plan now describes it as the suggested automatic option alongside manual dragging.
