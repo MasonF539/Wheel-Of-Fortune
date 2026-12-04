@@ -10,8 +10,7 @@ created: 2026-12-03
 
 ## Open Questions
 
-### Free Play behavior
-Decide what choices Free Play grants and what happens after a miss.
+None currently.
 
 ## Watch List
 
@@ -39,6 +38,8 @@ Decide what choices Free Play grants and what happens after a miss.
 ## Spec
 
 Work in progress; see the confirmed idea and map.
+
+Free Play uses the show’s historical protected choice: the player may call a consonant for $500 per occurrence, call a free vowel, or attempt to solve. A wrong letter or solve does not end the turn. It is a one-action protection, not a held item. Sources: https://www.gameshows.com/wheel-of-fortune/how-to-play and https://newrepublic.com/article/116732/wheel-fortune-strategy-how-win-gameshow; protected solve also described at https://wofgamerrecap.blogspot.com/2014/04/how-to-play.html.
 
 ### Mockups
 
@@ -201,3 +202,5 @@ Agreed visual target: desktop and mobile `mockup-{desktop,mobile}-{spin,landing,
 - 2026-12-04 — Mason asks for the lower edge of the winning highlight to only slightly touch the wheel’s center circle.
 
 - 2026-12-04 — Mason approved the v76 landing highlight, including its edge alignment and slight contact with the center circle.
+
+- 2026-12-04 — Mason chose the protected-choice Free Play if it matches the show. Historical Free Play did: a free vowel, a $500-per-occurrence consonant, or a protected solve attempt; a miss does not end the turn. The show retired this wedge in 2021, but it is included here as requested.
