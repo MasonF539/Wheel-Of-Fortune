@@ -76,3 +76,5 @@ Work in progress; see the confirmed idea and map.
 - 2026-12-04 — Mason asks for a thin curved outline around the box area; hide the category while the wheel is displayed; restore light rays around the no-more-vowels message with a gentler pulse; and attach the player cards along the full width above and below the main box.
 
 - 2026-12-04 — Mason noted that one side of the winning tile did not light up in the desktop landing mockup, at x=574, y=359 of mockup-desktop-landing-v17.html. Make the whole winning wedge visibly light up and check both edges.
+
+- 2026-12-04 — Mason says the winning highlight clips into the wheel center; player cards should remain rounded, near but clear of the board, and match its width; and the wrapping line should follow the inset corners shown in the supplied reference.
