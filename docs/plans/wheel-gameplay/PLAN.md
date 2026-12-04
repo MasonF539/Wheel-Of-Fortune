@@ -154,3 +154,5 @@ Work in progress; see the confirmed idea and map.
 - 2026-12-04 — Mason asks for more darker rays spreading outward at flatter angles.
 
 - 2026-12-04 — Mason asks to make the main center rays smaller so they are visible only beneath the letter boxes.
+
+- 2026-12-04 — Mason marked x=489, y=507 on the desktop mockup as the height both ray layers should reach, just below the board.
