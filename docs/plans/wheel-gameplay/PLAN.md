@@ -198,3 +198,5 @@ Agreed visual target: desktop and mobile `mockup-{desktop,mobile}-{spin,landing,
 - 2026-12-04 — Mason asks to fix the landing zoom and highlight before continuing gameplay planning. Revised landing mockups await agreement.
 
 - 2026-12-04 — Mason says the highlight does not go around the winning tile correctly. Trace the actual wedge boundaries and keep the full outline visible over neighboring tiles.
+
+- 2026-12-04 — Mason asks that the winning-tile outline reach the tile edges and remain above the adjacent tile.
