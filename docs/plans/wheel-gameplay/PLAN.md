@@ -106,3 +106,5 @@ Work in progress; see the confirmed idea and map.
 - 2026-12-04 — Mason asks that the dimmer rays start at the center and fade more as they spread outward from vertical.
 
 - 2026-12-04 — Mason asks that the dimmer rays do not fade; keep their brightness consistent across the fan.
+
+- 2026-12-04 — Mason clarifies that only the normal rays should fade as they angle outward; the dimmer rays should remain even.
