@@ -132,3 +132,5 @@ Work in progress; see the confirmed idea and map.
 - 2026-12-04 — Mason says the center rays remain far too tall. Cap their visible height and restore the fade that was lost when the colors were added.
 
 - 2026-12-04 — Mason asks for some rays to remain visible above the words rather than cutting off immediately above them.
+
+- 2026-12-04 — Mason likes the improved shape and asks for brighter original rays, with the longer rays in the dim layer becoming dimmer as their length increases.
