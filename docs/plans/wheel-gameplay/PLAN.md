@@ -16,7 +16,7 @@ None currently.
 
 | # | Noticed | What needs looking into | Raised to user? | Outcome |
 |---|---------|-------------------------|-----------------|---------|
-| 1 | GameHub and related projects were updated. | Check the latest host and SDK compatibility and Loaded Roulette's zoom. | Yes | Loaded Roulette’s zoom was reviewed. Current GameHub main and its SDK could not be accessed; compatibility still needs a current checkout and an integration test. |
+| 1 | GameHub and related projects were updated. | Check the latest host and SDK compatibility and Loaded Roulette's zoom. | Yes | Loaded Roulette’s zoom was reviewed. GameHub main 5162f938 uses SDK 1.1.0; the current game package built and passed GameHub’s package verification in a temporary checkout. A live two-player test and a repeat with the finished change remain. |
 
 ## Decision Log
 
@@ -206,3 +206,5 @@ Agreed visual target: desktop and mobile `mockup-{desktop,mobile}-{spin,landing,
 - 2026-12-04 — Mason chose the protected-choice Free Play if it matches the show. Historical Free Play did: a free vowel, a $500-per-occurrence consonant, or a protected solve attempt; a miss does not end the turn. The show retired this wedge in 2021, but it is included here as requested.
 
 - 2026-12-04 — Mason asks why mobile has a separate wheel box and requests the wheel use the main board instead. Revise mobile spin and landing mockups so the wheel takes over that area.
+
+- 2026-12-04 — Checked GameHub main 5162f938 (1.2.0, SDK 1.1.0). The current Wheel of Fortune package installed in a temporary host checkout, GameHub build passed, and `npm run verify:packages` passed with a locked local archive. No live room was exercised; repeat against the completed change.
