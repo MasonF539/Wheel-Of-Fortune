@@ -118,3 +118,5 @@ Work in progress; see the confirmed idea and map.
 - 2026-12-04 — Mason says the previous downward movement of the rays was not visible; move the light layer farther while keeping the text fixed and the category bar unaffected.
 
 - 2026-12-04 — Mason asks to make the brighter rays longer and double their number.
+
+- 2026-12-04 — Mason asks to lower the no-more-vowels text so the space between it and the board and category bar is balanced.
