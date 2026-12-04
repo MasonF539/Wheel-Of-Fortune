@@ -122,3 +122,5 @@ Work in progress; see the confirmed idea and map.
 - 2026-12-04 — Mason asks to lower the no-more-vowels text so the space between it and the board and category bar is balanced.
 
 - 2026-12-04 — Mason asks for the brighter rays to be 1.5 times longer.
+
+- 2026-12-04 — Mason asks for the center rays to be slightly longer, making the light shape taller in the middle like an upward oval.
