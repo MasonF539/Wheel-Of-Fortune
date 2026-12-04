@@ -74,3 +74,5 @@ Work in progress; see the confirmed idea and map.
 - 2026-12-04 — Mason requests board corners match the background; two adjustable thin lines above and below the tiles, slightly shorter than the inner tiles; the blue reveal hides the letter until the tile turns white; center the A in the letter-choice button; restore the no-more-vowels effect below the boxes; and use the space around the board for player cards so the screen fits better.
 
 - 2026-12-04 — Mason asks for a thin curved outline around the box area; hide the category while the wheel is displayed; restore light rays around the no-more-vowels message with a gentler pulse; and attach the player cards along the full width above and below the main box.
+
+- 2026-12-04 — Mason noted that one side of the winning tile did not light up in the desktop landing mockup, at x=574, y=359 of mockup-desktop-landing-v17.html. Make the whole winning wedge visibly light up and check both edges.
