@@ -112,3 +112,5 @@ Work in progress; see the confirmed idea and map.
 - 2026-12-04 — Mason says both ray layers must share one origin and the normal rays need visibly stronger dimming as they spread outward.
 
 - 2026-12-04 — Mason asks for the no-more-vowels text to curve more.
+
+- 2026-12-04 — Mason asks to move the light effects down while leaving the text in place.
