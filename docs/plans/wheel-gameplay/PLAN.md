@@ -142,3 +142,5 @@ Work in progress; see the confirmed idea and map.
 - 2026-12-04 — Mason asks to try a broader blue glow concentrated near the ray origin behind the existing rays.
 
 - 2026-12-04 — Mason says the extra glow was not visible. Its center was clipped below the effect area; move it into the visible area and check the rendered result.
+
+- 2026-12-04 — Mason says the visible glow is better and asks for the main rays to curve more.
