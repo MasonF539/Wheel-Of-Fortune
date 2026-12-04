@@ -1,6 +1,6 @@
 ---
 slug: wheel-gameplay
-status: ready-for-review
+status: planning
 created: 2026-12-03
 ---
 
@@ -10,7 +10,8 @@ created: 2026-12-03
 
 ## Open Questions
 
-None currently.
+### Spin speed
+Mason says the mockup spins too fast; agree a slower decelerating spin.
 
 ## Watch List
 
@@ -46,7 +47,7 @@ None currently.
 - Use 12 visible wedges with equal selection probability: nine cash wedges ($250, $500, $750 and $1,000 in a varied distribution), plus one each of Bankrupt, Lose a Turn and Free Play. Define one shared ordered wedge table so the selected index, result, labels, peg spacing, server effects and every viewer agree. Represent outcomes as typed values, not a fake dollar amount. Resolve Bankrupt by clearing the active player’s current game winnings and ending their turn; Lose a Turn ends the turn without clearing winnings. Apply either only once after the landing presentation, including on reconnect or pause/resume.
 - After a cash spin finishes, permit one unused consonant; award the wedge amount per occurrence, retain the turn on a hit, and pass on a miss. Reject vowels through this path. On a normal turn, allow the active player to choose Buy a vowel before a spin, visibly announce that choice to all viewers, then select an unused vowel. Charge exactly $250 once when the valid vowel is selected, require sufficient balance, reveal hits and keep the turn; a miss passes the turn after the charge. Reject invalid or duplicate vowels without charging. After a hit, allow another vowel purchase, a spin or a solve. Do not offer another vowel if no unrevealed vowels remain in the phrase; expose only that boolean, not hidden letters or the answer.
 - Free Play is a one-action protection, not a held item: after landing, choose a consonant for $500 per occurrence, a free vowel, or a solve attempt. A wrong letter or solution retains the turn; a correct solve completes normally. A successful or missed letter consumes the Free Play choice; no later action inherits its protection. Historical sources: https://newrepublic.com/article/116732/wheel-fortune-strategy-how-win-gameshow and https://wofgamerrecap.blogspot.com/2014/04/how-to-play.html. Keep Wild Card, Million Dollar wedge, other held items and the final one-player phrase out of scope.
-- Preserve the existing spin ID, monotonic sequence, 4-second spin and 1-second landing, pause clock, event/state reconciliation and cancellation on disconnect or turn change. All clients see the same selected wedge and outcomes. Block guesses and special-wedge effects until the landing completes. A restarted/reconnected client reconstructs the current presentation from server state and elapsed time rather than replaying an old spin; stale/duplicate events cannot pay or skip twice.
+- Preserve the existing spin ID, monotonic sequence, pause clock, event/state reconciliation and cancellation on disconnect or turn change. All clients see the same selected wedge and outcomes. Block guesses and special-wedge effects until the landing completes. A restarted/reconnected client reconstructs the current presentation from server state and elapsed time rather than replaying an old spin; stale/duplicate events cannot pay or skip twice.
 
 ### Presentation and interaction
 
@@ -258,3 +259,5 @@ Agreed visual target: desktop and mobile `mockup-{desktop,mobile}-{spin,landing,
 - 2026-12-04 — Mason approves the flipper placement and requires it to rotate when each peg passes. Leave sound effects for later and keep the implementation open to adding them.
 
 - 2026-12-04 — Completed the first buildable Spec and moved the remaining live GameHub exercise into verification of the completed change. Baseline package compatibility was checked against host 5162f938; no live room has been tested.
+
+- 2026-12-04 — Mason says the depicted wheel spins too fast. The prior 2.3-second repeating mockup is not a suitable motion target; try a slower, decelerating 8-second spin and settle its timing before review.
