@@ -174,3 +174,5 @@ Work in progress; see the confirmed idea and map.
 - 2026-12-04 — Mason says the rounded ray transition is too abrupt; soften the upper edge with a gentler variation in ray lengths.
 
 - 2026-12-04 — Mason says the light-ray edge is not curved correctly; reshape the taper as a rounded arc.
+
+- 2026-12-04 — Mason approves the rounded rays and asks for them to appear to move, with their color changing. Preserve the whole-bar green–purple–blue category transition, and verify both animations in the build.
