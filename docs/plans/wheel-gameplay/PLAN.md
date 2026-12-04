@@ -10,8 +10,8 @@ created: 2026-12-03
 
 ## Open Questions
 
-### Agree the mockups
-Review the overall game appearance, spinning wheel, actual landing zoom, and vowel purchase states on desktop and mobile.
+### Free Play behavior
+Decide what choices Free Play grants and what happens after a miss.
 
 ## Watch List
 
@@ -34,10 +34,15 @@ Review the overall game appearance, spinning wheel, actual landing zoom, and vow
 | 10 | Center revealed letters in their tiles; use a thinner blue reveal highlight and darken the overall board. | Mason reports the A appears left-shifted and asks for a thinner highlight and darker look. | user |
 | 11 | Preserve the green board background, show connection ping only in the scoreboard, and style Chat, Spectators, and Scoreboard as clear buttons. | Mason requested these interface corrections. | user |
 | 8 | Reveal multiple matching letters sequentially, one second apart; each revealed tile turns blue. | Mason requested this cadence; v11 mockups show one intermediate frame. | idea-change |
+| 12 | Agree the v24 desktop and mobile spin, landing, vowel and reveal screens and the v72 no-more-vowels screens as the visual target. | Mason approved the complete design and the final ray reach. | user |
 
 ## Spec
 
 Work in progress; see the confirmed idea and map.
+
+### Mockups
+
+Agreed visual target: desktop and mobile `mockup-{desktop,mobile}-{spin,landing,vowel,reveal}-v24.html` (1280 × 800 desktop; 390 × 844 mobile), and `mockup-{desktop,mobile}-no-vowels-v72.html` at the same respective sizes, all under `docs/plans/wheel-gameplay/artifacts/`. The ray and category animations must be exercised in the build; static frames do not establish their timing. The no-vowels v72 effect supersedes the earlier cue mockups.
 
 ## Accepted Risks
 
@@ -184,3 +189,5 @@ Work in progress; see the confirmed idea and map.
 - 2026-12-04 — Mason marked x=350, y=586 on the desktop mockup as the desired outer reach of the light rays.
 
 - 2026-12-04 — Mason says the outer rays extended a tiny bit too far; bring them back slightly.
+
+- 2026-12-04 — Mockups agreed. Settle Free Play behavior and complete the gameplay and compatibility plan.
