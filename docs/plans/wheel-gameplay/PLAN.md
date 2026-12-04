@@ -128,3 +128,5 @@ Work in progress; see the confirmed idea and map.
 - 2026-12-04 — Mason asks for a little more length in the center rays and color variation across the light from left to right.
 
 - 2026-12-04 — Mason says the center rays became much too tall; reduce their height while retaining the color variation.
+
+- 2026-12-04 — Mason says the center rays remain far too tall. Cap their visible height and restore the fade that was lost when the colors were added.
