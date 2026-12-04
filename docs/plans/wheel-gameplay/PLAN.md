@@ -82,3 +82,5 @@ Work in progress; see the confirmed idea and map.
 - 2026-12-04 — Mason provided a no-more-vowels reference image: the white curved message sits above the category bar with a fan of blue-white light rays rising behind it. Reference: /home/mason/.local/state/wheelchair/uploads/a3868ea29cd9/4-pasted-20261203-231651.png.
 
 - 2026-12-04 — Mason asks for a small, matching gap between the player cards and the board above and below, smaller than the previous bottom gap.
+
+- 2026-12-04 — Mason asks for a thicker wrapping line and space between it and the horizontal lines above and below the boxes.
