@@ -230,3 +230,5 @@ Agreed visual target: desktop and mobile `mockup-{desktop,mobile}-{spin,landing,
 - 2026-12-04 — Mason asks to move the flipper closer to the pegs.
 
 - 2026-12-04 — Mason asks for a slightly shorter flipper so each peg remains fully visible as the flipper meets it.
+
+- 2026-12-04 — Mason says the shortened flipper no longer reaches the peg. Extend it to make contact and draw pegs above the flipper so they remain visible as it hits each one.
