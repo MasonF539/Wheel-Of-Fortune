@@ -43,7 +43,7 @@ Free Play uses the show’s historical protected choice: the player may call a c
 
 ### Mockups
 
-Agreed visual target: desktop and mobile `mockup-{desktop,mobile}-{spin,landing,vowel,reveal}-v24.html` (1280 × 800 desktop; 390 × 844 mobile), with desktop landing superseded by `mockup-desktop-landing-v76.html`, mobile spin and landing superseded by `mockup-mobile-{spin,landing}-v85.html`, and `mockup-{desktop,mobile}-no-vowels-v72.html` at the same respective sizes, all under `docs/plans/wheel-gameplay/artifacts/`. The ray and category animations must be exercised in the build; static frames do not establish their timing. The no-vowels v72 effect supersedes the earlier cue mockups.
+Agreed visual target: desktop and mobile `mockup-{desktop,mobile}-{spin,landing,vowel,reveal}-v24.html` (1280 × 800 desktop; 390 × 844 mobile), with desktop landing superseded by `mockup-desktop-landing-v76.html`, mobile spin and landing superseded by `mockup-mobile-{spin,landing}-v88.html`, and `mockup-{desktop,mobile}-no-vowels-v72.html` at the same respective sizes, all under `docs/plans/wheel-gameplay/artifacts/`. The ray and category animations must be exercised in the build; static frames do not establish their timing. The no-vowels v72 effect supersedes the earlier cue mockups.
 
 ## Accepted Risks
 
@@ -232,3 +232,5 @@ Agreed visual target: desktop and mobile `mockup-{desktop,mobile}-{spin,landing,
 - 2026-12-04 — Mason asks for a slightly shorter flipper so each peg remains fully visible as the flipper meets it.
 
 - 2026-12-04 — Mason says the shortened flipper no longer reaches the peg. Extend it to make contact and draw pegs above the flipper so they remain visible as it hits each one.
+
+- 2026-12-04 — Mason approves the flipper placement and requires it to rotate when each peg passes. Leave sound effects for later and keep the implementation open to adding them.
