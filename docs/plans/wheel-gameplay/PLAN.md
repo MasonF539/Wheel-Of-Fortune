@@ -78,3 +78,5 @@ Work in progress; see the confirmed idea and map.
 - 2026-12-04 — Mason noted that one side of the winning tile did not light up in the desktop landing mockup, at x=574, y=359 of mockup-desktop-landing-v17.html. Make the whole winning wedge visibly light up and check both edges.
 
 - 2026-12-04 — Mason says the winning highlight clips into the wheel center; player cards should remain rounded, near but clear of the board, and match its width; and the wrapping line should follow the inset corners shown in the supplied reference.
+
+- 2026-12-04 — Mason provided a no-more-vowels reference image: the white curved message sits above the category bar with a fan of blue-white light rays rising behind it. Reference: /home/mason/.local/state/wheelchair/uploads/a3868ea29cd9/4-pasted-20261203-231651.png.
