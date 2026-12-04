@@ -172,3 +172,5 @@ Work in progress; see the confirmed idea and map.
 - 2026-12-04 — Mason confirmed the light rays were the right ones and asks for a rounded top, taller at the center to the point x=488, y=510 on the desktop mockup.
 
 - 2026-12-04 — Mason says the rounded ray transition is too abrupt; soften the upper edge with a gentler variation in ray lengths.
+
+- 2026-12-04 — Mason says the light-ray edge is not curved correctly; reshape the taper as a rounded arc.
