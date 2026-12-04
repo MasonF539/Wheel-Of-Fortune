@@ -228,3 +228,5 @@ Agreed visual target: desktop and mobile `mockup-{desktop,mobile}-{spin,landing,
 - 2026-12-04 — Mason approved the mobile flipper and peg layout in v85: pegs on the boundaries plus two within each tile. Apply the same arrangement on desktop.
 
 - 2026-12-04 — Mason asks to move the flipper closer to the pegs.
+
+- 2026-12-04 — Mason asks for a slightly shorter flipper so each peg remains fully visible as the flipper meets it.
