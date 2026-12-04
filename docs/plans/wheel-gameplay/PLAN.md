@@ -100,3 +100,5 @@ Work in progress; see the confirmed idea and map.
 - 2026-12-04 — Mason asks to lower the cue text further and make the rays progressively shorter farther out.
 
 - 2026-12-04 — Mason points out that the angled outer rays became longer; shorten their actual line lengths progressively toward the edges.
+
+- 2026-12-04 — Mason asks for a second, dimmer layer of rays that stretches farther behind the shorter rays.
