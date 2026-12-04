@@ -168,3 +168,5 @@ Work in progress; see the confirmed idea and map.
 - 2026-12-04 — Mason clarifies that the extra set of rays above the words extends too far; shorten that set while preserving the light rays and the dim rays.
 
 - 2026-12-04 — Mason says the wrong ray layer was shortened and asks to revert that change and shorten the light rays above the words instead.
+
+- 2026-12-04 — Mason confirmed the light rays were the right ones and asks for a rounded top, taller at the center to the point x=488, y=510 on the desktop mockup.
