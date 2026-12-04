@@ -1,6 +1,6 @@
 ---
 slug: wheel-gameplay
-status: planning
+status: ready-for-review
 created: 2026-12-03
 ---
 
@@ -10,8 +10,7 @@ created: 2026-12-03
 
 ## Open Questions
 
-### Dragging the wheel
-Mason suggests spinning by dragging with a finger or cursor, varying the spin and retaining the last shared resting position. Decide whether to add this interaction before review.
+None currently.
 
 ## Watch List
 
@@ -38,6 +37,7 @@ Mason suggests spinning by dragging with a finger or cursor, varying the spin an
 | 13 | Use the show’s historical protected choice on Free Play, with $500 per consonant occurrence. | Mason chose it conditional on the show using it. | user |
 | 14 | Select an explicit wedge uniformly from the visible wheel, with one each of Bankrupt, Lose a Turn and Free Play; use nine varied cash wedges. | Makes each displayed wedge correspond to a server-selected outcome without introducing new prize rules. | defaulted |
 | 15 | Reveal letters in board order and lock gameplay until the synchronized reveal completes. | Prevents a later action from overtaking the one-second-per-letter presentation. | defaulted |
+| 16 | Add touch and mouse dragging, varied spin motion and a shared persistent resting angle, with a spin-button alternative. | Mason chose to include the physical interaction. | idea-change |
 
 ## Spec
 
@@ -48,6 +48,12 @@ Mason suggests spinning by dragging with a finger or cursor, varying the spin an
 - After a cash spin finishes, permit one unused consonant; award the wedge amount per occurrence, retain the turn on a hit, and pass on a miss. Reject vowels through this path. On a normal turn, allow the active player to choose Buy a vowel before a spin, visibly announce that choice to all viewers, then select an unused vowel. Charge exactly $250 once when the valid vowel is selected, require sufficient balance, reveal hits and keep the turn; a miss passes the turn after the charge. Reject invalid or duplicate vowels without charging. After a hit, allow another vowel purchase, a spin or a solve. Do not offer another vowel if no unrevealed vowels remain in the phrase; expose only that boolean, not hidden letters or the answer.
 - Free Play is a one-action protection, not a held item: after landing, choose a consonant for $500 per occurrence, a free vowel, or a solve attempt. A wrong letter or solution retains the turn; a correct solve completes normally. A successful or missed letter consumes the Free Play choice; no later action inherits its protection. Historical sources: https://newrepublic.com/article/116732/wheel-fortune-strategy-how-win-gameshow and https://wofgamerrecap.blogspot.com/2014/04/how-to-play.html. Keep Wild Card, Million Dollar wedge, other held items and the final one-player phrase out of scope.
 - Use a seven-second decelerating medium spin based on approximately 80% of a revolution, adjusting the final travel as needed to land accurately on the server-selected wedge, followed by a one-second landing. Match the motion in `mockup-mobile-spin-v93.html`; never force the wrong outcome to fit a fixed distance. Preserve the existing spin ID, monotonic sequence, pause clock, event/state reconciliation and cancellation on disconnect or turn change. All clients see the same selected wedge and outcomes. Block guesses and special-wedge effects until the landing completes. A restarted/reconnected client reconstructs the current presentation from server state and elapsed time rather than replaying an old spin; stale/duplicate events cannot pay or skip twice.
+
+### Dragging and shared wheel position
+
+- Show the wheel in the main board when the active player chooses to spin. Let them drag tangentially with a finger or cursor and release to spin; provide an obvious affordance, pointer capture, a minimum-drag threshold, and cancellation that does not consume a turn. A button in the same view starts a normal medium spin without dragging; keyboard and assistive-technology users can complete the entire action without a pointer. Invalid/out-of-turn, paused, disconnected and spectator drags do not spin.
+- The server remains authoritative: validate and clamp the submitted drag distance and velocity; determine one random wedge and the resulting trajectory, so clients cannot dictate or forge a win. Drag strength affects the visible starting motion and slowdown; the seven-second, approximately 80%-of-a-turn preview is the medium-motion reference, not a fixed distance that can override the selected wedge. Select sensible bounded weak/strong variations and maintain the natural deceleration Mason requested. Integrate the drag and spin continuously from the last resting angle, rather than resetting the wheel at the beginning of a turn.
+- Store the final rotation as shared session state and preserve it between players, normal turns, misses, special outcomes, pauses and reconnects. All viewers converge on the same authoritative wheel orientation, wedge and flipper; no jump at the transition from dragging to accepted motion or from one player’s spin to the next. If a local drag is cancelled or rejected, restore the last authoritative resting orientation; concurrent/stale submissions cannot start duplicate spins. Clear animation and capture on unmount or turn loss. The spin button uses the same authoritative path and shared resting angle.
 
 ### Presentation and interaction
 
@@ -60,8 +66,8 @@ Mason suggests spinning by dragging with a finger or cursor, varying the spin an
 
 ### Verification and integration
 
-- Add meaningful engine/session tests for all wedge outcomes, weighted/index consistency, free-play choices and missed solve protection, vowel costs/eligibility/repetition, disconnect/pause/reconnect and exactly-once transitions, reveal timing/privacy, and simultaneous or invalid actions. Add client tests for event/state ordering, synchronized reveals, no-vowels and purchase announcement, flipper/peg geometry and cleanup, reduced motion, and responsive wheel takeover. Run `npm run check`, `npm test`, and `npm pack --dry-run`.
-- Test the completed package against freshly fetched GameHub main, recording host commit and SDK version. Pack the game, install a locked local tarball in a disposable GameHub `vendor/` checkout, add the game to its config, then run `npm run build` and `npm run verify:packages`. Start a disposable local host and exercise two players and spectators on desktop and mobile: spin, landing highlight, each special wedge, vowel purchase and announcement, letter-by-letter reveal, solve, pause/resume and reconnect. Extend `tests/browser-client.cjs` as needed; run it with `GAMEHUB_URL` pointing to that disposable host and Playwright available. Inspect rendered captures and animation timing, including the actual flipper meeting each peg, full wedge outline, text centering, footer color changes, and the no-vowels effect. Record any environment limitation rather than claiming an unrun live check passed.
+- Add meaningful engine/session tests for all wedge outcomes, weighted/index consistency, free-play choices and missed solve protection, vowel costs/eligibility/repetition, disconnect/pause/reconnect and exactly-once transitions, reveal timing/privacy, and simultaneous or invalid actions; drag input bounds and cancellation, shared resting angles across turns/reconnects, and button fallback. Add client tests for event/state ordering, synchronized reveals, no-vowels and purchase announcement, flipper/peg geometry and cleanup, reduced motion, responsive wheel takeover, touch/mouse drag and keyboard/button fallback, drag-to-spin continuity and shared angle. Run `npm run check`, `npm test`, and `npm pack --dry-run`.
+- Test the completed package against freshly fetched GameHub main, recording host commit and SDK version. Pack the game, install a locked local tarball in a disposable GameHub `vendor/` checkout, add the game to its config, then run `npm run build` and `npm run verify:packages`. Start a disposable local host and exercise two players and spectators on desktop and mobile: drag and button spin, shared resting position across turns, landing highlight, each special wedge, vowel purchase and announcement, letter-by-letter reveal, solve, pause/resume and reconnect. Extend `tests/browser-client.cjs` as needed; run it with `GAMEHUB_URL` pointing to that disposable host and Playwright available. Inspect rendered captures and animation timing, including the actual flipper meeting each peg, full wedge outline, text centering, footer color changes, and the no-vowels effect. Record any environment limitation rather than claiming an unrun live check passed.
 - Update README.md, docs/design.md and docs/implementation.md for the new rules, messages, synchronized state and host/SDK compatibility. Preserve existing SDK contract or update peer/development version only if required by the verified current host; do not change GameHub itself in this PR.
 
 ### Mockups
@@ -271,3 +277,5 @@ Agreed visual target: desktop and mobile `mockup-{desktop,mobile}-{spin,landing,
 - 2026-12-04 — Mason asks for the medium spin to take seven seconds and confirms the flipper should move when it hits each peg; the preview is a timing target and the actual flipper movement is required in the build.
 
 - 2026-12-04 — Mason requested plan review and proposed dragging the wheel with touch or a cursor, with varied spins and the wheel retaining its last shared resting position. Settle this possible scope change before launching that review.
+
+- 2026-12-04 — Mason chose to add dragging, varied motion and a shared resting position; IDEA.md and the Spec now include it. A visible “drag to spin” affordance is a small addition to the already-agreed wheel screen, so no new mockup is needed. The requested plan review should cover the expanded Spec.

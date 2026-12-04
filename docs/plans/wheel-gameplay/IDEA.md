@@ -9,7 +9,7 @@ created: 2026-12-03
 
 ## What we're building
 
-Give the board and game elements the look and feel of the real Wheel of Fortune, and make the spinning wheel's winning tile clear. Add vowel purchases and more variety to the wheel, including Bankrupt, Lose a Turn, and Free Play.
+Give the board and game elements the look and feel of the real Wheel of Fortune, and make the spinning wheel's winning tile clear. Add vowel purchases and more variety to the wheel, including Bankrupt, Lose a Turn, and Free Play. Let players spin by dragging with a finger or cursor.
 
 ## Why — the problem
 
@@ -17,7 +17,7 @@ The wheel's current spin and landing do not look or behave as intended, and turn
 
 ## What good looks like
 
-The star is gone during spins, the actual winning tile visibly zooms into view, and the numbers face outward from the center. The board, colors, and game elements evoke the real Wheel of Fortune, and the main box is wider. Matching letters reveal one at a time with a blue tile animation, one second apart. The category appears in a full-width flowing footer that blends from green to purple to blue, with white text; the letter counter and phrase title are removed. When no vowels remain, an animated, slightly curved white message appears above the category bar. It is clear when a player chooses to buy a vowel; vowels cost $250, and players can continue buying vowels or spinning, and the wheel includes varied cash tiles and the three chosen special tiles. The game works with the updated GameHub.
+The star is gone during spins, the actual winning tile visibly zooms into view, and the numbers face outward from the center. The board, colors, and game elements evoke the real Wheel of Fortune, and the main box is wider. Matching letters reveal one at a time with a blue tile animation, one second apart. The category appears in a full-width flowing footer that blends from green to purple to blue, with white text; the letter counter and phrase title are removed. When no vowels remain, an animated, slightly curved white message appears above the category bar. It is clear when a player chooses to buy a vowel; vowels cost $250, and players can continue buying vowels or spinning, and the wheel includes varied cash tiles and the three chosen special tiles. Players can drag the wheel to spin with varied motion, and it starts from the last shared resting position; a spin button remains available. The game works with the updated GameHub.
 
 ## Not doing
 
