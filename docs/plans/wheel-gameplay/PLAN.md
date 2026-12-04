@@ -162,3 +162,5 @@ Work in progress; see the confirmed idea and map.
 - 2026-12-04 — Mason asks to shorten only the dim rays that extend above the lit rays to the same height, keeping the other dim rays unchanged.
 
 - 2026-12-04 — Mason asked to undo the dim-ray shortening; v61 restores the v59 effect.
+
+- 2026-12-04 — Mason clarified that the dim rays to shorten are the ones near x=433, y=511 of the desktop mockup, above the bright rays; leave the other dim rays alone.
