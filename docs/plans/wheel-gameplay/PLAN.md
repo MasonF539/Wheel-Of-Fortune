@@ -1,6 +1,6 @@
 ---
 slug: wheel-gameplay
-status: ready-for-review
+status: planning
 created: 2026-12-03
 ---
 
@@ -10,7 +10,8 @@ created: 2026-12-03
 
 ## Open Questions
 
-None currently.
+### Dragging the wheel
+Mason suggests spinning by dragging with a finger or cursor, varying the spin and retaining the last shared resting position. Decide whether to add this interaction before review.
 
 ## Watch List
 
@@ -268,3 +269,5 @@ Agreed visual target: desktop and mobile `mockup-{desktop,mobile}-{spin,landing,
 - 2026-12-04 — Mason says the wheel should be slower and decelerate much faster; as a medium-spin reference he gives 80% of one revolution over eight seconds. Preview that motion.
 
 - 2026-12-04 — Mason asks for the medium spin to take seven seconds and confirms the flipper should move when it hits each peg; the preview is a timing target and the actual flipper movement is required in the build.
+
+- 2026-12-04 — Mason requested plan review and proposed dragging the wheel with touch or a cursor, with varied spins and the wheel retaining its last shared resting position. Settle this possible scope change before launching that review.
