@@ -88,3 +88,5 @@ Work in progress; see the confirmed idea and map.
 - 2026-12-04 — Mason says the thicker wrapping line is slightly too thick, especially on mobile; use a lighter mobile weight.
 
 - 2026-12-04 — Mason approved the thinner board outline shown in the v24 reveal mockups. The rest of the complete design still needs agreement.
+
+- 2026-12-04 — Mason says the no-more-vowels effect still needs improvement. Revise the curved white text and light fan using the supplied reference.
