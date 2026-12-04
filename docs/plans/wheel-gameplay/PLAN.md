@@ -102,3 +102,5 @@ Work in progress; see the confirmed idea and map.
 - 2026-12-04 — Mason points out that the angled outer rays became longer; shorten their actual line lengths progressively toward the edges.
 
 - 2026-12-04 — Mason asks for a second, dimmer layer of rays that stretches farther behind the shorter rays.
+
+- 2026-12-04 — Mason asks that the dimmer rays start at the center and fade more as they spread outward from vertical.
