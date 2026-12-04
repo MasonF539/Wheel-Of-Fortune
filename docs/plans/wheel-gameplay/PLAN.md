@@ -114,3 +114,5 @@ Work in progress; see the confirmed idea and map.
 - 2026-12-04 — Mason asks for the no-more-vowels text to curve more.
 
 - 2026-12-04 — Mason asks to move the light effects down while leaving the text in place.
+
+- 2026-12-04 — Mason says the previous downward movement of the rays was not visible; move the light layer farther while keeping the text fixed and the category bar unaffected.
