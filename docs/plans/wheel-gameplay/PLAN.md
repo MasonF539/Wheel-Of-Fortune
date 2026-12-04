@@ -200,3 +200,5 @@ Agreed visual target: desktop and mobile `mockup-{desktop,mobile}-{spin,landing,
 - 2026-12-04 — Mason says the highlight does not go around the winning tile correctly. Trace the actual wedge boundaries and keep the full outline visible over neighboring tiles.
 
 - 2026-12-04 — Mason asks that the winning-tile outline reach the tile edges and remain above the adjacent tile.
+
+- 2026-12-04 — Mason asks for the lower edge of the winning highlight to only slightly touch the wheel’s center circle.
