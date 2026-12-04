@@ -212,3 +212,5 @@ Agreed visual target: desktop and mobile `mockup-{desktop,mobile}-{spin,landing,
 - 2026-12-04 — Mason notes that the old board lines remained in the mobile wheel view; remove them during spin and landing.
 
 - 2026-12-04 — Mason likes the double border on mobile; retain it and contain the spinning and zoomed wheel inside its inner line.
+
+- 2026-12-04 — Mason says the mobile layout looks good but the landing zoom is too strong; reduce it while retaining the double border.
