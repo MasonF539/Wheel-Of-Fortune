@@ -216,3 +216,5 @@ Agreed visual target: desktop and mobile `mockup-{desktop,mobile}-{spin,landing,
 - 2026-12-04 — Mason says the mobile layout looks good but the landing zoom is too strong; reduce it while retaining the double border.
 
 - 2026-12-04 — Mason asks to move the mobile landing view upward and make the pointer long enough to reach the wheel pegs.
+
+- 2026-12-04 — Mason says the mobile landing view moved in the wrong direction and the pointer should not be shaped like an arrow; move the view the other way and use a long rounded pointer.
