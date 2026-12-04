@@ -17,7 +17,7 @@ Review the overall game appearance, spinning wheel, actual landing zoom, and vow
 
 | # | Noticed | What needs looking into | Raised to user? | Outcome |
 |---|---------|-------------------------|-----------------|---------|
-| 1 | GameHub and related projects were updated. | Check the latest host and SDK compatibility and Loaded Roulette's zoom. | Yes | Research in progress. |
+| 1 | GameHub and related projects were updated. | Check the latest host and SDK compatibility and Loaded Roulette's zoom. | Yes | Loaded Roulette’s zoom was reviewed. Current GameHub main and its SDK could not be accessed; compatibility still needs a current checkout and an integration test. |
 
 ## Decision Log
 
@@ -27,7 +27,7 @@ Review the overall game appearance, spinning wheel, actual landing zoom, and vow
 | 2 | Include Bankrupt, Lose a Turn and Free Play; leave held items for later. | Mason chose these tiles. | user |
 | 3 | Use GameHub main for compatibility testing. | Mason selected current main. | user |
 | 4 | Give the board and all game elements the look and feel of the real Wheel of Fortune. | Mason requested more faithful colors and atmosphere. | idea-change |
-| 5 | Reveal matching letters one at a time with a blue tile animation, one second apart; show the category in a full-width flowing footer that blends from green to purple to blue, with white text, and remove the letter counter and phrase title. | Mason clarified that the whole bar blends through the colors. | user |
+| 5 | Reveal matching letters one at a time with a blue tile animation, one second apart; show the category in a full-width flowing footer that blends from green to purple to blue, with white text, and remove the letter counter and phrase title. | Mason clarified that the entire bar changes color, blending from green to purple to blue in sequence. | user |
 | 6 | Animate a slightly curved white “No more vowels” message above the category bar when none remain. | Mason requested this cue and supplied a reference. | idea-change |
 | 7 | Remove the “Vowel choice” bubble from the phrase box. | Mason requested its removal. | user |
 | 9 | Give player cards eight distinct colors: red, yellow, blue, green, purple, orange, teal, and pink. | Mason requested distinct player colors and five more beyond the original three. | user |
@@ -64,3 +64,5 @@ Work in progress; see the confirmed idea and map.
 ## Log
 
 - 2026-12-03 — Pause checkpoint: idea and visual feedback are recorded through Decision Log item 11. Designer-2 is preparing revised mockups; no-vowels v12/v13 drafts are currently untracked. Compatibility research is waiting. Next: collect those results, replace drafts with final agreed mockups, settle remaining gameplay rules, then finish the Spec and review it.
+
+- 2026-12-04 — Resumed planning. Revised desktop and mobile mockups are available for review. GameHub compatibility remains unverified because current main was inaccessible; the available Loaded Roulette zoom was examined.
