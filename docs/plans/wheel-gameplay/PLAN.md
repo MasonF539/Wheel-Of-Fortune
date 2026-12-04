@@ -98,3 +98,5 @@ Work in progress; see the confirmed idea and map.
 - 2026-12-04 — Mason says the no-more-vowels text is too high and the rays still do not match the reference; he supplied the reference again. Lower the text and refine the light fan.
 
 - 2026-12-04 — Mason asks to lower the cue text further and make the rays progressively shorter farther out.
+
+- 2026-12-04 — Mason points out that the angled outer rays became longer; shorten their actual line lengths progressively toward the edges.
