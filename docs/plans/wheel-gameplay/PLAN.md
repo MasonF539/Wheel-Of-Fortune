@@ -10,9 +10,6 @@ created: 2026-12-03
 
 ## Open Questions
 
-### Agree the landing zoom
-Mason wants to revisit the zoom and winning-tile highlight.
-
 ### Free Play behavior
 Decide what choices Free Play grants and what happens after a miss.
 
@@ -45,7 +42,7 @@ Work in progress; see the confirmed idea and map.
 
 ### Mockups
 
-Agreed visual target: desktop and mobile `mockup-{desktop,mobile}-{spin,landing,vowel,reveal}-v24.html` (1280 × 800 desktop; 390 × 844 mobile), and `mockup-{desktop,mobile}-no-vowels-v72.html` at the same respective sizes, all under `docs/plans/wheel-gameplay/artifacts/`. The ray and category animations must be exercised in the build; static frames do not establish their timing. The no-vowels v72 effect supersedes the earlier cue mockups.
+Agreed visual target: desktop and mobile `mockup-{desktop,mobile}-{spin,landing,vowel,reveal}-v24.html` (1280 × 800 desktop; 390 × 844 mobile), with landing superseded by `mockup-{desktop,mobile}-landing-v76.html`, and `mockup-{desktop,mobile}-no-vowels-v72.html` at the same respective sizes, all under `docs/plans/wheel-gameplay/artifacts/`. The ray and category animations must be exercised in the build; static frames do not establish their timing. The no-vowels v72 effect supersedes the earlier cue mockups.
 
 ## Accepted Risks
 
@@ -202,3 +199,5 @@ Agreed visual target: desktop and mobile `mockup-{desktop,mobile}-{spin,landing,
 - 2026-12-04 — Mason asks that the winning-tile outline reach the tile edges and remain above the adjacent tile.
 
 - 2026-12-04 — Mason asks for the lower edge of the winning highlight to only slightly touch the wheel’s center circle.
+
+- 2026-12-04 — Mason approved the v76 landing highlight, including its edge alignment and slight contact with the center circle.
