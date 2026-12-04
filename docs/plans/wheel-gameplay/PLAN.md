@@ -218,3 +218,5 @@ Agreed visual target: desktop and mobile `mockup-{desktop,mobile}-{spin,landing,
 - 2026-12-04 — Mason asks to move the mobile landing view upward and make the pointer long enough to reach the wheel pegs.
 
 - 2026-12-04 — Mason says the mobile landing view moved in the wrong direction and the pointer should not be shaped like an arrow; move the view the other way and use a long rounded pointer.
+
+- 2026-12-04 — Mason supplied a wheel reference: the pointer is a tapered flipper above the rim that reaches the small pegs on the outer rim. Check their placement and movement in spin and landing views.
