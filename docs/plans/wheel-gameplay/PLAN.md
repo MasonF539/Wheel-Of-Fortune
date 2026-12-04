@@ -120,3 +120,5 @@ Work in progress; see the confirmed idea and map.
 - 2026-12-04 — Mason asks to make the brighter rays longer and double their number.
 
 - 2026-12-04 — Mason asks to lower the no-more-vowels text so the space between it and the board and category bar is balanced.
+
+- 2026-12-04 — Mason asks for the brighter rays to be 1.5 times longer.
