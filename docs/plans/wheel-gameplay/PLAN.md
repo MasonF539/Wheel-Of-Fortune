@@ -265,3 +265,5 @@ Agreed visual target: desktop and mobile `mockup-{desktop,mobile}-{spin,landing,
 - 2026-12-04 — Mason says the 8-second spin is still too fast and should decelerate slightly faster. Try a slower 10-second preview with earlier deceleration.
 
 - 2026-12-04 — Mason prefers the earlier starting speed but says it decelerates too slowly. Try that starting speed with a quicker six-second stop.
+
+- 2026-12-04 — Mason says the wheel should be slower and decelerate much faster; as a medium-spin reference he gives 80% of one revolution over eight seconds. Preview that motion.
