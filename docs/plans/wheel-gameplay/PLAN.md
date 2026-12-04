@@ -263,3 +263,5 @@ Agreed visual target: desktop and mobile `mockup-{desktop,mobile}-{spin,landing,
 - 2026-12-04 — Mason says the depicted wheel spins too fast. The prior 2.3-second repeating mockup is not a suitable motion target; try a slower, decelerating 8-second spin and settle its timing before review.
 
 - 2026-12-04 — Mason says the 8-second spin is still too fast and should decelerate slightly faster. Try a slower 10-second preview with earlier deceleration.
+
+- 2026-12-04 — Mason prefers the earlier starting speed but says it decelerates too slowly. Try that starting speed with a quicker six-second stop.
