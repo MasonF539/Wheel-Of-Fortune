@@ -136,7 +136,7 @@ No findings.
 
 | # | Objective | Ownership boundary | Lane | Session id | Validation | Status |
 |---|-----------|--------------------|------|-----------|------------|--------|
-| T1 | Authoritative gameplay, synchronization and engine tests | src/, engine and session tests | Standard high (gpt-6-luna; retry after repeated test failure) | wc-a3868ea29cd9-worker-4 | npm run check; npm test | in_progress |
+| T1 | Authoritative gameplay, synchronization and engine tests | src/, engine and session tests | Standard xhigh (gpt-6-luna; retry after repeated check failure) | wc-a3868ea29cd9-worker-5 | npm run check; npm test | in_progress |
 | T2 | Wheel, board and accessible client presentation | public/, client tests | Standard (gpt-6-luna) | wc-a3868ea29cd9-worker-2 | npm run check; npm test | in_progress |
 | T3 | Documentation and host integration verification | README.md, docs/design.md, docs/implementation.md, tests/browser-client.cjs | Standard (gpt-6-luna) | pending | npm run check; npm test; npm pack --dry-run | pending |
 
@@ -328,3 +328,5 @@ No findings.
 - 2026-12-05 — Plan review completed with no remaining findings. Ready check: machine and hub reachable; Codex preflight passed. The app checks readiness again when build approval is posted.
 
 - 2026-12-05 — T1 first attempt failed npm test twice; retrying with a clarified brief and high effort. An initial xhigh start was stopped before edits to follow the configured escalation order. Its draft interface was not accepted.
+
+- 2026-12-05 — T1 second attempt stopped after repeated TypeScript check failures; clarified the gate setup and raised effort to xhigh for a fresh attempt.
