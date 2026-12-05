@@ -136,7 +136,7 @@ No findings.
 
 | # | Objective | Ownership boundary | Lane | Session id | Validation | Status |
 |---|-----------|--------------------|------|-----------|------------|--------|
-| T1 | Authoritative gameplay, synchronization and engine tests | src/, engine and session tests | Critical (gpt-6.1-sol; approved after consonant rule discrepancy) | wc-a3868ea29cd9-worker-10 | npm run check; npm test | in_progress |
+| T1 | Authoritative gameplay, synchronization and engine tests | src/, engine and session tests | Critical (gpt-6.1-sol; approved after consonant rule discrepancy) | wc-a3868ea29cd9-worker-10 | npm run check; npm test | done |
 | T2 | Wheel, board and accessible client presentation | public/, client tests | Standard high (gpt-6-luna; retry after repeated test failure) | wc-a3868ea29cd9-worker-6 | npm run check; npm test | in_progress |
 | T3 | Documentation and host integration verification | README.md, docs/design.md, docs/implementation.md, tests/browser-client.cjs | Standard (gpt-6-luna) | pending | npm run check; npm test; npm pack --dry-run | pending |
 
@@ -342,3 +342,17 @@ No findings.
 - 2026-12-05 — T1 Heavy xhigh passed checks and restored named regression cases, but bigger-scout review found it clears cash when all consonants in the hidden phrase have been guessed, rather than when all alphabet consonants have been guessed as the Spec states. Awaiting approval for the next escalation rung.
 
 - 2026-12-05 — Lead authorized Critical for T1 and confirmed cash clears only when the entire consonant alphabet has been guessed; the new brief includes a regression.
+
+- 2026-12-05 — Choice: T1, wheel: ordered distribution of nine cash wedges and three specials.
+- 2026-12-05 — Choice: T1, drag: clockwise only, minimum 8 degrees, cap 180 degrees and duration bounds 100–3000 ms.
+- 2026-12-05 — Choice: T1, motion: cubic ease-out with medium 288 degrees before alignment.
+- 2026-12-05 — Choice: T1, orientation: normalize on landing and restore prior rest on cancellation.
+- 2026-12-05 — Choice: T1, reveal: one-second blue tiles and one-second completed-board hold.
+- 2026-12-05 — Choice: T1, disconnect: an accepted reveal continues; unapplied spins cancel.
+- 2026-12-05 — Choice: T1, revisions: invalidate on accepted actions, presentation transitions, pause/resume and membership callbacks.
+- 2026-12-05 — Choice: T1, schemas: reject unknown fields and incomplete drag pairs; retain trimmed case-insensitive solves.
+- 2026-12-05 — Choice: T1, Free Play: reuse letter, vowel and solve actions.
+- 2026-12-05 — Choice: T1, events: add spin-landed, vowel-purchase and reveal-complete.
+- 2026-12-05 — Choice: T1, exports: retain SPIN_VALUES and alias WHEEL_VALUES to the typed wheel.
+- 2026-12-05 — Choice: T1, public reads: avoid incidental membership transitions.
+- 2026-12-05 — T1 accepted (band: self): 62 tests and type checking passed; alphabet exhaustion and unused absent consonants verified.
