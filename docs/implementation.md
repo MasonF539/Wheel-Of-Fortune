@@ -1,99 +1,80 @@
 # Wheel of Fortune Implementation Notes
 
-## Implementation scope
+## Package and source map
 
-This package implements the Wheel of Fortune GameHub plugin, authoritative rules, server
-session lifecycle, and browser game board. The board uses GameHub's embedded client context
-for actions, chat, spectator updates, and notifications; it does not open a separate
-connection.
-
-## Source map
+This private GameHub plugin implements the phrase-game engine, server session lifecycle, and embedded browser client. The client uses the host SDK context for actions, chat, spectators and notifications; it does not open another connection.
 
 | Responsibility | Source |
 | --- | --- |
 | Identity, rules, manifest | [src/definition.ts](../src/definition.ts) |
-| Rules, state transitions, phrase list | [src/engine.ts](../src/engine.ts) |
-| Session actions, lifecycle, countdown | [src/session.ts](../src/session.ts) |
+| Typed wheel, rules, state transitions, phrase list | [src/engine.ts](../src/engine.ts) |
+| Action validation, event/state broadcast, lifecycle and clocks | [src/session.ts](../src/session.ts) |
 | Plugin export | [src/index.ts](../src/index.ts) |
 | Client rendering and interactions | [public/client.js](../public/client.js), [public/template.html](../public/template.html), [public/style.css](../public/style.css) |
-| Server rules tests | [src/engine.test.ts](../src/engine.test.ts), [src/session.test.ts](../src/session.test.ts) |
-| Client behavior tests | [src/client.test.ts](../src/client.test.ts), [tests/browser-client.cjs](../tests/browser-client.cjs) |
+| Engine and session tests | [src/engine.test.ts](../src/engine.test.ts), [src/session.test.ts](../src/session.test.ts) |
+| Client tests | [src/client.test.ts](../src/client.test.ts), [tests/browser-client.cjs](../tests/browser-client.cjs) |
 
-## Authoritative state and viewer-safe state
+## Engine and public state
 
-The engine stores the phrase and category, room-order players, scores, connection/left flags,
-current turn, phase, pending spin, guesses, revealed letters, and result. `publicState` returns
-a masked phrase and all shared gameplay fields, never the answer field. Spin result events
-contain only the acting player and point value; letter events contain the guessed letter, hit
-count, and points earned; solution events reveal only whether the attempt was correct. The
-completed public state reveals the phrase through the mask becoming complete.
+The engine privately stores the phrase and category, seated players and scores, phase, turn, guesses, pending choice, spin and reveal clocks, and result. `publicState` omits the answer and internal completion flag. It returns detached state objects so consumers cannot mutate engine state through a snapshot. Before completion, the masked phrase shows punctuation and spaces but only already-revealed letters. `noMoreVowels` is a boolean and does not disclose which vowels remain.
 
-## Actions and validation
+The public state includes `revision`; `choice` (`null`, `cash`, `vowel`, or `free-play`); `pendingSpin`; typed `wheel`; current `spin`/`spinSequence`; current `reveal`/`revealSequence`; normalized shared `wheelAngle`; pause state; viewer-specific `canAct`/`canGuess`; players, turn, phase and result. The 12-entry wheel order is $250, $500, Bankrupt, $750, $1,000, Lose a Turn, $250, $750, Free Play, $500, $1,000, $750. Wedges use `{type:"cash",value}` or a special discriminant (`bankrupt`, `lose-turn`, `free-play`). `WHEEL` is the shared typed table; `WHEEL_VALUES` aliases it, and `SPIN_VALUES` retains the cash denomination export.
 
-`spin` accepts no client-selected result: the session uses the GameHub server random source to
-choose one of four point values. The following `guess-letter` action accepts one ASCII letter
-not previously guessed. A correct guess scores each occurrence and retains the turn; a miss
-advances to the next connected, nonremoved player. `solve` accepts a nonempty phrase of at most
-120 characters; comparison trims outer whitespace and ignores case. The engine rejects
-spectators, disconnected/removed members, noncurrent players, wrong phases, malformed values,
-duplicates, and unsupported actions without changing state.
+## Actions and revision protocol
 
-## Client behavior
+Actions use SDK envelopes `{type, payload}`. Every gameplay payload must contain the safe integer `revision` from the latest authoritative state. The exact action shapes are:
 
-The board renders player cards, masked word groups with visible punctuation, phase-appropriate
-spin/letter/solve controls, chat, and spectator updates. It sends actions through
-`submitAction`, sends chat through `sendChat`, and consumes the SDK's `chat-message` and
-`spectators` platform events. While mounted, it scopes two host Settings adjustments to
-temporary body classes: the plugin stylesheet reveals the host label on mobile, and the
-scoreboard-open class dims the host control until dismissal. The client removes both classes
-on unmount; its rules do not target the host Settings dialog.
+| Action | Other fields | Accepted phase and effect |
+| --- | --- | --- |
+| `spin` | Optional pair `dragDistanceDegrees`, `dragDurationMs` | Ordinary choices; starts one server-selected spin |
+| `buy-vowel` | None | Ordinary choices with at least $250 and an unguessed vowel in the phrase; announces purchase |
+| `guess-letter` | `letter` | Landed cash or Free Play; unused consonant only |
+| `choose-vowel` | `letter` | Announced purchase or Free Play; unused vowel only |
+| `solve` | `phrase` | Ordinary choices or landed Free Play |
 
-The scoreboard opens as a modal from the shared panel, moves focus to its close button,
-restores focus on dismissal, and marks the scoreboard panel as selected. Plain Tab closes the scoreboard regardless of how it was opened; Shift+Tab navigates within
-the modal without closing it. The shortcut is registered only while mounted. Modified or
-already-handled keystrokes, text/editable targets, other dialogs, and targets outside the game
-retain normal navigation.
+Payloads reject unknown fields, malformed data, unsupported actions, missing or stale revisions, wrong actors, spectators, disconnected actors, paused sessions and wrong phases. A rejection changes no gameplay state or revision, emits no event, broadcasts no state and consumes no random wheel draw. The client does not send a wedge, index, value, or another player's identity. It restores a rejected local drag to the authoritative `wheelAngle`; a cancelled or subthreshold pointer gesture submits nothing.
 
-The scoreboard displays a finite `pingMs` value if the host includes one in player data. The
-pinned GameHub SDK's `GameMember` type has no ping field or per-player ping event, so the normal
-current-SDK view shows the accessible separated-plug fallback. No measurement is inferred.
+Accepted actions execute synchronously and increment revision once. Landing and reveal completion each increment it once. Pause/resume and processed membership callbacks also invalidate older revisions. This makes concurrent actions from the same revision compete for one acceptance, including replay after a full cycle of turns. The client must use the latest broadcast state after rejection rather than generating a revision or retrying an old intent. Snapshot reads do not run transitions or draw randomness.
 
-## Timers, pause, and completion
+The engine's wheel-index injection is only for trusted server/test use. The session calls `context.randomInteger(12)` only after validating the spin action; phrase selection continues to use `context.randomInteger(22)`.
 
-The ordinary win or tie display uses a 15-second timer. It starts after broadcast, uses the SDK
-context clock to account for elapsed time, pauses with the session, resumes with remaining
-duration, and is cleared on disposal. If every player is permanently removed, the session
-broadcasts the no-winner result and finishes immediately. `finish` is called with a single
-winner ID only for a sole winner; ties and no-winner completions use `winnerId: null`. There is
-no game-level busy lock or turn timer.
+## Spin, landing and shared orientation
 
-## Reconnects, removal, and host lifecycle
+The session assigns each spin a UUID, monotonically increasing sequence, selected typed wedge, player, start/elapsed/pause clocks, stage and trajectory parameters. The spin runs for 7,000 ms and the landing for 1,000 ms. A clock reaching 8,000 ms does not unlock actions until the server processes the landing transition and broadcasts the new state/revision. No score or special effect is applied while spinning or landing.
 
-Disconnecting the active player clears their pending spin and selects the next connected
-player. If all players are temporarily offline, the current turn is null and the session
-waits; the first returning eligible player begins a fresh turn. Reconnection can remap a member
-ID while preserving score, room order, and turn identity. Permanent removal retains the
-player's displayed score and marks them as having left, excludes them from winning, and
-advances an active turn. Removing all players completes without a winner. Disconnect,
-reconnect, and removal callbacks during a completed result display do not revise its winner or
-scores. Pause and resume follow the SDK lifecycle, and actions are rejected while paused or
-after completion.
+Angles are clockwise degrees. Wedge index `i` centers at `(-30*i-15) mod 360`. The server chooses the result independently from the submitted drag. A drag must provide both finite clockwise distance and duration; accepted distance is clamped to 8–180 degrees and duration to 100–3000 ms. Automatic spin omits both, using the medium strength path. The trajectory uses cubic ease-out over seven seconds, a nominal 180–396 degrees of remaining travel (288 degrees at medium strength), then bounded forward correction to align the chosen wedge. Client preview uses the same bounds and formula so the pointer drag transitions continuously into authoritative motion. Final `wheelAngle` is normalized and committed only on landing.
 
-## SDK and platform integration
+`wheelAngle` persists across turns, misses, special results, pause and reconnect. Unlanded cancellation preserves the previous rest angle. Pause freezes elapsed time; resume shifts the clock rather than restarting the animation. Late viewers reconstruct the current frame from state and elapsed time. Spin IDs and sequences prevent stale events from replaying or applying an outcome twice. A disconnect or turn change before landing cancels the unapplied result; reconnect does not revive it.
 
-The package uses `@masonf539/game-sdk` 1.0.1 for development and declares the template-
-compatible peer range `^1.0.1 || ^1.1.0-beta.0`. The manifest enables GameHub chat, allows 2–8
-players, and uses the embedded client contract. Room membership, spectators, random values,
-events, state broadcasts, finish, and lifecycle all use SDK callbacks. The SDK does not expose
-per-player ping measurements; the UI displays the specified fallback unless the host supplies
-a real value with player data. No platform changes are included.
+## Scoring, vowel choices and reveal clocks
 
-## Verification
+A cash consonant earns its wedge value for each occurrence; a hit keeps the turn, a miss passes. If all 21 consonants have already been guessed, the cash result is cleared after landing and the active player returns to ordinary choices. An unused consonant absent from the phrase remains legal. Bankrupt clears current game winnings and passes; Lose a Turn passes without clearing winnings. These effects apply exactly once after landing, with pause delaying them.
 
-Engine and session tests cover scoring, guesses, privacy, invalid actions, reconnects, removal,
-pause, completion, and disposal. Client tests use a small DOM stand-in to cover action controls,
-chat and spectator events, scoreboard ping/fallback and focus, keyboard scope, and listener
-cleanup. `tests/browser-client.cjs` drives a disposable GameHub room with two players and two
-spectators to check the board controls, shared chat, scoreboard, no-ping display, keyboard
-focus, phrase solve, and unmount cleanup. It writes four mockup-sized screenshots plus desktop
-and mobile spectator screenshots to `WOF_SCREENSHOT_DIR`.
+`buy-vowel` announces the purchase without charging. A valid `choose-vowel` charges exactly $250 once, reveals all occurrences, and retains the turn on a hit; a miss passes after payment. A free-play vowel has no charge. Invalid/repeated letters do not charge or consume a choice. Free Play supports one consonant at $500 per occurrence, one free vowel, or one solve; a valid letter or solve consumes the protection, and an incorrect Free Play action retains the turn. A normal wrong solve passes; a correct solve uses the existing $1,000 bonus and completes immediately.
+
+A reveal identity includes sequence, player, the already-selected letter, ordered board positions, start/pause clocks, elapsed time and one-second step duration. It never includes the phrase or an unguessed letter. For each matching position, the tile is blank blue for the first second and then displays its letter; the next position begins its blue step. `maskedPhrase` reflects only completed reveal steps. The fully revealed board holds for one additional second before gameplay unlocks or a final-letter win is completed. Pause freezes both steps and hold. Authoritative state clocks let late joiners and reconnects render the same partial reveal. An accepted letter's score/payment and reveal are committed once; a later disconnect does not undo them.
+
+## Events, ordering and completion
+
+Events precede their corresponding state broadcast and are informational. Consumers reconcile against state and presentation identities; they never score, charge or pass a turn from an event. Events are:
+
+| Event | Payload |
+| --- | --- |
+| `spin-result` | Full initial spin (`elapsedMs: 0`, `stage: "spinning"`) |
+| `spin-landed` | Spin id/sequence/player, typed wedge, index and resting angle |
+| `vowel-purchase` | Player id; public state retains `choice: "vowel"` for late viewers |
+| `letter-guessed` | Player, selected letter, hit count, points, optional spin/reveal identities |
+| `reveal-complete` | Reveal id and sequence |
+| `solution-attempted` | Player id and correctness; never submitted text |
+
+Disconnected players are skipped. If everyone is offline, the session remains in play with no current player until an eligible player returns. Identity replacement preserves seating and score. Removed players keep their displayed score but cannot win; removing all players completes without a winner. A completed result remains stable during the result display. The existing 15-second finish timer pauses/resumes with the session and calls host `finish` once. Disposal clears spin, reveal and result timers and makes subsequent callbacks inert. Lifecycle remains `{isPaused,isBusy:false}`.
+
+## SDK and host compatibility
+
+The package declares `@masonf539/game-sdk` 1.0.1 as its development dependency and peer range `^1.0.1 || ^1.1.0-beta.0`. Its manifest uses the embedded-client contract and enables GameHub chat for 2–8 players. Room membership, spectators, randomness, event/state broadcasts, finish and lifecycle callbacks are provided by the SDK. The SDK's `GameMember` type does not include per-player ping or a ping event; the scoreboard uses the supplied finite `pingMs` value when present, otherwise its disconnected-plug fallback.
+
+The engine/session implementation and local validation are covered by T1. Package dry-run is checked in this task. Integrated package installation, build, `verify:packages`, disposable-host interaction, and live browser checks belong to T4 and have not yet been established by these notes. No GameHub host changes are included.
+
+## Local verification
+
+Run `npm run check`, `npm test`, and `npm pack --dry-run` from the package root. See the gameplay plan's T1 and T3 reports for command output. T4 records the host commit, SDK version and any environment limits for integrated compatibility validation.
