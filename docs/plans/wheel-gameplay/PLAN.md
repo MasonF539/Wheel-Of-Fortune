@@ -138,7 +138,8 @@ No findings.
 |---|-----------|--------------------|------|-----------|------------|--------|
 | T1 | Authoritative gameplay, synchronization and engine tests | src/, engine and session tests | Critical (gpt-6.1-sol; approved after consonant rule discrepancy) | wc-a3868ea29cd9-worker-10 | npm run check; npm test | done |
 | T2 | Wheel, board and accessible client presentation | public/, client tests | Standard high (gpt-6-luna; retry after repeated test failure) | wc-a3868ea29cd9-worker-6 | npm run check; npm test | in_progress |
-| T3 | Documentation and host integration verification | README.md, docs/design.md, docs/implementation.md, tests/browser-client.cjs | Standard (gpt-6-luna) | pending | npm run check; npm test; npm pack --dry-run | pending |
+| T3 | Document gameplay and synchronization | README.md, docs/design.md, docs/implementation.md | Standard (gpt-6-luna) | pending | npm run check; npm test; npm pack --dry-run | pending |
+| T4 | Verify completed package in GameHub | tests/browser-client.cjs | Standard (gpt-6-luna) | pending | npm run check; npm test; npm pack --dry-run; host build and verify | pending |
 
 ## Log
 
