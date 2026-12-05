@@ -138,7 +138,7 @@ No findings.
 |---|-----------|--------------------|------|-----------|------------|--------|
 | T1 | Authoritative gameplay, synchronization and engine tests | src/, engine and session tests | Critical (gpt-6.1-sol; approved after consonant rule discrepancy) | wc-a3868ea29cd9-worker-10 | npm run check; npm test | done |
 | T2 | Wheel, board and accessible client presentation | public/, client tests | Standard high (gpt-6-luna; retry after repeated test failure) | wc-a3868ea29cd9-worker-6 | npm run check; npm test | in_progress |
-| T3 | Document gameplay and synchronization | README.md, docs/design.md, docs/implementation.md | Standard (gpt-6-luna) | wc-a3868ea29cd9-worker-11 | npm run check; npm test; npm pack --dry-run | in_progress |
+| T3 | Document gameplay and synchronization | README.md, docs/design.md, docs/implementation.md | Standard (gpt-6-luna) | wc-a3868ea29cd9-worker-11 | npm run check; npm test; npm pack --dry-run | done |
 | T4 | Verify completed package in GameHub | tests/browser-client.cjs | Standard (gpt-6-luna) | pending | npm run check; npm test; npm pack --dry-run; host build and verify | pending |
 
 ## Log
@@ -357,3 +357,8 @@ No findings.
 - 2026-12-05 — Choice: T1, exports: retain SPIN_VALUES and alias WHEEL_VALUES to the typed wheel.
 - 2026-12-05 — Choice: T1, public reads: avoid incidental membership transitions.
 - 2026-12-05 — T1 accepted (band: self): 62 tests and type checking passed; alphabet exhaustion and unused absent consonants verified.
+
+- 2026-12-05 — Choice: T3, docs/design.md: condensed interaction design to approved gameplay and synchronization.
+- 2026-12-05 — Choice: T3, docs/implementation.md: documented the accepted payload schemas and revision invalidation.
+- 2026-12-05 — Choice: T3, README.md: retained a concise summary linking detailed contracts.
+- 2026-12-05 — T3 accepted (band: bigger-scout): validation passed; client preview statement is being checked against T2, whose current draft uses the documented bounds.
