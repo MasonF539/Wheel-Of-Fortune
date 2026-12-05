@@ -136,7 +136,7 @@ No findings.
 
 | # | Objective | Ownership boundary | Lane | Session id | Validation | Status |
 |---|-----------|--------------------|------|-----------|------------|--------|
-| T1 | Authoritative gameplay, synchronization and engine tests | src/, engine and session tests | Heavy (gpt-6.1-terra; revised brief after incomplete coverage) | wc-a3868ea29cd9-worker-8 | npm run check; npm test | in_progress |
+| T1 | Authoritative gameplay, synchronization and engine tests | src/, engine and session tests | Heavy xhigh (gpt-6.1-terra; retry after lost regression coverage) | wc-a3868ea29cd9-worker-9 | npm run check; npm test | in_progress |
 | T2 | Wheel, board and accessible client presentation | public/, client tests | Standard high (gpt-6-luna; retry after repeated test failure) | wc-a3868ea29cd9-worker-6 | npm run check; npm test | in_progress |
 | T3 | Documentation and host integration verification | README.md, docs/design.md, docs/implementation.md, tests/browser-client.cjs | Standard (gpt-6-luna) | pending | npm run check; npm test; npm pack --dry-run | pending |
 
@@ -336,3 +336,5 @@ No findings.
 - 2026-12-05 — T1 third fresh attempt reached its repeated check-failure guardrail; escalated to Heavy with a sharpened brief. No server attempt has been accepted.
 
 - 2026-12-05 — T1 Heavy attempt passed its gates but reported incomplete regression coverage and a stale-action ambiguity. The next brief specifies a server-issued action revision and retains existing coverage.
+
+- 2026-12-05 — T1 candidate passed checks, but bigger-scout review found missing pre-existing session regressions and overstated concurrency coverage. A fresh brief names those cases and uses the next effort rung.
