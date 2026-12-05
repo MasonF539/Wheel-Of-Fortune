@@ -136,8 +136,8 @@ No findings.
 
 | # | Objective | Ownership boundary | Lane | Session id | Validation | Status |
 |---|-----------|--------------------|------|-----------|------------|--------|
-| T1 | Authoritative gameplay, synchronization and engine tests | src/, engine and session tests | Standard (gpt-6-luna) | pending | npm run check; npm test | pending |
-| T2 | Wheel, board and accessible client presentation | public/, client tests | Standard (gpt-6-luna) | pending | npm run check; npm test | pending |
+| T1 | Authoritative gameplay, synchronization and engine tests | src/, engine and session tests | Standard (gpt-6-luna) | wc-a3868ea29cd9-worker | npm run check; npm test | in_progress |
+| T2 | Wheel, board and accessible client presentation | public/, client tests | Standard (gpt-6-luna) | wc-a3868ea29cd9-worker-2 | npm run check; npm test | in_progress |
 | T3 | Documentation and host integration verification | README.md, docs/design.md, docs/implementation.md, tests/browser-client.cjs | Standard (gpt-6-luna) | pending | npm run check; npm test; npm pack --dry-run | pending |
 
 ## Log
