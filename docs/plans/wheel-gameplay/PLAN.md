@@ -1,6 +1,6 @@
 ---
 slug: wheel-gameplay
-status: ready-for-review
+status: approved
 created: 2026-12-03
 ---
 
@@ -41,6 +41,23 @@ None currently.
 | 16 | Add touch and mouse dragging, varied spin motion and a shared persistent resting angle; offer an automatic spin button as the suggested alternative. | Mason chose physical dragging and clarified the button's role. | user |
 
 ## Spec
+
+```mermaid
+flowchart TD
+  A[Player chooses an action] --> B{Spin, buy a vowel, or solve?}
+  B -- Spin --> C[Drag the wheel or use automatic spin]
+  C --> D[Server selects and presents the result]
+  D --> E{Which tile?}
+  E -- Cash --> F[Choose a consonant, or return to choices if none remain]
+  E -- Bankrupt or Lose a Turn --> G[Apply the result and end the turn]
+  E -- Free Play --> H[Choose a protected letter or solve]
+  B -- Buy a vowel --> I[Announce the choice and select a vowel]
+  B -- Solve --> J[Attempt the phrase]
+  F --> K[Reveal matching letters in sequence]
+  H --> K
+  I --> K
+  K --> L[Continue or pass the turn]
+```
 
 ### Authoritative turns and wheel
 
@@ -104,6 +121,8 @@ Agreed visual target: desktop and mobile `mockup-{desktop,mobile}-{spin,landing,
 **Lanes:** gpt; cross-family: no.
 
 **Changed since the last round:** Specify cash spins with no consonants, disconnect cancellation and special effects, and normal keyboard navigation.
+
+No findings.
 
 | Lane | Reported | Finding | Lead verdict | Resolution |
 |------|----------|---------|--------------|------------|
@@ -302,3 +321,5 @@ Agreed visual target: desktop and mobile `mockup-{desktop,mobile}-{spin,landing,
 
 - 2026-12-04 — Mason chose to add dragging, varied motion and a shared resting position; IDEA.md and the Spec now include it. A visible “drag to spin” affordance is a small addition to the already-agreed wheel screen, so no new mockup is needed. The requested plan review should cover the expanded Spec.
 - 2026-12-04 — Mason clarified that the button is an automatic-spin suggestion. The plan now describes it as the suggested automatic option alongside manual dragging.
+
+- 2026-12-05 — Plan review completed with no remaining findings. Ready check: machine and hub reachable; Codex preflight passed. The app checks readiness again when build approval is posted.
