@@ -367,4 +367,4 @@ No findings.
 
 - 2026-12-05 — T2 second attempt failed npm test twice (one sequential reveal assertion remains), and visual comparisons/animation cadence remain unverified. A clarified xhigh attempt was queued; the hub reports it is waiting for capacity until 2026-12-06 08:21 UTC.
 
-- 2026-12-07 — Resume reconciliation: T1 and T3 commits and reports are present; T2 remains assigned to live worker-12, whose listed checkout is currently absent. T4 awaits the completed client.
+- 2026-12-07 — Resume reconciliation: T1 and T3 commits and reports are present; T2 remains assigned to live worker-12, whose checkout exists at the hub-listed path and has no committed changes yet. T4 awaits the completed client.
