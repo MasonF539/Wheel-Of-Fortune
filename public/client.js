@@ -223,15 +223,23 @@
 
       function buildRays() {
         const layer = find("ray-layer");
-        [170, 440].forEach((count, index) => {
+        // Two clear, rounded fans match the reference: a wide soft halo behind
+        // a narrower bright fan. Vary ray length and opacity, not placement.
+        [96, 52].forEach((count, index) => {
           const group = svg("g", { class: index ? "ray-bright" : "ray-soft" });
+          const reach = index ? 115 : 104;
+          const spread = index ? 205 : 250;
           for (let i = 0; i < count; i++) {
-            const spread = 2 * i / (count - 1) - 1;
-            const variation = ((i * 71 + index * 19) % 109) / 109;
-            const height = (48 + variation * 78) * (1 - (index ? .48 : .72) * spread ** 2);
-            const x = 300 + spread * (index ? 160 + variation * 27 : 250 + variation * 50);
-            const opacity = index ? (.08 + variation * .37) * (1 - .73 * Math.abs(spread)) : .025 + variation * .13;
-            group.append(svg("path", { d: `M300 110 L${x.toFixed(2)} ${(110 - height).toFixed(2)}`, opacity }));
+            const t = i / (count - 1);
+            const x = 300 - spread + 2 * spread * t;
+            const edge = Math.abs(2 * t - 1);
+            const length = reach * (1 - .58 * edge * edge) * (.82 + ((i * 37 + index * 13) % 17) / 100);
+            const bend = (t - .5) * (index ? 20 : 30);
+            const opacity = (index ? .66 : .34) * (1 - .72 * edge);
+            group.append(svg("path", {
+              d: `M300 110 Q${(300 + (x - 300) * .42).toFixed(1)} ${(110 - length * .55 + bend).toFixed(1)} ${x.toFixed(1)} ${(110 - length).toFixed(1)}`,
+              opacity
+            }));
           }
           layer.append(group);
         });
