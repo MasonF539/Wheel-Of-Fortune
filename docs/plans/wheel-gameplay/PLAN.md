@@ -139,7 +139,7 @@ No findings.
 | # | Objective | Ownership boundary | Lane | Session id | Validation | Status |
 |---|-----------|--------------------|------|-----------|------------|--------|
 | T1 | Authoritative gameplay, synchronization and engine tests | src/, engine and session tests | Critical (gpt-6.1-sol; approved after consonant rule discrepancy) | wc-a3868ea29cd9-worker-10 | npm run check; npm test | done |
-| T2 | Wheel, board and accessible client presentation | public/, client tests | Heavy xhigh (gpt-6.1-terra; clarified per-attempt test guardrail) | wc-a3868ea29cd9-worker-14 | npm run check; npm test | blocked |
+| T2 | Wheel, board and accessible client presentation | public/, client tests | Critical (lead approved after repeated incomplete client attempts) | pending | npm run check; npm test | in_progress |
 | T3 | Document gameplay and synchronization | README.md, docs/design.md, docs/implementation.md | Standard (gpt-6-luna) | wc-a3868ea29cd9-worker-11 | npm run check; npm test; npm pack --dry-run | done |
 | T4 | Verify completed package in GameHub | tests/browser-client.cjs | Standard (gpt-6-luna) | pending | npm run check; npm test; npm pack --dry-run; host build and verify | pending |
 
@@ -374,3 +374,5 @@ No findings.
 - 2026-12-07 — T2 Heavy first attempt stopped after one failed test run, mistakenly counting the preceding worker’s failures against its own guardrail. Its partial branch was not accepted. Clarified that two failures are counted within the fresh attempt and raised effort to xhigh.
 
 - 2026-12-07 — T2 Heavy xhigh stopped after the second npm test failure; the worker reports an SVG peg assertion mismatch in the fake DOM and incomplete visual inspection. The candidate was not accepted. Next escalation to Critical requires lead approval.
+
+- 2026-12-07 — Lead approved Critical for T2; the fresh brief specifies a faithful SVG peg test, preservation of regression coverage, and inspection of all approved visual and animation targets.
