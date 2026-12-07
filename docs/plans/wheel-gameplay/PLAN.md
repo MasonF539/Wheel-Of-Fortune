@@ -398,3 +398,5 @@ No findings.
 - 2026-12-07 — T4 Heavy diagnosed the player marker failure as a case-sensitive fixture comparison against CSS-uppercase text. Its retry reached reconnect and two spectators but failed before gameplay; the next fresh brief specifies normalized labels and raises effort to xhigh.
 
 - 2026-12-07 — T4 Heavy xhigh passed package and host checks and reached live drag, pause/resume, reveal and vowel announcement; two browser failures stopped it. Two captures 1.22 seconds apart show the same A reveal step, requiring focused diagnosis. Special wedges, automatic spin, solve and no-vowels remain unchecked; Critical escalation requires lead approval.
+
+- 2026-12-07 — No-vowels cue visual correction: compared updated desktop 1280×800 and mobile 390×844 Chromium captures side by side with the approved v72 mockups. Adjusted the message scale and position, widened and brightened the two ray fans, and tuned separate mobile placement. T4 live-host verification remains blocked; this visual pass used the committed mounted-client fixture.
