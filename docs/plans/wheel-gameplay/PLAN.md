@@ -131,6 +131,8 @@ No findings.
 
 | Spec item | State | Evidence (file:line) | Confidence |
 |-----------|-------|----------------------|------------|
+| Authoritative gameplay and server regression tests | this run | src/engine.ts, src/session.ts; reports/T1.md | verified |
+| Gameplay and protocol documentation | this run | README.md, docs/design.md, docs/implementation.md; reports/T3.md | verified |
 
 ## Implementation Tasks
 
@@ -364,3 +366,5 @@ No findings.
 - 2026-12-05 — T3 accepted (band: bigger-scout): validation passed; client preview statement is being checked against T2, whose current draft uses the documented bounds.
 
 - 2026-12-05 — T2 second attempt failed npm test twice (one sequential reveal assertion remains), and visual comparisons/animation cadence remain unverified. A clarified xhigh attempt was queued; the hub reports it is waiting for capacity until 2026-12-06 08:21 UTC.
+
+- 2026-12-07 — Resume reconciliation: T1 and T3 commits and reports are present; T2 remains assigned to live worker-12, whose listed checkout is currently absent. T4 awaits the completed client.
