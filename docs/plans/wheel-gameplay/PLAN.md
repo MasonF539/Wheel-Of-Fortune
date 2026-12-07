@@ -139,7 +139,7 @@ No findings.
 | # | Objective | Ownership boundary | Lane | Session id | Validation | Status |
 |---|-----------|--------------------|------|-----------|------------|--------|
 | T1 | Authoritative gameplay, synchronization and engine tests | src/, engine and session tests | Critical (gpt-6.1-sol; approved after consonant rule discrepancy) | wc-a3868ea29cd9-worker-10 | npm run check; npm test | done |
-| T2 | Wheel, board and accessible client presentation | public/, client tests | Standard xhigh (gpt-6-luna; retry after repeated reveal test failure) | wc-a3868ea29cd9-worker-12 | npm run check; npm test | in_progress |
+| T2 | Wheel, board and accessible client presentation | public/, client tests | Heavy (fresh retry after repeated client test failures and ownership violation) | pending | npm run check; npm test | in_progress |
 | T3 | Document gameplay and synchronization | README.md, docs/design.md, docs/implementation.md | Standard (gpt-6-luna) | wc-a3868ea29cd9-worker-11 | npm run check; npm test; npm pack --dry-run | done |
 | T4 | Verify completed package in GameHub | tests/browser-client.cjs | Standard (gpt-6-luna) | pending | npm run check; npm test; npm pack --dry-run; host build and verify | pending |
 
@@ -368,3 +368,5 @@ No findings.
 - 2026-12-05 — T2 second attempt failed npm test twice (one sequential reveal assertion remains), and visual comparisons/animation cadence remain unverified. A clarified xhigh attempt was queued; the hub reports it is waiting for capacity until 2026-12-06 08:21 UTC.
 
 - 2026-12-07 — Resume reconciliation: T1 and T3 commits and reports are present; T2 remains assigned to live worker-12, whose checkout exists at the hub-listed path and has no committed changes yet. T4 awaits the completed client.
+
+- 2026-12-07 — T2 worker-12 stopped after npm test failed twice (52/54 on the second run); visual checks were incomplete and its branch changed PLAN.md outside its ownership. The branch was not accepted. A sharpened fresh brief proceeds at Heavy, the next configured rung.
