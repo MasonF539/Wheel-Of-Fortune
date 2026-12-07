@@ -139,7 +139,7 @@ No findings.
 | # | Objective | Ownership boundary | Lane | Session id | Validation | Status |
 |---|-----------|--------------------|------|-----------|------------|--------|
 | T1 | Authoritative gameplay, synchronization and engine tests | src/, engine and session tests | Critical (gpt-6.1-sol; approved after consonant rule discrepancy) | wc-a3868ea29cd9-worker-10 | npm run check; npm test | done |
-| T2 | Wheel, board and accessible client presentation | public/, client tests | Heavy (gpt-6.1-terra; fresh retry after repeated client test failures and ownership violation) | wc-a3868ea29cd9-worker-13 | npm run check; npm test | in_progress |
+| T2 | Wheel, board and accessible client presentation | public/, client tests | Heavy xhigh (fresh retry; clarified per-attempt test guardrail) | pending | npm run check; npm test | in_progress |
 | T3 | Document gameplay and synchronization | README.md, docs/design.md, docs/implementation.md | Standard (gpt-6-luna) | wc-a3868ea29cd9-worker-11 | npm run check; npm test; npm pack --dry-run | done |
 | T4 | Verify completed package in GameHub | tests/browser-client.cjs | Standard (gpt-6-luna) | pending | npm run check; npm test; npm pack --dry-run; host build and verify | pending |
 
@@ -370,3 +370,5 @@ No findings.
 - 2026-12-07 — Resume reconciliation: T1 and T3 commits and reports are present; T2 remains assigned to live worker-12, whose checkout exists at the hub-listed path and has no committed changes yet. T4 awaits the completed client.
 
 - 2026-12-07 — T2 worker-12 stopped after npm test failed twice (52/54 on the second run); visual checks were incomplete and its branch changed PLAN.md outside its ownership. The branch was not accepted. A sharpened fresh brief proceeds at Heavy, the next configured rung.
+
+- 2026-12-07 — T2 Heavy first attempt stopped after one failed test run, mistakenly counting the preceding worker’s failures against its own guardrail. Its partial branch was not accepted. Clarified that two failures are counted within the fresh attempt and raised effort to xhigh.
