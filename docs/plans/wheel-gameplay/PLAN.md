@@ -376,3 +376,17 @@ No findings.
 - 2026-12-07 — T2 Heavy xhigh stopped after the second npm test failure; the worker reports an SVG peg assertion mismatch in the fake DOM and incomplete visual inspection. The candidate was not accepted. Next escalation to Critical requires lead approval.
 
 - 2026-12-07 — Lead approved Critical for T2; the fresh brief specifies a faithful SVG peg test, preservation of regression coverage, and inspection of all approved visual and animation targets.
+
+- 2026-12-07 — Choice: T2, client presentation: monotonic elapsed samples and same-revision request lock.
+- 2026-12-07 — Choice: T2, client presentation: first newer spin event starts presentation; public state controls eligibility and reveal.
+- 2026-12-07 — Choice: T2, client presentation: drag preview has cancel and automatic controls; board receives focus on submission.
+- 2026-12-07 — Choice: T2, client presentation: whole words centered over two broad rows and public letters uppercase.
+- 2026-12-07 — Choice: T2, client presentation: first available vowel preselected with explicit confirmation.
+- 2026-12-07 — Choice: T2, client presentation: six consonant shortcuts ordered R, S, T, L, N then unused consonants.
+- 2026-12-07 — Choice: T2, client presentation: 320 ms elapsed-clock zoom and rim-phase flipper capped at 14 degrees.
+- 2026-12-07 — Choice: T2, client presentation: first four players above board and remaining players below with status copy.
+- 2026-12-07 — Choice: T2, client presentation: mobile rest preview uses wheel artwork and single-column layout through 850 px.
+- 2026-12-07 — Choice: T2, client presentation: two rounded ray layers with 170 and 440 paths, eight-second pulse and 14-second category cycle.
+- 2026-12-07 — Choice: T2, client presentation: scoreboard makes game inert and restores previous focus with opener fallback.
+- 2026-12-07 — Choice: T2, client presentation: markup-derived fake DOM and controllable monotonic clock for client tests.
+- 2026-12-07 — T2 accepted (band: self): independently reran type check and 60 tests; inspected the implementation and browser comparisons. Worker reports the documented visual differences and isolated SDK fixture scope; live host remains T4.
