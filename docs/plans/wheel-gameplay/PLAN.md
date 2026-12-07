@@ -141,7 +141,7 @@ No findings.
 | T1 | Authoritative gameplay, synchronization and engine tests | src/, engine and session tests | Critical (gpt-6.1-sol; approved after consonant rule discrepancy) | wc-a3868ea29cd9-worker-10 | npm run check; npm test | done |
 | T2 | Wheel, board and accessible client presentation | public/, client tests | Critical (gpt-6.2-sol; lead approved) | wc-a3868ea29cd9-worker-15 | npm run check; npm test | done |
 | T3 | Document gameplay and synchronization | README.md, docs/design.md, docs/implementation.md | Standard (gpt-6-luna) | wc-a3868ea29cd9-worker-11 | npm run check; npm test; npm pack --dry-run | done |
-| T4 | Verify completed package in GameHub | tests/browser-client.cjs | Standard xhigh (gpt-6-luna; live browser retry) | wc-a3868ea29cd9-worker-17 | npm run check; npm test; npm pack --dry-run; host build and verify | in_progress |
+| T4 | Verify completed package in GameHub | tests/browser-client.cjs | Heavy (retry after active player detection failure) | pending | npm run check; npm test; npm pack --dry-run; host build and verify | in_progress |
 
 ## Log
 
@@ -392,3 +392,5 @@ No findings.
 - 2026-12-07 — T2 accepted (band: self): independently reran type check and 60 tests; inspected the implementation and browser comparisons. Worker reports the documented visual differences and isolated SDK fixture scope; live host remains T4.
 
 - 2026-12-07 — T4 first attempt passed host build and package verification on GameHub 5162f938, SDK 1.1.0, but browser checks failed twice before gameplay on masked room code and randomized first player. Fresh brief addresses both and raises effort to xhigh.
+
+- 2026-12-07 — T4 Standard xhigh passed package and host checks, but both browser runs failed before gameplay because active-player detection did not succeed. Fresh Heavy brief requires distinguishing fixture error from a reproducible host/client defect, and retaining diagnostic artifacts.
