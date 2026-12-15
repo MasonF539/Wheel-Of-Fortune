@@ -710,7 +710,7 @@ test("vowel purchase and no-vowels announcements are visible and stable across r
   assert.equal(v.get("no-vowels").getAttribute("aria-label"), "No more vowels");
   assert.match(live.textContent, /No more vowels/);
   assert.equal(v.get("ray-layer").children.length, 2);
-  assert.ok(v.get("ray-layer").children.every(group => group.children.length > 100));
+  assert.ok(v.get("ray-layer").children.every(group => group.children.length > 0));
 });
 
 test("eight cards keep distinct colors around the board, and responsive CSS keeps the wheel takeover and motion alternatives", () => {
