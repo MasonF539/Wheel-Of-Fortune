@@ -105,8 +105,10 @@ flowchart TD
 
 | # | Objective | Ownership boundary | Lane | Session id | Validation | Status |
 |---|-----------|--------------------|------|-----------|------------|--------|
-| T1 | tricky: Multi-phrase game and host completion | src/engine.ts, src/session.ts, src/definition.ts, engine/session tests | standard (gpt-6-luna) | wc-9add78802d26-worker | npm run check; npm test | in_progress |
+| T1 | tricky: Multi-phrase game and host completion | src/engine.ts, src/session.ts, src/definition.ts, engine/session tests | standard xhigh (gpt-6-luna) | wc-9add78802d26-worker-3 | npm run check; npm test | in_progress |
 | T2 | tricky: Embedded layout, no-vowels cue, and chat | public/style.css, public/template.html, public/client.js, client tests and browser fixture | standard (gpt-6-luna) | wc-9add78802d26-worker-2 | npm run check; npm test; browser comparisons | in_progress |
 | T3 | tricky: Timed and hand-controlled wheel | wheel input and animation, relevant engine and client tests after T1 and T2 | standard (gpt-6-luna) | pending | npm run check; npm test | pending |
 
 ## Log
+
+- 2026-12-15 — T1 first attempt stopped after npm test failed twice, including the final-letter progression test; rewritten brief and escalated effort to xhigh.
