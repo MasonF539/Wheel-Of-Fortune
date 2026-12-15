@@ -423,3 +423,9 @@ No findings.
 - Reconciled session list: previous workers stopped, no live or waiting worker; T1–T3 remain done and T4 blocked. Four untracked mockup drafts are untouched.
 - `f2142b7` corrects the stale no-vowels ray-count test without visual edits. Package check and 60 tests pass; pack dry run, GameHub build and package verification pass on host `5162f938` / SDK 1.1.0.
 - Live rooms exercised drag, automatic spin, pause/resume, reconnect, spectators, A/M reveals, Bankrupt, Lose a Turn, Free Play, shared position, no-vowels visibility and a separate successful solve. The full live gate still fails intermittently at a timed reveal assertion; a subsequent O failure and the old ray count assertion were confirmed fixture issues. No product defect is established. See `reports/T4-resume.md` for evidence and remaining checks. Full independent verification remains outstanding.
+
+### Reveal follow-up — 2026-12-14
+
+- Session reconciliation found no live workers; an orphaned scratch browser run completed and was collected. Prior T4 candidate branches were not accepted. The four untracked mockup drafts remain untouched.
+- A boundary-crossing regression exposed a real reveal scheduling race; `bad284d` fixes it and `f5f5c96` adds the reproducing test. The original A screenshot failure is not conclusively attributed to the race. Type checking, 61 tests, package dry run, current GameHub build and package verification passed.
+- A full deterministic live-room run and a separate mobile touch-drag smoke passed. The reusable browser check and test-only host preload are committed. See `reports/T4-reveal-followup.md` for exact coverage and limits. T4 remains blocked pending the required all-peg live contact inspection; full independent build verification also remains outstanding because this session cannot dispatch a verifier.
