@@ -1,6 +1,6 @@
 ---
 slug: gameplay-testing-fixes
-status: ready-for-review
+status: planning
 created: 2026-12-15
 ---
 
@@ -10,7 +10,10 @@ created: 2026-12-15
 
 ## Open Questions
 
-None.
+### Agree the mockups
+- **Context:** The layout must not show the room code.
+- **Options:** Agree the updated screens or request changes.
+- **Recommendation:** Review the updated screens.
 
 ## Watch List
 
@@ -30,6 +33,7 @@ None.
 | 4 | Offer 1–10 phrases, defaulting to 3, and avoid repeats within a game. | This provides a useful range within the current phrase pool. | defaulted |
 | 5 | Use the desktop and mobile v2 mockups. | The layouts were agreed. | user |
 | 6 | Treat the sample room, round and player text in the mockups as placeholder content. | Preserve room for actual GameHub title and information. | defaulted |
+| 7 | Do not display the room code in the game layout. | Mason does not want room code information shown. | user |
 
 ## Spec
 
@@ -37,7 +41,7 @@ None.
 - **Wheel:** After the active player chooses Spin, start an approximately two-second idle timer in the wheel view. Cancel or pause it during active hand interaction, on cancel, pause, turn/state change, and unmount; release the wheel to submit one authoritative spin. The wheel must track a hand smoothly in the forward direction and its ensuing spin must visibly reflect release speed, while the server remains authoritative over the result and all viewers see a consistent outcome. If idle, submit one automatic spin; remove the separate automatic-spin button. Keep a usable keyboard and reduced-motion path and avoid duplicate spins on races or reconnects.
 - **No vowels:** Match the approved cue's appearance, placement and animation at desktop and mobile sizes, including the effective CSS cascade. Use `docs/plans/wheel-gameplay/artifacts/mockup-desktop-no-vowels-v72.html` and `docs/plans/wheel-gameplay/artifacts/mockup-mobile-no-vowels-v72.html` as the visual references.
 - **Chat:** Give messages usable room, legible text and scrolling on desktop and mobile; keep each message intact and show the local player's messages on the left and others on the right using sender identity. Preserve GameHub chat behavior and make long messages wrap without breaking the layout.
-- **Layout:** Reproduce the spinning state and remove unwanted space under the consonant box. Reproduce the embedded layout at desktop and mobile sizes, including a Windows-sized viewport, and ensure the game has useful space and leaves room for the GameHub title and information. Do not assume the Windows-only cause before checking the host. If the host alone needs a change outside this repository, report the boundary and evidence.
+- **Layout:** Reproduce the spinning state and remove unwanted space under the consonant box. Reproduce the embedded layout at desktop and mobile sizes, including a Windows-sized viewport, and ensure the game has useful space and leaves room for the GameHub title and information without displaying the room code. Do not assume the Windows-only cause before checking the host. If the host alone needs a change outside this repository, report the boundary and evidence.
 - **Validation:** Run `npm run check` and `npm test`; add targeted engine/session and browser tests for multi-phrase progression, completion, score reset, timed and hand spins, chat alignment and responsive layout. Exercise embedded host behavior and compare the no-vowels effect and layout against the approved references at desktop and mobile sizes. Record any host or Windows environment limitation honestly.
 
 ### Mockups
