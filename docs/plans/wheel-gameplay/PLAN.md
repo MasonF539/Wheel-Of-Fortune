@@ -1,6 +1,6 @@
 ---
 slug: wheel-gameplay
-status: implementing
+status: verifying
 created: 2026-12-03
 ---
 
@@ -429,3 +429,5 @@ No findings.
 - Session reconciliation found no live workers; an orphaned scratch browser run completed and was collected. Prior T4 candidate branches were not accepted. The four untracked mockup drafts remain untouched.
 - A boundary-crossing regression exposed a real reveal scheduling race; `bad284d` fixes it and `f5f5c96` adds the reproducing test. The original A screenshot failure is not conclusively attributed to the race. Type checking, 61 tests, package dry run, current GameHub build and package verification passed.
 - A full deterministic live-room run and a separate mobile touch-drag smoke passed. The reusable browser check and test-only host preload are committed. See `reports/T4-reveal-followup.md` for exact coverage and limits. A subsequent live mobile touch spin sampled deflection at all 36 peg positions, and the saved full-room test passed again. T4 checks are accepted; full independent build verification remains outstanding because this session cannot dispatch a verifier.
+
+- 2026-12-14 — T4 accepted after live integration and all-peg samples. Full verification is pending a permitted independent verifier; see COMPLETION.md.
