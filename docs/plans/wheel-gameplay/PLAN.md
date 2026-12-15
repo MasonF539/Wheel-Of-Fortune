@@ -1,6 +1,6 @@
 ---
 slug: wheel-gameplay
-status: verifying
+status: done
 created: 2026-12-03
 ---
 
