@@ -73,7 +73,7 @@ Disconnected players are skipped. If everyone is offline, the session remains in
 
 The package declares `@masonf539/game-sdk` 1.0.1 as its development dependency and peer range `^1.0.1 || ^1.1.0-beta.0`. Its manifest uses the embedded-client contract and enables GameHub chat for 2–8 players. Room membership, spectators, randomness, event/state broadcasts, finish and lifecycle callbacks are provided by the SDK. The SDK's `GameMember` type does not include per-player ping or a ping event; the scoreboard uses the supplied finite `pingMs` value when present, otherwise its disconnected-plug fallback.
 
-The engine/session implementation and local validation are covered by T1. Package dry-run is checked in this task. Integrated package installation, build, `verify:packages`, disposable-host interaction, and live browser checks belong to T4 and have not yet been established by these notes. No GameHub host changes are included.
+The completed package was installed from a locked local archive into a disposable GameHub checkout at main commit `5162f938dcfe0a8ca20024a7803c877df1d1d96b` (host 1.2.0, SDK 1.1.0). Host build, `verify:packages`, and live multi-player browser checks passed; see `docs/plans/wheel-gameplay/reports/T4-reveal-followup.md` in the source repository for coverage and limits. No GameHub host changes are included.
 
 ## Local verification
 
