@@ -10,7 +10,10 @@ created: 2026-12-15
 
 ## Open Questions
 
-None currently.
+### Agree the mockups
+- **Context:** Chat and layout need more room at desktop and mobile sizes.
+- **Options:** Agree the proposed screens or request changes.
+- **Recommendation:** Review the proposed screens before build.
 
 ## Watch List
 
