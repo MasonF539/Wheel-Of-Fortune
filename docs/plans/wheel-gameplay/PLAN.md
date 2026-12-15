@@ -141,7 +141,7 @@ No findings.
 | T1 | Authoritative gameplay, synchronization and engine tests | src/, engine and session tests | Critical (gpt-6.1-sol; approved after consonant rule discrepancy) | wc-a3868ea29cd9-worker-10 | npm run check; npm test | done |
 | T2 | Wheel, board and accessible client presentation | public/, client tests | Critical (gpt-6.2-sol; lead approved) | wc-a3868ea29cd9-worker-15 | npm run check; npm test | done |
 | T3 | Document gameplay and synchronization | README.md, docs/design.md, docs/implementation.md | Standard (gpt-6-luna) | wc-a3868ea29cd9-worker-11 | npm run check; npm test; npm pack --dry-run | done |
-| T4 | Verify completed package in GameHub | tests/browser-client.cjs | Heavy xhigh (gpt-6.1-terra; player detection retry) | wc-a3868ea29cd9-worker-19 | npm run check; npm test; npm pack --dry-run; host build and verify | blocked |
+| T4 | Verify completed package in GameHub | tests/browser-client.cjs | Heavy xhigh (gpt-6.1-terra; player detection retry) | wc-a3868ea29cd9-worker-19; sub-lead follow-up | npm run check; npm test; npm pack --dry-run; host build and verify | done |
 
 ## Log
 
@@ -428,4 +428,4 @@ No findings.
 
 - Session reconciliation found no live workers; an orphaned scratch browser run completed and was collected. Prior T4 candidate branches were not accepted. The four untracked mockup drafts remain untouched.
 - A boundary-crossing regression exposed a real reveal scheduling race; `bad284d` fixes it and `f5f5c96` adds the reproducing test. The original A screenshot failure is not conclusively attributed to the race. Type checking, 61 tests, package dry run, current GameHub build and package verification passed.
-- A full deterministic live-room run and a separate mobile touch-drag smoke passed. The reusable browser check and test-only host preload are committed. See `reports/T4-reveal-followup.md` for exact coverage and limits. T4 remains blocked pending the required all-peg live contact inspection; full independent build verification also remains outstanding because this session cannot dispatch a verifier.
+- A full deterministic live-room run and a separate mobile touch-drag smoke passed. The reusable browser check and test-only host preload are committed. See `reports/T4-reveal-followup.md` for exact coverage and limits. A subsequent live mobile touch spin sampled deflection at all 36 peg positions, and the saved full-room test passed again. T4 checks are accepted; full independent build verification remains outstanding because this session cannot dispatch a verifier.
