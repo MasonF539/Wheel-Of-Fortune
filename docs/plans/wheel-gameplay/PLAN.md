@@ -417,3 +417,9 @@ No findings.
 - T4 is still blocked. Latest worker-19 report commit `e5af61b` is unmerged. Package checks and GameHub build/package verification passed against `5162f938` / SDK 1.1.0. The live-browser run still has an unresolved reveal timing assertion; special wedges, automatic spin, solve and live no-vowels remain unverified.
 - `wc.js session list` at this checkpoint showed all workers stopped; only lead-4 and sub-lead-2 were live. Four untracked mockup drafts remain untouched: desktop/mobile no-vowels v12 and v13.
 - Resume only on an explicit request. First inspect this section and `reports/T4.md` from worker-19's branch, then decide whether to diagnose reveal timing and complete the listed T4 room checks. Current code edits are already committed; preserve them while resuming.
+
+### Resume checkpoint — 2026-12-14
+
+- Reconciled session list: previous workers stopped, no live or waiting worker; T1–T3 remain done and T4 blocked. Four untracked mockup drafts are untouched.
+- `f2142b7` corrects the stale no-vowels ray-count test without visual edits. Package check and 60 tests pass; pack dry run, GameHub build and package verification pass on host `5162f938` / SDK 1.1.0.
+- Live rooms exercised drag, automatic spin, pause/resume, reconnect, spectators, A/M reveals, Bankrupt, Lose a Turn, Free Play, shared position, no-vowels visibility and a separate successful solve. The full live gate still fails intermittently at a timed reveal assertion; a subsequent O failure and the old ray count assertion were confirmed fixture issues. No product defect is established. See `reports/T4-resume.md` for evidence and remaining checks. Full independent verification remains outstanding.
