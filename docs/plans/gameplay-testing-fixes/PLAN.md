@@ -1,6 +1,6 @@
 ---
 slug: gameplay-testing-fixes
-status: planning
+status: ready-for-review
 created: 2026-12-15
 ---
 
@@ -10,10 +10,7 @@ created: 2026-12-15
 
 ## Open Questions
 
-### Agree the mockups
-- **Context:** Chat and layout need more room at desktop and mobile sizes.
-- **Options:** Agree the proposed screens or request changes.
-- **Recommendation:** Review the proposed screens before build.
+None.
 
 ## Watch List
 
@@ -31,6 +28,7 @@ created: 2026-12-15
 | 2 | Scores carry across phrases in one game and reset for the next game. | One game contains multiple phrases. | user |
 | 3 | Start the automatic spin delay when the player chooses to spin, not when their turn begins. | Players must have time to buy a vowel or solve instead. | defaulted |
 | 4 | Offer 1–10 phrases, defaulting to 3, and avoid repeats within a game. | This provides a useful range within the current phrase pool. | defaulted |
+| 5 | Use the desktop and mobile v2 mockups. | The layouts were agreed. | user |
 
 ## Spec
 
@@ -43,7 +41,8 @@ created: 2026-12-15
 
 ### Mockups
 
-Pending agreement.
+- `docs/plans/gameplay-testing-fixes/artifacts/mockup-desktop-embedded-game-v2.html` — embedded game, desktop 1440 × 900.
+- `docs/plans/gameplay-testing-fixes/artifacts/mockup-mobile-embedded-game-v2.html` — embedded game, mobile 390 × 844.
 
 ## Accepted Risks
 
@@ -56,6 +55,15 @@ Pending agreement.
 |---|---------------|-------|
 
 ## Review Rounds
+
+### Round 1 — 2026-12-15
+
+**Lanes:** gpt; cross-family: no.
+
+**Changed since Round N-1:** n/a (first round — whole Spec in scope).
+
+| Lane | Reported | Finding | Lead verdict | Resolution |
+|------|----------|---------|--------------|------------|
 
 ## Prior Work
 
