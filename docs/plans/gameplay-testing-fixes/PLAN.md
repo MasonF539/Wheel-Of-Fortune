@@ -1,6 +1,6 @@
 ---
 slug: gameplay-testing-fixes
-status: planning
+status: ready-for-review
 created: 2026-12-15
 ---
 
@@ -10,10 +10,7 @@ created: 2026-12-15
 
 ## Open Questions
 
-### Agree the mockups
-- **Context:** The layout must not show the room code.
-- **Options:** Agree the updated screens or request changes.
-- **Recommendation:** Review the updated screens.
+None.
 
 ## Watch List
 
@@ -34,10 +31,11 @@ created: 2026-12-15
 | 5 | Use the desktop and mobile v2 mockups. | The layouts were agreed. | user |
 | 6 | Treat the sample room, round and player text in the mockups as placeholder content. | Preserve room for actual GameHub title and information. | defaulted |
 | 7 | Do not display the room code in the game layout. | Mason does not want room code information shown. | user |
+| 8 | Use the desktop and mobile v3 mockups, superseding v2. | They omit the room code. | user |
 
 ## Spec
 
-- **Game length and completion:** Expose a GameHub game setting for 1–10 phrases, default 3; validate the setting server-side. Choose distinct phrases from the available pool within a game. Advance after a correct solve or the last letter reveal, keeping player scores across phrases and clearing phrase-specific guesses, reveal, spin and turn state. Use the existing scoring and winner rules; select the highest total, including ties, at the end of the final phrase. A fresh game starts with zero scores. Preserve a readable final result and call the GameHub finish callback exactly once. Reproduce the reported failure in the host if possible, fix any cause within the package, and exercise completion through the host contract, including a final-letter reveal, a solve, and a new game. If a host-side defect prevents completion, surface it rather than claim it fixed.
+- **Game length and completion:** Expose a GameHub game setting for 1–10 phrases, default 3; validate the setting server-side. Choose distinct phrases from the available pool within a game. Show the completed phrase long enough for all players to read it before advancing after a correct solve or the last letter reveal, keeping player scores across phrases and clearing phrase-specific guesses, reveal, spin and turn state. Use the existing scoring and winner rules; select the highest total, including ties, at the end of the final phrase. A fresh game starts with zero scores. Preserve a readable final result and call the GameHub finish callback exactly once. Reproduce the reported failure in the host if possible, fix any cause within the package, and exercise completion through the host contract, including a final-letter reveal, a solve, and a new game. If a host-side defect prevents completion, surface it rather than claim it fixed.
 - **Wheel:** After the active player chooses Spin, start an approximately two-second idle timer in the wheel view. Cancel or pause it during active hand interaction, on cancel, pause, turn/state change, and unmount; release the wheel to submit one authoritative spin. The wheel must track a hand smoothly in the forward direction and its ensuing spin must visibly reflect release speed, while the server remains authoritative over the result and all viewers see a consistent outcome. If idle, submit one automatic spin; remove the separate automatic-spin button. Keep a usable keyboard and reduced-motion path and avoid duplicate spins on races or reconnects.
 - **No vowels:** Match the approved cue's appearance, placement and animation at desktop and mobile sizes, including the effective CSS cascade. Use `docs/plans/wheel-gameplay/artifacts/mockup-desktop-no-vowels-v72.html` and `docs/plans/wheel-gameplay/artifacts/mockup-mobile-no-vowels-v72.html` as the visual references.
 - **Chat:** Give messages usable room, legible text and scrolling on desktop and mobile; keep each message intact and show the local player's messages on the left and others on the right using sender identity. Preserve GameHub chat behavior and make long messages wrap without breaking the layout.
@@ -46,8 +44,8 @@ created: 2026-12-15
 
 ### Mockups
 
-- `docs/plans/gameplay-testing-fixes/artifacts/mockup-desktop-embedded-game-v2.html` — embedded game, desktop 1440 × 900.
-- `docs/plans/gameplay-testing-fixes/artifacts/mockup-mobile-embedded-game-v2.html` — embedded game, mobile 390 × 844.
+- `docs/plans/gameplay-testing-fixes/artifacts/mockup-desktop-embedded-game-v3.html` — embedded game, desktop 1440 × 900.
+- `docs/plans/gameplay-testing-fixes/artifacts/mockup-mobile-embedded-game-v3.html` — embedded game, mobile 390 × 844.
 
 ## Accepted Risks
 
@@ -63,9 +61,18 @@ created: 2026-12-15
 
 ### Round 1 — 2026-12-15
 
-**Lanes:** gpt; cross-family: no.
+**Lanes:** gpt; cross-family: no. Stopped before completion when the layout changed; report discarded.
 
 **Changed since Round N-1:** n/a (first round — whole Spec in scope).
+
+| Lane | Reported | Finding | Lead verdict | Resolution |
+|------|----------|---------|--------------|------------|
+
+### Round 2 — 2026-12-15
+
+**Lanes:** gpt; cross-family: no.
+
+**Changed since Round 1:** Room code removed from layout and revised mockups agreed; completed phrases remain readable between rounds. Review the whole Spec.
 
 | Lane | Reported | Finding | Lead verdict | Resolution |
 |------|----------|---------|--------------|------------|
