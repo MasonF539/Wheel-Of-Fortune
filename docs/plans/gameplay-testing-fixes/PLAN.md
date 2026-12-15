@@ -111,4 +111,6 @@ flowchart TD
 
 ## Log
 
+- 2026-12-15 — Mason requested WSL shutdown. T1 first attempt checkpoint 587b7d7 failed npm test; replacement worker-3 has unaccepted work and two check failures. T2 checkpoint d6ce3ae is incomplete: v3 spinning layout still differs. Preserve both worker branches and reconcile on resume; T3 has not started. No full verification was performed.
+
 - 2026-12-15 — T1 first attempt stopped after npm test failed twice, including the final-letter progression test; rewritten brief and escalated effort to xhigh.
