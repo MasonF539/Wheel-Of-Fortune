@@ -162,6 +162,8 @@ function createClient(options: { reducedMotion?: boolean; role?: string; denied?
   installMarkup(document, root);
   let time = 0;
   let nextTimer = 0;
+  let clockIncrement = 0;
+  let clockOffset = 0;
   const timers = new Map<number, { at: number; callback: () => void }>();
   function later(callback: () => void, delay: number) {
     const id = ++nextTimer;
@@ -184,7 +186,7 @@ function createClient(options: { reducedMotion?: boolean; role?: string; denied?
       requestAnimationFrame: (callback: () => void) => later(callback, 16),
       cancelAnimationFrame: (id: number) => timers.delete(id)
     },
-    document, performance: { now: () => time }, setTimeout: later, clearTimeout: (id: number) => timers.delete(id)
+    document, performance: { now: () => { const value = time + clockOffset; clockOffset += clockIncrement; return value; } }, setTimeout: later, clearTimeout: (id: number) => timers.delete(id)
   });
   const client = module.mount({
     root, memberId: "p1", role: options.role ?? "player",
@@ -208,7 +210,8 @@ function createClient(options: { reducedMotion?: boolean; role?: string; denied?
   }
   return {
     client, root, get: (name: string) => root.querySelector(`[data-${name}]`)!,
-    document, actions, chatSent, notifications, media, advance, timers
+    document, actions, chatSent, notifications, media, advance, timers,
+    tickClock: (increment: number) => { clockIncrement = increment; clockOffset = 0; }
   };
 }
 
@@ -652,6 +655,17 @@ test("public reveal order uses character positions, one new letter per second, t
   assert.equal(v.get("outcome").hidden, false);
   assert.match(v.get("outcome").textContent, /Alex wins/);
   assert.equal(v.root.querySelector(".flipping"), null);
+});
+
+test("reveal schedules its final transition when the clock crosses a boundary during rendering", () => {
+  const v = createClient();
+  v.client.receiveState(state({ canAct: false, reveal: reveal(0, { positions: [1] }), revealSequence: 1, guesses: ["e"] }));
+  const timer = [...v.timers.values()][0];
+  timer.at = 999.8;
+  v.tickClock(0.1);
+  v.advance(1002);
+  assert.equal(tile(v, 1).textContent, "E");
+  assert.equal(tile(v, 1).classList.contains("flipping"), false);
 });
 
 test("late viewers reconstruct masked reveal positions and ignore early notifications without leaking the answer", () => {
