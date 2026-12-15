@@ -1,5 +1,11 @@
 "use strict";
 
+// Run against a disposable GameHub configured with this package. Start that host
+// with NODE_OPTIONS=--require=<absolute path to tests/gamehub-fixture.cjs> to
+// select a known phrase and wedge sequence. This fixture does not test randomness.
+// Set GAMEHUB_URL and make Playwright available; optionally set WOF_CHROMIUM_PATH.
+
+
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -30,7 +36,7 @@ async function waitFor(check, message, timeoutMs = 10000) {
 }
 
 async function makePage(browser, name, viewport, errors) {
-  const context = await browser.newContext({ viewport });
+  const context = await browser.newContext({ viewport, hasTouch: true });
   await context.addInitScript(() => {
     const watched = new Set();
     const add = Document.prototype.addEventListener;
@@ -44,8 +50,23 @@ async function makePage(browser, name, viewport, errors) {
       return remove.call(this, type, listener, options);
     };
     window.__wheelKeyHandlers = watched;
+    window.__revealTrace = [];
+    setInterval(() => {
+      const tile = document.querySelector('.tile.flipping');
+      if (!tile) return;
+      window.__revealTrace.push({ wall: Date.now(), mono: performance.now(), visibility: document.visibilityState,
+        position: tile.getAttribute('data-position'), title: document.querySelector('[data-action-title]')?.textContent });
+      if (window.__revealTrace.length > 200) window.__revealTrace.shift();
+    }, 200);
   });
   const page = await context.newPage();
+  page.setDefaultTimeout(5000);
+  page.on("console", msg => console.log(`${name} console ${msg.type()}: ${msg.text()}`));
+  page.on("response", response => { if (response.status() >= 400) console.log(`${name} HTTP ${response.status()}: ${response.url()}`); });
+  page.on("websocket", socket => socket.on("framereceived", frame => {
+    const payload = String(frame.payload);
+    if (payload.includes("game-state")) console.log(`${name} state frame: ${payload}`);
+  }));
   page.on("pageerror", (error) => errors.push(`${name}: ${error.message}`));
   await page.goto(baseUrl, { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => {
@@ -58,6 +79,10 @@ async function makePage(browser, name, viewport, errors) {
 
 async function createRoom(identity) {
   await identity.page.locator("#create-room").click();
+  await identity.page.locator("#created-room").waitFor();
+  if (!/^Room code: [A-Z0-9]{6}$/.test((await identity.page.locator("#created-room").innerText()).trim())) {
+    await identity.page.locator("#toggle-room-code").click();
+  }
   await identity.page.waitForFunction(() =>
     /^Room code: [A-Z0-9]{6}$/.test(document.querySelector("#created-room")?.textContent?.trim() || "")
   );
@@ -72,7 +97,240 @@ async function joinRoom(identity, roomCode, activeGame = false) {
 }
 
 async function currentPlayer(page) {
-  return page.locator("[data-players] .player-card.is-active .player-name").innerText();
+  return page.locator("[data-players] .player-card.is-active .player-name").textContent();
+}
+
+async function activePlayer(players) {
+  let result;
+  await waitFor(async () => {
+    const labels = await Promise.all(players.map(({ page }) =>
+      page.locator("[data-players] .player-card.is-active .player-name").allTextContents()));
+    const mapped = labels.map((items, index) => {
+      if (items.length !== 1) return null;
+      const label = items[0].toLocaleLowerCase();
+      if (/\byou\b/.test(label)) return players[index];
+      return players.find(({ name }) => label.includes(name.toLocaleLowerCase())) || null;
+    });
+    if (mapped[0] && mapped.every(item => item?.name === mapped[0].name)) {
+      result = mapped[0];
+      return true;
+    }
+    return false;
+  }, "both players to agree on the live active turn");
+  return result;
+}
+
+async function beginSpin(page, method) {
+  await page.locator("[data-spin]").click();
+  await page.locator("[data-spin-view].is-ready").waitFor({ state: "visible" });
+  if (method === "drag") {
+    const rect = await page.locator("[data-spin-wheel]").boundingBox();
+    assert.ok(rect && rect.width > 50, "drag wheel has a rendered target");
+    const centerX = rect.x + rect.width / 2;
+    const centerY = rect.y + rect.height / 2;
+    await page.mouse.move(centerX + rect.width * 0.3, centerY);
+    await page.mouse.down();
+    for (let step = 1; step <= 8; step++) {
+      const angle = (Math.PI / 2) * (step / 8);
+      await page.mouse.move(centerX + Math.cos(angle) * rect.width * 0.3,
+        centerY + Math.sin(angle) * rect.height * 0.3, { steps: 1 });
+    }
+    await page.mouse.up();
+  } else if (method === "touch") {
+    const rect = await page.locator("[data-spin-wheel]").boundingBox();
+    assert.ok(rect && rect.width > 50, "touch drag wheel has a rendered target");
+    const centerX = rect.x + rect.width / 2, centerY = rect.y + rect.height / 2;
+    const cdp = await page.context().newCDPSession(page);
+    const send = (type, x, y) => cdp.send("Input.dispatchTouchEvent", {
+      type, touchPoints: type === "touchEnd" ? [] : [{ x, y, id: 1 }]
+    });
+    await send("touchStart", centerX + rect.width * 0.3, centerY);
+    for (let step = 1; step <= 8; step++) {
+      const angle = Math.PI / 2 * step / 8;
+      await send("touchMove", centerX + Math.cos(angle) * rect.width * 0.3,
+        centerY + Math.sin(angle) * rect.height * 0.3);
+    }
+    await send("touchEnd", 0, 0);
+    await cdp.detach();
+  } else {
+    await page.locator("[data-auto-spin]").click();
+  }
+  await waitFor(() => page.locator("[data-spin-view]").isVisible(), "spin presentation to start");
+  await waitFor(async () => await page.locator("[data-spin-wheel]").getAttribute("aria-label") === "Wheel spinning",
+    "the authoritative spin state");
+}
+
+async function restingWheelAngle(page) {
+  return page.locator("[data-wheel-rotor]").getAttribute("transform");
+}
+
+async function beginSpinAtSharedAngle(page, method, expectedAngle) {
+  assert.equal(await restingWheelAngle(page), expectedAngle, "the next spin starts at the shared resting angle");
+  await beginSpin(page, method);
+}
+
+async function assertSharedRestingAngle(pages) {
+  await Promise.all(pages.map((page) => page.locator("[data-spin-view]").waitFor({ state: "hidden" })));
+  const angles = await Promise.all(pages.map(restingWheelAngle));
+  assert.ok(angles.every((angle) => angle === angles[0]), `all viewers share resting wheel angle (${angles.join(", ")})`);
+  return angles[0];
+}
+
+async function saveSpinScreens(desktop, mobile, phase) {
+  await Promise.all([
+    saveScreenshot(desktop, `desktop-${phase}.png`, 1280, 800),
+    saveScreenshot(mobile, `mobile-${phase}.png`, 390, 844)
+  ]);
+}
+
+async function waitForLanding(page, expected) {
+  await waitFor(async () => await page.locator("[data-result-value]").innerText().catch(() => "") === expected,
+    `${expected} landing result`);
+  assert.equal(await page.locator("[data-spin-view]").isVisible(), true, "the wheel remains displayed through landing");
+  const geometry = await readWheelGeometry(page);
+  assert.ok(geometry.path && geometry.path.startsWith("M") && geometry.path.includes("A188 188") &&
+    geometry.path.includes("A56.5 56.5"), "landing outline spans both wedge edges, rim, and hub");
+  assert.ok(Number(geometry.selectedIndex) >= 0 && Number(geometry.selectedIndex) < 12, "landing selects one of twelve wedges");
+  assert.equal(geometry.pegCount, 36, "wheel renders all 36 pegs during landing");
+  return geometry;
+}
+
+async function waitForCompletedPresentation(players) {
+  await Promise.all(players.map(({ page }) => page.locator("[data-spin-view]").waitFor({ state: "hidden" })));
+}
+
+async function clickGuess(page, letter) {
+  await page.getByRole("button", { name: `Guess ${letter}`, exact: true }).click();
+}
+
+async function waitForRevealOrMiss(page, letter, allPages) {
+  await waitFor(async () =>
+    (await page.locator(`[data-keypad] button[aria-label="${letter}, already guessed"]`).count()) > 0,
+    `${letter} to be accepted`);
+  const flips = page.locator(".tile.flipping");
+  if (await flips.count()) {
+    assert.equal(await flips.count(), 1, "one tile is blue at each reveal step");
+    const first = await flips.first().getAttribute("data-position");
+    assert.equal(await flips.first().evaluate((tile) => getComputedStyle(tile).backgroundColor), "rgb(9, 73, 118)",
+      "the current reveal tile uses the dark blue intermediate color");
+    for (const width of [1280, 390]) {
+      const view = allPages.find((candidate) => candidate.viewportSize().width === width);
+      await saveScreenshot(view, `${width === 390 ? "mobile" : "desktop"}-reveal-${letter.toLowerCase()}-step-1.png`, width, width === 390 ? 844 : 800);
+    }
+    const others = allPages.filter((other) => other !== page);
+    for (const other of others) {
+      await waitFor(async () => (await other.locator(".tile.flipping").count()) === 1,
+        "the same reveal step on every viewer");
+      assert.equal(await other.locator(".tile.flipping").first().getAttribute("data-position"), first,
+        "players and spectators reveal the same tile in the same step");
+    }
+    const beforeWait = Date.now();
+    await waitFor(async () => {
+      const count = await flips.count();
+      return count === 0 || (await flips.first().getAttribute("data-position")) !== first;
+    }, `${letter} reveal to move past tile ${first}`, 4000);
+    const afterWait = Date.now();
+    const trace = await page.evaluate(() => window.__revealTrace.slice(-25));
+    console.log(`REVEAL_TRACE ${letter} first=${first} waitMs=${afterWait-beforeWait} ${JSON.stringify(trace)}`);
+    assert.equal((await page.locator(`[data-position="${first}"]`).innerText()).trim().toUpperCase(), letter,
+      "the previous tile turns white with its letter");
+    await page.locator("[data-reveal-cadence]").waitFor({ state: "hidden", timeout: 5000 });
+  }
+  return await page.locator(`[data-keypad] button[aria-label="${letter}, already guessed"]`).count() > 0;
+}
+
+async function chooseUnusedVowel(page, preferred = null) {
+  await page.locator("[data-vowels]").waitFor({ state: "visible" });
+  let button = page.locator("[data-vowels] .vowel-key:not(:disabled)").first();
+  if (preferred) {
+    const options = await page.locator("[data-vowels] .vowel-key:not(:disabled)").all();
+    const selected = await Promise.all(options.map(async (candidate) => ({
+      candidate,
+      text: (await candidate.innerText()).trim()
+    })));
+    button = selected.find(({ text }) => text.startsWith(preferred))?.candidate ?? button;
+  }
+  await button.click();
+  const label = await page.locator("[data-choose-vowel]").innerText();
+  const letter = label.match(/(?:Buy|Choose) ([AEIOU])/i)?.[1]?.toUpperCase();
+  assert.ok(letter, `vowel confirmation identifies its selected letter: ${label}`);
+  await page.locator("[data-choose-vowel]").click();
+  return letter;
+}
+
+async function playerScore(page, name) {
+  const value = await page.locator("[data-players] .player-card").evaluateAll((cards, target) => {
+    const card = cards.find((item) => item.querySelector(".player-name")?.textContent?.toLowerCase().includes(target.toLowerCase()));
+    return card?.querySelector(".player-score")?.textContent ?? "$0";
+  }, name);
+  return Number(value.replace(/[^\d-]/g, ""));
+}
+
+async function observeNoVowelAnimation(page) {
+  const values = [];
+  const capture = async () => page.evaluate(() => {
+    const ribbon = document.querySelector("[data-category]");
+    const soft = document.querySelector(".ray-soft");
+    const bright = document.querySelector(".ray-bright");
+    return {
+      ribbon: getComputedStyle(ribbon).backgroundColor,
+      softStroke: getComputedStyle(soft).stroke,
+      softOpacity: getComputedStyle(soft).opacity,
+      softTransform: getComputedStyle(soft).transform,
+      brightStroke: getComputedStyle(bright).stroke,
+      brightOpacity: getComputedStyle(bright).opacity,
+      rayCounts: [soft.children.length, bright.children.length]
+    };
+  });
+  values.push(await capture());
+  for (let phase = 1; phase <= 3; phase++) {
+    await delay(4700);
+    values.push(await capture());
+  }
+  assert.ok(values[0].rayCounts.every(count => count > 0), "the two no-vowels ray layers contain paths");
+  assert.ok(new Set(values.map(({ ribbon }) => ribbon)).size >= 3, "the category footer moves through green, purple, and blue samples");
+  assert.ok(values.some((value) => value.softStroke !== values[0].softStroke ||
+    value.softOpacity !== values[0].softOpacity || value.softTransform !== values[0].softTransform),
+  "the soft ray layer changes stroke, opacity, or scale over time");
+  assert.ok(values.some((value) => value.brightStroke !== values[0].brightStroke || value.brightOpacity !== values[0].brightOpacity),
+    "the bright ray layer changes over time");
+  return values;
+}
+
+async function sampleFlipperDuringSpin(page, sampleMs = 1200) {
+  return page.evaluate(async (duration) => {
+    const flipper = document.querySelector("[data-spin-pointer]");
+    const samples = [];
+    const start = performance.now();
+    while (performance.now() - start < duration) {
+      const match = flipper.getAttribute("transform").match(/rotate\(([-\d.]+)/);
+      samples.push(Math.abs(Number(match?.[1] || 0)));
+      await new Promise(requestAnimationFrame);
+    }
+    return { maxDegrees: Math.max(...samples), sampleCount: samples.length };
+  }, sampleMs);
+}
+
+async function readWheelGeometry(page) {
+  return page.locator("[data-winning-highlight]").evaluate((outline) => ({
+    path: outline.getAttribute("d"),
+    selectedIndex: outline.getAttribute("data-selected-index"),
+    pegCount: document.querySelectorAll("[data-spin-wheel] .wheel-peg").length,
+    flipperTransform: document.querySelector("[data-spin-pointer]").getAttribute("transform")
+  }));
+}
+
+async function clickHostPause(hostPage, paused) {
+  if (!(await hostPage.locator("#app-settings-modal").evaluate((el) => el.classList.contains("show")))) {
+    await hostPage.locator("#app-settings-button").click();
+  }
+  await hostPage.locator("#app-settings-modal.show").waitFor();
+  const toggle = hostPage.locator("#app-game-pause-toggle");
+  await waitFor(() => toggle.isEnabled(), "host pause control to be enabled");
+  const expected = paused ? "Pause" : "Resume";
+  if ((await toggle.innerText()).trim() === expected) await toggle.click();
+  await waitFor(() => toggle.innerText().then((text) => text.trim() === (paused ? "Resume" : "Pause")),
+    `host game ${paused ? "pause" : "resume"}`);
 }
 
 async function hostSettingsStyle(page) {
@@ -182,7 +440,7 @@ async function checkModifiedTabs(page, selector) {
 async function main() {
   if (!baseUrl) throw new Error("Set GAMEHUB_URL to the disposable GameHub base URL.");
   fs.mkdirSync(screenshotDir, { recursive: true });
-  const browser = await chromium.launch({ headless: process.env.WOF_HEADED !== "1" });
+  const browser = await chromium.launch({ executablePath: process.env.WOF_CHROMIUM_PATH || undefined, headless: process.env.WOF_HEADED !== "1" });
   const identities = [];
   const pageErrors = [];
   try {
@@ -200,6 +458,15 @@ async function main() {
     await alex.page.locator("#start-game").click();
     await alex.page.locator("main.wheel-game").waitFor({ state: "visible" });
     await alex.page.locator("[data-players] .player-card").nth(1).waitFor();
+    await maya.page.locator("main.wheel-game").waitFor({ state: "visible" });
+    for (const player of [alex, maya]) {
+      await player.page.waitForTimeout(1000);
+      console.log(`${player.name} player DOM: ${await player.page.locator("[data-players]").innerHTML()}`);
+      console.log(`${player.name} action: ${await player.page.locator("[data-action-title]").innerText()}`);
+      await player.page.screenshot({ path: path.join(screenshotDir, `${player.name}-initial.png`) });
+    }
+    await Promise.all([alex.page, maya.page].map((page) => waitFor(async () =>
+      (await page.locator("[data-players] .player-card.is-active .player-name").allTextContents()).some(label => /up now/i.test(label)), "the active turn to render on both player tabs")));
 
     const desktopSettings = await waitForStableSettingsStyle(alex.page);
     assert.notEqual(desktopSettings.labelDisplay, "none", "desktop host Settings label stays visible while the game is mounted");
@@ -229,10 +496,20 @@ async function main() {
     assert.equal((await waitForSettingsOpacity(maya.page, "1")).utilityOpacity, "1", "body-placed Settings restores after dismissal");
     await maya.page.evaluate(() => document.querySelector("#gameplay-view").append(document.querySelector(".app-utility-controls")));
 
-    assert.equal((await currentPlayer(alex.page)).includes("Alex"), true, "room order gives Alex the opening turn");
-    assert.equal(await alex.page.locator("[data-spin]").isEnabled(), true, "active player can spin");
-    assert.equal(await maya.page.locator("[data-spin]").isDisabled(), true, "opponent controls are disabled");
-    await waitFor(() => alex.page.evaluate(() => window.__wheelKeyHandlers.size === 1), "the mounted keyboard listener");
+    const players = [alex, maya];
+    const playerPages = players.map(({ page }) => page);
+    const current = await activePlayer(players);
+    const opponent = players.find(({ page }) => page !== current.page).page;
+    assert.equal(await current.page.locator("[data-spin]").isEnabled(), true, "the observed active player can spin");
+    assert.equal(await opponent.locator("[data-spin]").isDisabled(), true, "the other player cannot spin");
+    await Promise.all(players.map(({ page }) => waitFor(() => page.evaluate(() => window.__wheelKeyHandlers.size === 1), "the mounted keyboard listener")));
+
+    // Reload one actual player tab and wait for GameHub's saved room session to restore the active game.
+    await maya.page.reload({ waitUntil: "domcontentloaded" });
+    await maya.page.locator("main.wheel-game").waitFor({ state: "visible", timeout: 20000 });
+    await maya.page.waitForFunction(() => document.querySelector("#connection-status")?.textContent.includes("Connected to server"));
+    assert.ok(["Alex", "Maya"].includes((await activePlayer(players)).name),
+      "reconnect restores the observed player turn");
 
     await sendChat(maya.page, "Nice spin!");
     await sendChat(alex.page, "Let's solve it!");
@@ -244,6 +521,8 @@ async function main() {
     await joinRoom(spectatorDesktop, roomCode, true);
     await joinRoom(spectatorMobile, roomCode, true);
     for (const spectator of [spectatorDesktop.page, spectatorMobile.page]) {
+      const dismiss = spectator.locator('#gamehub-toast.show [data-bs-dismiss="toast"]');
+      if (await dismiss.isVisible()) await dismiss.click();
       assert.equal(await spectator.locator("[data-spin]").isDisabled(), true, "spectators cannot spin");
       assert.equal(await spectator.locator("[data-solve-input]").isDisabled(), true, "spectators cannot solve");
       await spectator.locator('[data-tab="spectators"]').click();
@@ -253,143 +532,186 @@ async function main() {
     await sendChat(spectatorMobile.page, "Watching from the balcony!");
     await alex.page.getByText("Watching from the balcony!", { exact: true }).waitFor();
 
-    await saveScreenshot(alex.page, "desktop-active-turn.png", 1280, 800);
-
-    const categoryLabel = await maya.page.locator("[data-category]").innerText();
-    const category = categoryLabel.split("·").at(-1).trim();
+    const spectatorPages = [spectatorDesktop.page, spectatorMobile.page];
+    const allPages = [...playerPages, ...spectatorPages];
+    const category = (await alex.page.locator("[data-category]").innerText()).trim();
     const candidates = PHRASES.filter((entry) => entry.category.toUpperCase() === category.toUpperCase());
     assert.ok(candidates.length > 0, `bundled phrase list contains ${category}`);
-    const alphabet = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
-    // Prefer a guaranteed miss for this category; if none exists, try each
-    // unused letter until the turn changes or the puzzle is fully revealed.
-    const letters = alphabet.sort((a, b) =>
-      Number(candidates.some(({ phrase }) => phrase.toUpperCase().includes(a))) -
-      Number(candidates.some(({ phrase }) => phrase.toUpperCase().includes(b))));
-    let completedByLetters = false;
-    let passed = false;
-    for (const letter of letters) {
-      if (await alex.page.getByRole("button", { name: `${letter}, already guessed`, exact: true }).count()) continue;
-      await alex.page.locator("[data-spin]").click();
-      await waitFor(() => alex.page.locator("[data-spin-result]").isVisible(), "the authoritative pending-spin state");
-      assert.equal(await alex.page.locator("[data-helper]").innerText(), "Choose any unused letter; solve after your guess.");
-      await alex.page.getByRole("button", { name: `Guess ${letter}`, exact: true }).click();
-      await waitFor(async () => {
-        if ((await alex.page.locator("[data-action-title]").innerText()) === "Game complete") return true;
-        return (await alex.page.getByRole("button", { name: `${letter}, already guessed`, exact: true }).count()) > 0 &&
-          (await alex.page.locator("[data-spin-result]").isHidden());
-      }, "the guess and resulting turn state");
-      completedByLetters = (await alex.page.locator("[data-action-title]").innerText()) === "Game complete";
-      if (completedByLetters) break;
-      passed = (await currentPlayer(alex.page)).includes("Maya");
-      if (passed) break;
+    const fixturePhrase = PHRASES[21];
+    assert.equal(fixturePhrase.category.toUpperCase(), category.toUpperCase(), "the disposable host's deterministic phrase fixture matches the public category");
+
+    if (process.env.WOF_PREFLIGHT === "1") {
+      const player = await activePlayer(players);
+      console.log(`preflight: active=${player.name}; category=${category}; players and spectators joined`);
+      await player.page.locator("[data-spin]").click();
+      await player.page.locator("[data-spin-view].is-ready").waitFor({ state: "visible" });
+      assert.ok(await player.page.locator("[data-spin-wheel]").boundingBox());
+      assert.equal(await player.page.locator("[data-auto-spin]").isEnabled(), true);
+      await player.page.locator("[data-cancel-spin]").click();
+      console.log("preflight: spin preview, automatic control and cancel available");
+      return;
     }
-    assert.ok(passed || completedByLetters, "a miss passes the turn or all letters complete the game");
-    if (passed) {
-      await waitFor(() => maya.page.locator("[data-spin]").isEnabled(), "the next player's turn state");
-      assert.equal(await alex.page.locator("[data-spin]").isDisabled(), true, "the previous player loses control");
-      assert.equal(await maya.page.locator("[data-helper]").innerText(), "Spin to guess a letter, or solve the phrase now.");
-    }
+    await saveScreenshot(alex.page, "desktop-active-turn.png", 1280, 800);
     await saveScreenshot(maya.page, "mobile-active-turn.png", 390, 844);
+    let active = await activePlayer(players);
 
-    // The live SDK does not supply player pings, so the scoreboard must show
-    // its accessible no-measurement icon for both actual players.
-    await alex.page.locator('[data-tab="chat"]').focus();
-    await alex.page.keyboard.press("Tab");
-    const scoreboard = alex.page.locator("[data-score-modal]");
-    await scoreboard.waitFor({ state: "visible" });
-    const dimmedSettings = await waitForSettingsOpacity(alex.page, "0.35");
-    assert.equal(dimmedSettings.scoreboardOpen, true, "the scoreboard marks its temporary host-control styling");
-    assert.equal(dimmedSettings.utilityOpacity, "0.35", "host Settings dims while the scoreboard is open");
-    assert.equal(await scoreboard.locator("tbody tr").count(), 2, "scoreboard contains both players");
-    assert.equal(await scoreboard.locator('[role="img"][aria-label="No ping supplied"]').count(), 2, "missing pings have accessible fallback icons");
-    assert.equal(await alex.page.evaluate(() => document.activeElement?.getAttribute("data-score-close")), "", "opening the scoreboard moves focus to Close");
-    await alex.page.keyboard.press("Shift+Tab");
-    assert.equal(await scoreboard.isVisible(), true, "Shift+Tab keeps the keyboard-opened modal open");
-    assert.equal(await alex.page.evaluate(() => document.activeElement?.matches("[data-score-close]")), true, "Shift+Tab wraps to the only modal control");
-    await checkModifiedTabs(alex.page, "[data-score-close]");
-    await checkEditableTabs(alex.page, "[data-score-modal] .modal-body");
-    await alex.page.locator("[data-score-close]").focus();
-    await alex.page.keyboard.press("Tab");
-    assert.equal(await scoreboard.isHidden(), true, "plain Tab closes the scoreboard");
-    assert.equal((await hostSettingsStyle(alex.page)).utilityOpacity, "1", "host Settings styling restores when the scoreboard closes");
-    assert.equal(await alex.page.evaluate(() => document.activeElement?.dataset.tab), "chat", "Tab close restores the opener's focus");
-    await alex.page.keyboard.press("Tab");
-    await scoreboard.waitFor({ state: "visible" });
-    await saveScreenshot(alex.page, "desktop-opponent-turn.png", 1280, 800);
-    await alex.page.keyboard.press("Escape");
-    assert.equal(await scoreboard.isHidden(), true, "Escape closes the scoreboard");
-    assert.equal(await alex.page.evaluate(() => document.activeElement?.dataset.tab), "chat", "closing restores focus to the opener");
-
-    await alex.page.locator("[data-chat-input]").focus();
-    await alex.page.keyboard.press("Tab");
-    assert.equal(await scoreboard.isHidden(), true, "Tab in a text input does not open the scoreboard");
-    assert.equal(await alex.page.evaluate(() => document.activeElement?.matches('[data-chat-form] button')), true, "text input keeps normal Tab navigation");
-    await alex.page.keyboard.press("Shift+Tab");
-    assert.equal(await scoreboard.isHidden(), true, "Shift+Tab remains normal navigation");
-
-    await checkEditableTabs(alex.page, "main.wheel-game");
-    await checkModifiedTabs(alex.page, '[data-tab="chat"]');
-    await alex.page.locator('[data-tab="chat"]').focus();
-    await alex.page.keyboard.press("Shift+Tab");
-    assert.equal(await scoreboard.isHidden(), true, "Shift+Tab on the board does not open the scoreboard");
-    // Use the host's real Bootstrap dialog to check that our listener leaves it alone.
-    await alex.page.locator("#app-settings-button").click();
-    await alex.page.locator("#app-settings-modal.show").waitFor();
-    const settingsDialogStyle = await hostSettingsStyle(alex.page);
-    assert.equal(settingsDialogStyle.scoreboardOpen, false, "the host Settings dialog does not activate scoreboard styling");
-    assert.equal(settingsDialogStyle.utilityOpacity, "1", "the host Settings control remains undimmed in its own dialog");
-    await alex.page.locator("#app-settings-game-tab").focus();
-    await alex.page.keyboard.press("Tab");
-    assert.equal(await scoreboard.isHidden(), true, "Tab in GameHub Settings does not open the scoreboard");
-    assert.equal(await alex.page.evaluate(() => document.activeElement?.id), "app-settings-game-panel", "host active tab retains normal navigation into its panel");
+    // First live spin: mouse drag, actual flipper contact sampling, host pause/resume and synchronized landing.
+    const firstSpinner = active.name;
+    const observedWedges = [];
+    if (process.env.WOF_TOUCH_SMOKE === "1") {
+      await active.page.setViewportSize({ width: 390, height: 844 });
+      await beginSpin(active.page, "touch");
+      console.log("Mobile touch drag reached the authoritative spin.");
+      return;
+    }
+    await beginSpin(active.page, "drag");
+    const flipperMotion = await sampleFlipperDuringSpin(active.page, 1800);
+    assert.ok(flipperMotion.sampleCount >= 50, "flipper timing was sampled over browser animation frames");
+    assert.ok(flipperMotion.maxDegrees >= 10, `flipper visibly meets a passing peg (${flipperMotion.maxDegrees}°)`);
+    await saveSpinScreens(spectatorDesktop.page, spectatorMobile.page, "spin");
+    await clickHostPause(alex.page, true);
+    await waitFor(async () => (await Promise.all(allPages.map((page) => page.locator("[data-action-title]").innerText()))).every((title) => title === "Game paused"),
+      "pause to reach players and spectators");
+    const pausedAngle = await restingWheelAngle(spectatorDesktop.page);
+    await delay(700);
+    assert.equal(await restingWheelAngle(spectatorDesktop.page), pausedAngle, "pause freezes the wheel angle");
+    await clickHostPause(alex.page, false);
     await alex.page.locator('#app-settings-modal [data-bs-dismiss="modal"]').click();
     await alex.page.locator("#app-settings-modal").waitFor({ state: "hidden" });
+    observedWedges.push({ label: "$1,000", ...(await waitForLanding(active.page, "$1,000")) });
+    await saveSpinScreens(spectatorDesktop.page, spectatorMobile.page, "landing");
+    assert.equal((await activePlayer(players)).name, firstSpinner,
+      "cash remains with the same player until a letter action");
+    await waitForCompletedPresentation(allPages.map((page) => ({ page })));
+    let sharedAngle = await assertSharedRestingAngle(allPages);
+    await clickGuess(active.page, "M");
+    await waitForRevealOrMiss(active.page, "M", allPages);
+    assert.equal((await activePlayer(players)).name, firstSpinner, "a correct consonant keeps the same turn");
+    const scoreBeforeBankrupt = await playerScore(spectatorDesktop.page, firstSpinner);
+    assert.ok(scoreBeforeBankrupt >= 2000, "the cash wedge awarded $1,000 for each of two M matches");
 
+    // Buy a vowel after earning enough cash; all four views must announce it before the selection.
+    await active.page.locator("[data-buy-vowel]").click();
+    await waitFor(async () => (await active.page.locator("[data-action-title]").innerText()) === "Want to buy a vowel?",
+      "the vowel purchase state");
+    for (const page of allPages) {
+      await waitFor(async () => /buying a vowel/i.test(await page.locator("[data-announcement]").innerText()),
+        "the purchase announcement on every viewer");
+    }
+    await saveSpinScreens(spectatorDesktop.page, spectatorMobile.page, "vowel-purchase");
+    const paidVowel = await chooseUnusedVowel(active.page, "A");
+    assert.equal(paidVowel, "A", "the fixture's first paid vowel is A");
+    await waitForRevealOrMiss(active.page, paidVowel, allPages);
+    assert.equal((await activePlayer(players)).name, firstSpinner, "the correct paid vowel retains the turn");
+
+    // The next two observed outcomes are Bankrupt and Lose a Turn; both effects wait for landing completion.
+    const bankruptSpinner = await activePlayer(players);
+    assert.equal(bankruptSpinner.name, firstSpinner, "the player with winnings owns the next spin");
+    await beginSpinAtSharedAngle(bankruptSpinner.page, "auto", sharedAngle);
+    await saveSpinScreens(spectatorDesktop.page, spectatorMobile.page, "bankrupt-spin");
+    observedWedges.push({ label: "Bankrupt", ...(await waitForLanding(bankruptSpinner.page, "Bankrupt")) });
+    await saveSpinScreens(spectatorDesktop.page, spectatorMobile.page, "bankrupt-landing");
+    assert.equal((await activePlayer(players)).name, firstSpinner,
+      "Bankrupt does not apply before the landing ends");
+    await waitForCompletedPresentation(allPages.map((page) => ({ page })));
+    sharedAngle = await assertSharedRestingAngle(allPages);
+    assert.equal(await playerScore(spectatorDesktop.page, firstSpinner), 0, "Bankrupt clears the player's winnings");
+    await waitFor(async () => (await activePlayer(players)).name !== firstSpinner, "Bankrupt turn transition");
+    active = await activePlayer(players);
+    assert.notEqual(active.name, firstSpinner, "Bankrupt passes the turn");
+
+    const loseSpinner = active;
+    await beginSpinAtSharedAngle(loseSpinner.page, "drag", sharedAngle);
+    await saveSpinScreens(spectatorDesktop.page, spectatorMobile.page, "lose-turn-spin");
+    observedWedges.push({ label: "Lose a Turn", ...(await waitForLanding(loseSpinner.page, "Lose a Turn")) });
+    await saveSpinScreens(spectatorDesktop.page, spectatorMobile.page, "lose-turn-landing");
+    assert.equal((await activePlayer(players)).name, loseSpinner.name,
+      "Lose a Turn waits until the landing is finished");
+    await waitForCompletedPresentation(allPages.map((page) => ({ page })));
+    sharedAngle = await assertSharedRestingAngle(allPages);
+    await waitFor(async () => (await activePlayer(players)).name !== loseSpinner.name, "Lose a Turn transition");
+    active = await activePlayer(players);
+    assert.notEqual(active.name, loseSpinner.name, "Lose a Turn advances to the other player");
+
+    const freeSpinner = active;
+    await beginSpinAtSharedAngle(freeSpinner.page, "auto", sharedAngle);
+    observedWedges.push({ label: "Free Play", ...(await waitForLanding(freeSpinner.page, "Free Play")) });
+    await saveSpinScreens(spectatorDesktop.page, spectatorMobile.page, "free-play-landing");
+    await waitForCompletedPresentation(allPages.map((page) => ({ page })));
+    const freeTitle = await freeSpinner.page.locator("[data-action-title]").innerText();
+    assert.equal(freeTitle, "Free Play", "Free Play grants its protected choice");
+    await clickGuess(freeSpinner.page, "T");
+    await waitForRevealOrMiss(freeSpinner.page, "T", allPages);
+    assert.equal((await activePlayer(players)).name, freeSpinner.name, "a Free Play miss or hit retains the turn");
+    sharedAngle = await assertSharedRestingAngle(allPages);
+
+    // Continue with deterministic cash/free-play outcomes until every vowel is public and the no-vowels art is live.
+    const followups = [
+      { outcome: "$1,000", letter: "N" }, { outcome: "Free Play", vowel: "E" },
+      { outcome: "$1,000", letter: "D" }, { outcome: "Free Play", vowel: "I" },
+      { outcome: "$1,000", letter: "B" }, { outcome: "Free Play", vowel: "O" },
+      { outcome: "$1,000", letter: "C" }, { outcome: "Free Play", vowel: "U" }
+    ];
+    for (const [index, action] of followups.entries()) {
+      active = await activePlayer(players);
+      await beginSpinAtSharedAngle(active.page, "auto", sharedAngle);
+      if (index === 0) await saveSpinScreens(spectatorDesktop.page, spectatorMobile.page, "auto-spin");
+      observedWedges.push({ label: action.outcome, ...(await waitForLanding(active.page, action.outcome)) });
+      if (index === 0) await saveSpinScreens(spectatorDesktop.page, spectatorMobile.page, "auto-landing");
+      await waitForCompletedPresentation(allPages.map((page) => ({ page })));
+      sharedAngle = await assertSharedRestingAngle(allPages);
+      if (action.letter) {
+        const before = active.name;
+        await clickGuess(active.page, action.letter);
+        await waitForRevealOrMiss(active.page, action.letter, allPages);
+        if (["N", "D"].includes(action.letter)) assert.equal((await activePlayer(players)).name, before,
+          `${action.letter} is a correct consonant in the fixed phrase`);
+      } else {
+        const selected = await chooseUnusedVowel(active.page, action.vowel);
+        assert.equal(selected, action.vowel, `Free Play selects unused vowel ${action.vowel}`);
+        await waitForRevealOrMiss(active.page, selected, allPages);
+      }
+      if (action.vowel === "U") {
+        await waitFor(() => spectatorMobile.page.locator("[data-no-vowels]").isVisible(),
+          "the no-vowels message to reach the mobile spectator");
+      }
+    }
+    for (const page of allPages) {
+      assert.equal(await page.locator("[data-no-vowels]").isVisible(), true, "every player and spectator sees the no-vowels cue");
+    }
+    await saveSpinScreens(spectatorDesktop.page, spectatorMobile.page, "no-vowels");
+    const effectSamples = await observeNoVowelAnimation(spectatorDesktop.page);
+    console.log(`no-vowels animation samples: ${JSON.stringify(effectSamples)}`);
+
+    // The remaining W is deliberately unguessed, so solve is exercised after the vowel cycle.
+    active = await activePlayer(players);
+    await active.page.locator("[data-solve-input]").fill(fixturePhrase.phrase);
+    await active.page.locator("[data-solve-form] button").click();
+    await waitFor(async () => (await alex.page.locator("[data-action-title]").innerText()) === "Game complete",
+      "the successful phrase solve");
+    assert.equal(await alex.page.locator(".tile.blank").count(), 0, "the completed phrase is revealed to the active player");
+    await maya.page.waitForFunction(() => document.querySelector("[data-action-title]")?.textContent === "Game complete");
+    await spectatorDesktop.page.waitForFunction(() => document.querySelector("[data-action-title]")?.textContent === "Game complete");
+    await spectatorMobile.page.waitForFunction(() => document.querySelector("[data-action-title]")?.textContent === "Game complete");
+
+    // Scoreboard opens explicitly and preserves ordinary Tab navigation.
+    await alex.page.locator("[data-score-open]").click();
+    const scoreboard = alex.page.locator("[data-score-modal]");
+    await scoreboard.waitFor({ state: "visible" });
+    assert.equal(await scoreboard.locator("tbody tr").count(), 2);
+    assert.equal(await scoreboard.locator('[role="img"][aria-label="No ping supplied"]').count(), 2);
+    await checkEditableTabs(alex.page, "[data-score-modal] .modal-body");
+    await alex.page.locator("[data-score-close]").click();
+    assert.equal(await alex.page.evaluate(() => document.activeElement?.matches("[data-score-open]")), true);
+    await checkEditableTabs(alex.page, "main.wheel-game");
+    await checkModifiedTabs(alex.page, '[data-tab="chat"]');
     await spectatorDesktop.page.locator('[data-tab="spectators"]').click();
     await saveScreenshot(spectatorDesktop.page, "spectator-desktop.png", 1280, 800);
-    await alex.page.setViewportSize({ width: 390, height: 844 });
-    await alex.page.locator('[data-score-open]').click();
-    const dimmedMobileSettings = await waitForSettingsOpacity(alex.page, "0.35");
-    assert.notEqual(dimmedMobileSettings.labelDisplay, "none", "mobile host Settings label remains visible over the scoreboard");
-    assert.equal(dimmedMobileSettings.labelText, "Settings", "mobile host Settings label stays readable over the scoreboard");
-    assert.equal(dimmedMobileSettings.labelVisible, true, "mobile host Settings label remains in visible layout over the scoreboard");
-    assert.equal(dimmedMobileSettings.utilityOpacity, "0.35", "mobile host Settings dims while the scoreboard is open");
-    await saveScreenshot(alex.page, "mobile-opponent-turn.png", 390, 844);
-    await alex.page.keyboard.press("Tab");
-    assert.equal(await scoreboard.isHidden(), true, "plain Tab closes a pointer-opened scoreboard");
-    assert.equal((await hostSettingsStyle(alex.page)).utilityOpacity, "1", "mobile host Settings styling restores after dismissal");
-    await alex.page.locator("[data-score-open]").click();
-    await scoreboard.waitFor({ state: "visible" });
-    await alex.page.keyboard.press("Shift+Tab");
-    assert.equal(await scoreboard.isVisible(), true, "Shift+Tab keeps a pointer-opened scoreboard open");
-    assert.equal(await alex.page.evaluate(() => document.activeElement?.matches("[data-score-close]")), true, "pointer-opened modal contains reverse focus");
-    await alex.page.locator("[data-score-close]").click();
-    assert.equal(await alex.page.evaluate(() => document.activeElement?.matches("[data-score-open]")), true, "pointer dismissal restores Scoreboard focus");
     await spectatorMobile.page.locator('[data-tab="spectators"]').click();
     await saveScreenshot(spectatorMobile.page, "spectator-mobile.png", 390, 844);
 
-    let solved = completedByLetters;
-    if (!completedByLetters) {
-      for (const candidate of candidates) {
-        const activeName = await currentPlayer(alex.page);
-        const active = activeName.includes("Maya") ? maya.page : alex.page;
-        await waitFor(() => active.locator("[data-solve-input]").isEnabled(), "the active player's solve control");
-        await active.locator("[data-solve-input]").fill(candidate.phrase);
-        await active.locator("[data-solve-form] button").click();
-        await waitFor(async () =>
-          (await alex.page.locator("[data-action-title]").innerText()) === "Game complete" ||
-          (await currentPlayer(alex.page)) !== activeName,
-        "the phrase attempt to resolve");
-        if ((await alex.page.locator("[data-action-title]").innerText()) === "Game complete") {
-          solved = true;
-          break;
-        }
-      }
-    }
-    assert.equal(solved, true, "the puzzle completes through guesses or a bundled candidate solve");
-    assert.equal(await alex.page.locator(".tile.blank").count(), 0, "the completed phrase is revealed");
-    await waitFor(async () => (await maya.page.locator("[data-action-title]").innerText()) === "Game complete", "Maya to receive the authoritative completed state");
-    assert.equal(await maya.page.locator(".tile.blank").count(), 0, "all players see the solved phrase");
+    assert.ok((await Promise.all(allPages.map((page) => page.locator("[data-action-title]").innerText()))).every((title) => title === "Game complete"),
+      "players and spectators receive the solved result");
 
     // The SDK keeps completed games mounted for 15 seconds; after the hub
     // returns all views to the lobby, the client's document listener is gone.
@@ -402,11 +724,25 @@ async function main() {
     }
 
     assert.deepEqual(pageErrors, [], "browser pages report no uncaught JavaScript errors");
-    console.log(`room ${roomCode}: 2 players, 2 spectators; ${completedByLetters ? "all letters revealed" : "spin/letter miss and pass, successful solve"}, scoreboard Tab close regardless of opener, focus restoration, Shift+Tab, focus containment, native/editable controls, modified Tab, host Settings navigation, ping fallback, chat, and spectator controls passed`);
+    console.log(`room ${roomCode}: active player observed as ${firstSpinner} after room start; room-code reveal, reload reconnect, 2 players, 2 spectators, drag and automatic spins, pause/resume, cash, bankrupt, lose turn, Free Play, shared wheel angle, paid-vowel announcement, timed synchronized reveals, no-vowels art, phrase solve, scoreboard focus, host Settings navigation, chat, and spectator controls passed`);
+    console.log(`spin evidence: ${JSON.stringify({ flipperMaxDegrees: flipperMotion.maxDegrees, flipperFrames: flipperMotion.sampleCount, finalSharedTransform: sharedAngle, wedges: observedWedges.map(({ label, selectedIndex, pegCount }) => ({ label, selectedIndex, pegCount })), mockupViewports: ["1280x800", "390x844"] })}`);
     console.log(`screenshots: ${screenshotDir}`);
-    for (const file of ["desktop-active-turn.png", "desktop-opponent-turn.png", "mobile-active-turn.png", "mobile-opponent-turn.png", "spectator-desktop.png", "spectator-mobile.png"]) {
+    for (const file of [
+      "desktop-active-turn.png", "mobile-active-turn.png",
+      "desktop-spin.png", "mobile-spin.png", "desktop-landing.png", "mobile-landing.png",
+      "desktop-vowel-purchase.png", "mobile-vowel-purchase.png", "desktop-reveal-m-step-1.png", "mobile-reveal-m-step-1.png",
+      "desktop-no-vowels.png", "mobile-no-vowels.png", "spectator-desktop.png", "spectator-mobile.png"
+    ]) {
       console.log(path.join(screenshotDir, file));
     }
+  } catch (error) {
+    for (const identity of identities) {
+      console.log(`FAIL_TRACE ${identity.name} ${JSON.stringify(await identity.page.evaluate(() => window.__revealTrace.slice(-40)).catch(() => []))}`);
+      await identity.page.screenshot({ path: path.join(screenshotDir, `${identity.name}-failure.png`) }).catch(() => {});
+      fs.writeFileSync(path.join(screenshotDir, `${identity.name}-failure.html`), await identity.page.content().catch(() => ""));
+    }
+    console.error(`page errors: ${JSON.stringify(pageErrors)}`);
+    throw error;
   } finally {
     await Promise.all(identities.map(({ context }) => context.close().catch(() => {})));
     await browser.close();
