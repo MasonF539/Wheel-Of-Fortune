@@ -1,6 +1,6 @@
 ---
 slug: gameplay-testing-fixes
-status: ready-for-review
+status: approved
 created: 2026-12-15
 ---
 
@@ -32,15 +32,33 @@ None.
 | 6 | Treat the sample room, round and player text in the mockups as placeholder content. | Preserve room for actual GameHub title and information. | defaulted |
 | 7 | Do not display the room code in the game layout. | Mason does not want room code information shown. | user |
 | 8 | Use the desktop and mobile v3 mockups, superseding v2. | They omit the room code. | user |
+| 9 | The next eligible player starts the next phrase. | Rotate the starting turn fairly. | defaulted |
 
 ## Spec
 
-- **Game length and completion:** Expose a GameHub game setting for 1–10 phrases, default 3; validate the setting server-side. Choose distinct phrases from the available pool within a game. Show the completed phrase long enough for all players to read it before advancing after a correct solve or the last letter reveal, keeping player scores across phrases and clearing phrase-specific guesses, reveal, spin and turn state. Use the existing scoring and winner rules; select the highest total, including ties, at the end of the final phrase. A fresh game starts with zero scores. Preserve a readable final result and call the GameHub finish callback exactly once. Reproduce the reported failure in the host if possible, fix any cause within the package, and exercise completion through the host contract, including a final-letter reveal, a solve, and a new game. If a host-side defect prevents completion, surface it rather than claim it fixed.
+- **Game length and completion:** Expose a GameHub game setting for 1–10 phrases, default 3; validate the setting server-side. Choose distinct phrases from the available pool within a game. Show the completed phrase long enough for all players to read it before advancing after a correct solve or the last letter reveal, keeping player scores across phrases and clearing phrase-specific guesses, reveal, spin and turn state; the next eligible player after the player who completed the phrase starts the next one. Use the existing scoring and winner rules; select the highest total, including ties, at the end of the final phrase. A fresh game starts with zero scores. Preserve a readable final result and call the GameHub finish callback exactly once. Reproduce the reported failure in the host if possible, fix any cause within the package, and exercise completion through the host contract, including a final-letter reveal, a solve, and a new game. If a host-side defect prevents completion, surface it rather than claim it fixed.
 - **Wheel:** After the active player chooses Spin, start an approximately two-second idle timer in the wheel view. Cancel or pause it during active hand interaction, on cancel, pause, turn/state change, and unmount; release the wheel to submit one authoritative spin. The wheel must track a hand smoothly in the forward direction and its ensuing spin must visibly reflect release speed, while the server remains authoritative over the result and all viewers see a consistent outcome. If idle, submit one automatic spin; remove the separate automatic-spin button. Keep a usable keyboard and reduced-motion path and avoid duplicate spins on races or reconnects.
 - **No vowels:** Match the approved cue's appearance, placement and animation at desktop and mobile sizes, including the effective CSS cascade. Use `docs/plans/wheel-gameplay/artifacts/mockup-desktop-no-vowels-v72.html` and `docs/plans/wheel-gameplay/artifacts/mockup-mobile-no-vowels-v72.html` as the visual references.
 - **Chat:** Give messages usable room, legible text and scrolling on desktop and mobile; keep each message intact and show the local player's messages on the left and others on the right using sender identity. Preserve GameHub chat behavior and make long messages wrap without breaking the layout.
 - **Layout:** Reproduce the spinning state and remove unwanted space under the consonant box. Reproduce the embedded layout at desktop and mobile sizes, including a Windows-sized viewport, and ensure the game has useful space and leaves room for the GameHub title and information without displaying the room code. Do not assume the Windows-only cause before checking the host. If the host alone needs a change outside this repository, report the boundary and evidence.
 - **Validation:** Run `npm run check` and `npm test`; add targeted engine/session and browser tests for multi-phrase progression, completion, score reset, timed and hand spins, chat alignment and responsive layout. Exercise embedded host behavior and compare the no-vowels effect and layout against the approved references at desktop and mobile sizes. Record any host or Windows environment limitation honestly.
+
+The player chooses Spin, then either spins by hand or waits for the automatic spin. The server resolves the wheel, and play continues until the phrase is completed. The completed phrase is shown, then the next phrase starts or the final result is sent to GameHub.
+
+```mermaid
+flowchart TD
+  A[Choose Spin] --> B{Hand spin in time?}
+  B -- Yes --> C[Spin at hand speed]
+  B -- No --> D[Spin automatically]
+  C --> E[Server resolves result]
+  D --> E
+  E --> F[Play the phrase]
+  F --> G[Show completed phrase]
+  G --> H{More phrases?}
+  H -- Yes --> I[Start next phrase]
+  I --> F
+  H -- No --> J[Show final result and finish game]
+```
 
 ### Mockups
 
@@ -76,6 +94,7 @@ None.
 
 | Lane | Reported | Finding | Lead verdict | Resolution |
 |------|----------|---------|--------------|------------|
+| gpt | minor | Next phrase starting player was unspecified. | upheld | Next eligible player starts; specified in Spec. |
 
 ## Prior Work
 
