@@ -29,6 +29,7 @@ None.
 | 3 | Start the automatic spin delay when the player chooses to spin, not when their turn begins. | Players must have time to buy a vowel or solve instead. | defaulted |
 | 4 | Offer 1–10 phrases, defaulting to 3, and avoid repeats within a game. | This provides a useful range within the current phrase pool. | defaulted |
 | 5 | Use the desktop and mobile v2 mockups. | The layouts were agreed. | user |
+| 6 | Treat the sample room, round and player text in the mockups as placeholder content. | Preserve room for actual GameHub title and information. | defaulted |
 
 ## Spec
 
