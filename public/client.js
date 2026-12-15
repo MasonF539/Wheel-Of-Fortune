@@ -262,10 +262,10 @@
         rows[1].hidden = state.players.length < 5;
       }
 
-      function renderPhrase() {
+      function renderPhrase(revealTime) {
         const phrase = [...state.maskedPhrase];
         const reveal = revealClock?.item;
-        const completed = reveal ? Math.min(reveal.positions.length, Math.floor(elapsed(revealClock) / reveal.stepDurationMs)) : 0;
+        const completed = reveal ? Math.min(reveal.positions.length, Math.floor(revealTime / reveal.stepDurationMs)) : 0;
         const revealPositions = new Map(reveal?.positions.map((position, step) => [position, step]));
         const cells = [];
         phraseRows(state.maskedPhrase).forEach((row, rowIndex) => {
@@ -497,12 +497,13 @@
         }
 
         renderControls(stage);
-        renderPhrase();
+        const revealTime = revealClock ? elapsed(revealClock) : 0;
+        renderPhrase(revealTime);
         if (revealClock && !revealClock.paused && !isPaused()) {
           const { item } = revealClock;
-          const step = Math.floor(elapsed(revealClock) / item.stepDurationMs) + 1;
+          const step = Math.floor(revealTime / item.stepDurationMs) + 1;
           if (step <= item.positions.length) {
-            boundary = setTimeout(renderPresentation, Math.max(1, step * item.stepDurationMs - elapsed(revealClock)));
+            boundary = setTimeout(renderPresentation, Math.max(1, step * item.stepDurationMs - revealTime));
           }
         }
       }
