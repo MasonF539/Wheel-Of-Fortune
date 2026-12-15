@@ -561,7 +561,24 @@ async function main() {
     if (process.env.WOF_TOUCH_SMOKE === "1") {
       await active.page.setViewportSize({ width: 390, height: 844 });
       await beginSpin(active.page, "touch");
-      console.log("Mobile touch drag reached the authoritative spin.");
+      const contacts = await active.page.evaluate(async () => {
+        const rotor = document.querySelector("[data-wheel-rotor]");
+        const pointer = document.querySelector("[data-spin-pointer]");
+        const seen = new Set();
+        let frames = 0;
+        const end = performance.now() + 7000;
+        while (performance.now() < end) {
+          await new Promise(requestAnimationFrame);
+          const angle = Number(rotor.getAttribute("transform").match(/rotate\(([-\d.]+)/)?.[1]);
+          const deflection = Number(pointer.getAttribute("transform").match(/rotate\(([-\d.]+)/)?.[1]);
+          frames++;
+          if (deflection < -0.2) seen.add(((Math.round(-angle / 10) % 36) + 36) % 36);
+        }
+        return { frames, pegIndices: [...seen].sort((a, b) => a - b) };
+      });
+      assert.deepEqual(contacts.pegIndices, Array.from({ length: 36 }, (_, index) => index),
+        "the flipper deflects as each peg passes during the live spin");
+      console.log(`Mobile touch spin flipper samples: ${JSON.stringify(contacts)}`);
       return;
     }
     await beginSpin(active.page, "drag");
