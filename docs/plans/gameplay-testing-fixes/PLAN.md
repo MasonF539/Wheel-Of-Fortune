@@ -1,6 +1,6 @@
 ---
 slug: gameplay-testing-fixes
-status: approved
+status: implementing
 created: 2026-12-15
 ---
 
