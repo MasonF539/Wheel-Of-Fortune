@@ -23,6 +23,7 @@ class FakeElement {
   textWrites = 0;
   disabled = false;
   hidden = false;
+  tabIndex = 0;
   inert = false;
   value = "";
   scrollTop = 0;
@@ -155,7 +156,7 @@ function installMarkup(document: FakeDocument, root: FakeElement) {
   }
 }
 
-function createClient(options: { reducedMotion?: boolean; role?: string; denied?: boolean } = {}) {
+function createClient(options: { reducedMotion?: boolean; mobile?: boolean; role?: string; denied?: boolean } = {}) {
   const document = new FakeDocument();
   const root = document.createElement("div");
   document.body.append(root);
@@ -182,7 +183,7 @@ function createClient(options: { reducedMotion?: boolean; role?: string; denied?
   runInNewContext(script, {
     window: {
       GameHubRegisterGameClientModule: (_id: string, value: any) => { module = value; },
-      matchMedia: () => media,
+      matchMedia: (query: string) => query.includes("max-width") ? { matches: !!options.mobile } : media,
       requestAnimationFrame: (callback: () => void) => later(callback, 16),
       cancelAnimationFrame: (id: number) => timers.delete(id)
     },
@@ -285,6 +286,25 @@ test("gameplay paths send a revision and only the payload fields allowed by the 
   v.get("solve-input").value = "  Golden Gate Bridge  ";
   v.get("solve-form").dispatch("submit");
   assert.deepEqual(v.actions.at(-1), { type: "solve", payload: { phrase: "Golden Gate Bridge", revision: 5 } });
+});
+
+test("mobile idle no-vowels view keeps one live wheel in the bordered wheel slot", () => {
+  const v = createClient({ mobile: true });
+  v.client.receiveState(state({ noMoreVowels: true, guesses: ["a", "e", "i", "o", "u"] }));
+  const wheel = v.get("spin-view");
+  assert.equal(wheel.parentElement, v.get("wheel-slot"));
+  assert.equal(wheel.hidden, false);
+  assert.equal(wheel.tabIndex, -1, "the idle wheel is visible but does not claim spin interaction");
+  assert.equal(v.root.querySelectorAll("[data-spin-wheel]").length, 1);
+  assert.equal(wheel.querySelectorAll("[id]").length, 2, "the live wheel's SVG IDs occur once");
+
+  v.get("spin").dispatch("click");
+  assert.equal(wheel.parentElement, v.get("wheel-slot"));
+  assert.equal(wheel.hidden, false);
+  assert.equal(wheel.tabIndex, 0);
+  v.client.receiveState(spinState(spin()));
+  assert.equal(wheel.parentElement, v.get("wheel-slot"));
+  assert.equal(wheel.hidden, false);
 });
 
 test("Free Play exposes protected consonants, vowels and solve even when ordinary purchases are unavailable", () => {

@@ -446,6 +446,21 @@
     background: radial-gradient(ellipse, #14466b, #08243b 70%);
   }
   .wheel-game .wheel-preview svg { width: 96%; overflow: visible; }
+  .wheel-game:not(.is-active-spin) .wheel-preview .spin-view {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    overflow: visible;
+  }
+  .wheel-game:not(.is-active-spin) .wheel-preview .spin-wheel {
+    position: relative;
+    top: auto;
+    width: 96%;
+    max-height: 100%;
+  }
   .wheel-game .playcard { min-height: 110px; padding: 10px; }
   .wheel-game.is-reveal .playcard, .wheel-game.is-no-vowels .playcard { min-height: 176px; }
   .wheel-game.is-vowel .playcard { min-height: 197px; }
