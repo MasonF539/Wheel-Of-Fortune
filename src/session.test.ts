@@ -9,8 +9,22 @@ import type {
   GameSessionContext,
 } from "@masonf539/game-sdk";
 import { validateGamePluginManifest } from "@masonf539/game-sdk";
-import { packageVersion, wheelOfFortuneManifest } from "./definition.js";
-import { SPIN_TOTAL_MS } from "./engine.js";
+import {
+  DEFAULT_PHRASE_COUNT,
+  MAX_PHRASE_COUNT,
+  MIN_PHRASE_COUNT,
+  PHRASE_COUNT_SETTING,
+  packageVersion,
+  validatedPhraseCount,
+  wheelOfFortuneManifest,
+} from "./definition.js";
+import {
+  PHRASE_RESULT_HOLD_MS,
+  PHRASES,
+  REVEAL_HOLD_MS,
+  REVEAL_STEP_MS,
+  SPIN_TOTAL_MS,
+} from "./engine.js";
 import { WheelOfFortuneSession } from "./session.js";
 const initial: GameMember[] = [
   { id: "a", name: "Ada", avatar: "a", role: "player", isConnected: true },
@@ -18,14 +32,19 @@ const initial: GameMember[] = [
   { id: "c", name: "Cy", avatar: "c", role: "player", isConnected: true },
   { id: "s", name: "Sam", avatar: "s", role: "spectator", isConnected: true },
 ];
-function harness(index = 1) {
+function harness(
+  index = 1,
+  settings: Readonly<Record<string, number | boolean>> = { phraseCount: 1 },
+  phraseIndex = 0,
+) {
   const members = initial.map((m) => ({ ...m })),
     events: GameEvent[] = [],
     finishes: GameCompletion[] = [],
     bounds: number[] = [],
     timeline: string[] = [];
   let now = 0,
-    broadcasts = 0;
+    broadcasts = 0,
+    phraseDraws = 0;
   const context: GameSessionContext = {
     roomCode: "ABC",
     members: () => members,
@@ -41,10 +60,14 @@ function harness(index = 1) {
     now: () => now,
     randomInteger: (max) => {
       bounds.push(max);
-      return max === 22 ? 0 : index;
+      if (phraseDraws < validatedPhraseCount(settings.phraseCount)) {
+        phraseDraws++;
+        return phraseDraws === 1 ? phraseIndex : 0;
+      }
+      return index;
     },
   };
-  const session = new WheelOfFortuneSession(context, {});
+  const session = new WheelOfFortuneSession(context, settings);
   return {
     members,
     events,
@@ -89,6 +112,20 @@ test("package identity and manifest satisfy pinned SDK", () => {
   assert.equal(wheelOfFortuneManifest.definition.minPlayers, 2);
   assert.equal(wheelOfFortuneManifest.definition.maxPlayers, 8);
   assert.equal(wheelOfFortuneManifest.definition.chatEnabled, true);
+  const setting = wheelOfFortuneManifest.definition.settings[0]!;
+  assert.equal(setting.key, PHRASE_COUNT_SETTING);
+  assert.equal(setting.type, "number");
+  if (setting.type === "number" && "options" in setting) {
+    assert.equal(setting.defaultValue, DEFAULT_PHRASE_COUNT);
+    assert.deepEqual(setting.options, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  }
+  assert.equal(validatedPhraseCount(undefined), DEFAULT_PHRASE_COUNT);
+  assert.equal(validatedPhraseCount(0), DEFAULT_PHRASE_COUNT);
+  assert.equal(validatedPhraseCount(2.5), DEFAULT_PHRASE_COUNT);
+  assert.equal(validatedPhraseCount(11), DEFAULT_PHRASE_COUNT);
+  assert.equal(validatedPhraseCount(true), DEFAULT_PHRASE_COUNT);
+  assert.equal(validatedPhraseCount(MIN_PHRASE_COUNT), MIN_PHRASE_COUNT);
+  assert.equal(validatedPhraseCount(MAX_PHRASE_COUNT), MAX_PHRASE_COUNT);
   assert.doesNotThrow(() => validateGamePluginManifest(wheelOfFortuneManifest));
 });
 test("server selects a wedge, event precedes state, and mid-spin actions are gated", (t) => {
@@ -247,6 +284,96 @@ test("wrong solve passes the turn; result survives disconnect and removal", () =
   h.session.memberRemoved("b");
   assert.deepEqual(state(h).result, result);
   assert.equal(state(h).players[1]!.hasLeft, false);
+});
+test("host session validates phrase count, carries phrase scores, finishes a solve once, and starts new games clean", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const defaults = harness(1, {}),
+    invalid = harness(1, { phraseCount: 11 });
+  assert.equal(state(defaults).phraseCount, DEFAULT_PHRASE_COUNT);
+  assert.equal(state(invalid).phraseCount, DEFAULT_PHRASE_COUNT);
+  defaults.session.dispose();
+  invalid.session.dispose();
+
+  const h = harness(1, { phraseCount: 2 });
+  h.session.start();
+  const firstPhrase = PHRASES[0]!.phrase;
+  assert.equal(state(h).phraseNumber, 1);
+  assert.equal(action(h, "a", "solve", { phrase: firstPhrase }).success, true);
+  assert.equal(state(h).completedPhrase?.phrase, firstPhrase);
+  assert.equal(state(h).phase, "playing");
+  assert.equal(state(h).players[0]!.score, 1000);
+  assert.equal(action(h, "a", "spin").success, false);
+  h.advance(2000, t);
+  h.session.pause();
+  h.advance(10_000, t);
+  assert.equal(state(h).phraseNumber, 1);
+  h.session.resume();
+  h.advance(PHRASE_RESULT_HOLD_MS - 2000 - 1, t);
+  assert.equal(state(h).phraseNumber, 1);
+  h.advance(1, t);
+  assert.equal(state(h).phraseNumber, 2);
+  assert.notEqual(state(h).maskedPhrase, firstPhrase);
+  assert.equal(state(h).currentPlayerId, "b");
+  assert.equal(state(h).players[0]!.score, 1000);
+  assert.equal(state(h).guesses.length, 0);
+  const secondPhrase = PHRASES[1]!.phrase;
+  assert.equal(action(h, "b", "solve", { phrase: secondPhrase }).success, true);
+  assert.equal(state(h).phase, "complete");
+  assert.deepEqual(state(h).result?.winnerIds, ["a", "b"]);
+  assert.equal(h.finishes.length, 0);
+  h.advance(14_999, t);
+  assert.equal(h.finishes.length, 0);
+  h.advance(1, t);
+  assert.equal(h.finishes.length, 1);
+  assert.equal(h.finishes[0]?.winnerId, null);
+  h.advance(30_000, t);
+  h.session.memberRemoved("c");
+  assert.equal(h.finishes.length, 1);
+
+  const fresh = harness(1, { phraseCount: 2 });
+  assert.equal(state(fresh).players.every((player) => player.score === 0), true);
+  assert.equal(state(fresh).phraseNumber, 1);
+  fresh.session.dispose();
+});
+test("host session completes through legal final-letter reveals and finishes once", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const h = harness(1, { phraseCount: 1 }, 15);
+  h.session.start();
+  assert.equal(state(h).maskedPhrase, "____ ___");
+  const spinAndGuess = (letter: string) => {
+    assert.equal(action(h, "a", "spin").success, true);
+    h.advance(SPIN_TOTAL_MS, t);
+    assert.equal(state(h).choice, "cash");
+    assert.equal(action(h, "a", "guess-letter", { letter }).success, true);
+    const reveal = state(h).reveal!;
+    assert.ok(reveal);
+    h.advance(reveal.positions.length * REVEAL_STEP_MS + REVEAL_HOLD_MS, t);
+  };
+  spinAndGuess("b");
+  spinAndGuess("s");
+  spinAndGuess("y");
+  assert.equal(action(h, "a", "buy-vowel").success, true);
+  assert.equal(action(h, "a", "choose-vowel", { letter: "e" }).success, true);
+  let reveal = state(h).reveal!;
+  h.advance(reveal.positions.length * REVEAL_STEP_MS + REVEAL_HOLD_MS, t);
+  assert.equal(action(h, "a", "buy-vowel").success, true);
+  assert.equal(action(h, "a", "choose-vowel", { letter: "u" }).success, true);
+  reveal = state(h).reveal!;
+  const finalDelay = reveal.positions.length * REVEAL_STEP_MS + REVEAL_HOLD_MS;
+  h.advance(finalDelay - 1, t);
+  assert.equal(state(h).phase, "playing");
+  h.advance(1, t);
+  assert.equal(state(h).phase, "complete");
+  assert.equal(state(h).maskedPhrase, "Busy Bee");
+  assert.equal(state(h).completedPhrase?.reason, "All letters revealed");
+  assert.equal(h.finishes.length, 0);
+  h.advance(14_999, t);
+  assert.equal(h.finishes.length, 0);
+  h.advance(1, t);
+  assert.equal(h.finishes.length, 1);
+  assert.equal(h.finishes[0]?.winnerId, "a");
+  h.advance(30_000, t);
+  assert.equal(h.finishes.length, 1);
 });
 test("all removed completes once without winner, including while paused", () => {
   const h = harness();

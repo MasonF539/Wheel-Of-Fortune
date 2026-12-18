@@ -9,6 +9,7 @@ import type {
 } from "@masonf539/game-sdk";
 import { randomUUID } from "node:crypto";
 import {
+  PHRASE_RESULT_HOLD_MS,
   REVEAL_HOLD_MS,
   REVEAL_STEP_MS,
   SPIN_TOTAL_MS,
@@ -16,6 +17,10 @@ import {
   WheelEngine,
   type PublicState,
 } from "./engine.js";
+import {
+  PHRASE_COUNT_SETTING,
+  validatedPhraseCount,
+} from "./definition.js";
 
 export class WheelOfFortuneSession implements GameSession {
   readonly #context: GameSessionContext;
@@ -30,12 +35,13 @@ export class WheelOfFortuneSession implements GameSession {
   #presentationTimer: ReturnType<typeof setTimeout> | undefined;
   constructor(
     context: GameSessionContext,
-    _settings: Readonly<Record<string, GameSettingValue>>,
+    settings: Readonly<Record<string, GameSettingValue>>,
   ) {
     this.#context = context;
     this.#engine = new WheelEngine(
       context.members(),
-      context.randomInteger(22),
+      validatedPhraseCount(settings[PHRASE_COUNT_SETTING]),
+      (max) => context.randomInteger(max),
     );
   }
   start() {
@@ -88,12 +94,15 @@ export class WheelOfFortuneSession implements GameSession {
     this.#clearTimer();
     if (this.#paused || this.#disposed) return;
     const s = this.#engine.state.spin,
-      r = this.#engine.state.reveal;
-    const deadline = r
-      ? r.startedAt + r.positions.length * REVEAL_STEP_MS + REVEAL_HOLD_MS
-      : s && this.#engine.state.choice === null
-        ? s.startedAt + SPIN_TOTAL_MS
-        : null;
+      r = this.#engine.state.reveal,
+      completedPhrase = this.#engine.state.completedPhrase;
+    const deadline = completedPhrase && this.#engine.state.phase === "playing"
+      ? completedPhrase.startedAt + PHRASE_RESULT_HOLD_MS
+      : r
+        ? r.startedAt + r.positions.length * REVEAL_STEP_MS + REVEAL_HOLD_MS
+        : s && this.#engine.state.choice === null
+          ? s.startedAt + SPIN_TOTAL_MS
+          : null;
     if (deadline === null) return;
     this.#presentationTimer = setTimeout(
       () => {

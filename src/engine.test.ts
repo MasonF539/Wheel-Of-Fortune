@@ -3,6 +3,8 @@ import test from "node:test";
 import type { GameMember } from "@masonf539/game-sdk";
 import {
   CONSONANTS,
+  PHRASE_RESULT_HOLD_MS,
+  PHRASES,
   REVEAL_HOLD_MS,
   REVEAL_STEP_MS,
   SPIN_TOTAL_MS,
@@ -14,7 +16,8 @@ const members: GameMember[] = [
   { id: "b", name: "Bo", avatar: "b", role: "player", isConnected: true },
   { id: "s", name: "Sam", avatar: "s", role: "spectator", isConnected: true },
 ];
-const setup = () => new WheelEngine(members, 0);
+const setup = (phraseCount = 1, phraseIndex = 0) =>
+  new WheelEngine(members, phraseCount, () => phraseIndex);
 const act = (
   e: WheelEngine,
   id: string,
@@ -226,22 +229,107 @@ test("pause freezes reveal and spin; disconnect cancels unapplied spin without r
   assert.equal(e.transition(20000).success, false);
 });
 
-test("last revealed letter completes after presentation and preserves tied winners", () => {
-  const e = setup();
-  e.state.guesses.push(..."gldntbriae");
-  e.state.revealedLetters.push(..."gldntbriae");
-  e.state.players[0]!.score = 750;
-  e.state.players[1]!.score = 500;
-  assert.equal(act(e, "a", "buy-vowel", {}, 8000).success, true);
+test("intermediate solve holds its result, carries scores, rotates and starts a distinct clean phrase", () => {
+  const e = setup(2),
+    firstPhrase = e.state.phrase;
+  assert.equal(e.state.phraseCount, 2);
+  assert.equal(firstPhrase, PHRASES[0]!.phrase);
+  assert.equal(act(e, "a", "solve", { phrase: firstPhrase }).completed, false);
+  assert.equal(e.state.phase, "playing");
+  assert.equal(e.state.completedPhrase?.phrase, firstPhrase);
+  assert.equal(e.maskedPhrase(0), firstPhrase);
+  assert.equal(e.state.players[0]!.score, 1000);
+  assert.equal(e.publicState("a", "player", false, 0).canAct, false);
+  assert.equal(act(e, "a", "solve", { phrase: firstPhrase }).success, false);
+  assert.equal(e.transition(PHRASE_RESULT_HOLD_MS - 1).success, false);
+  const advanced = e.transition(PHRASE_RESULT_HOLD_MS);
+  assert.equal(advanced.success, true);
+  assert.equal(advanced.event?.type, "phrase-started");
+  assert.equal(e.state.phraseNumber, 2);
+  assert.notEqual(e.state.phrase, firstPhrase);
+  assert.equal(e.state.guesses.length, 0);
+  assert.equal(e.state.revealedLetters.length, 0);
+  assert.equal(e.state.completedPhrase, null);
+  assert.equal(e.state.players[0]!.score, 1000);
+  assert.equal(e.state.currentPlayerId, "b");
+  assert.equal(e.publicState("b", "player", false, PHRASE_RESULT_HOLD_MS).canAct, true);
   assert.equal(
-    act(e, "a", "choose-vowel", { letter: "o" }, 8000).success,
+    act(e, "b", "solve", { phrase: e.state.phrase }, PHRASE_RESULT_HOLD_MS).completed,
     true,
   );
-  assert.equal(e.state.phase, "playing");
-  finishReveal(e, 8000);
   assert.equal(e.state.phase, "complete");
+  assert.equal(
+    e.publicState("a", "player", false, PHRASE_RESULT_HOLD_MS)
+      .completedPhrase?.phraseNumber,
+    2,
+  );
+  assert.equal(e.maskedPhrase(PHRASE_RESULT_HOLD_MS), e.state.phrase);
   assert.deepEqual(e.state.result?.winnerIds, ["a", "b"]);
-  assert.equal(e.maskedPhrase(10000), "Golden Gate Bridge");
+});
+test("next phrase turn order survives an all-disconnected result hold", () => {
+  const e = setup(2);
+  act(e, "a", "solve", { phrase: e.state.phrase });
+  e.disconnected("a");
+  e.disconnected("b");
+  e.disconnected("c");
+  assert.equal(e.transition(PHRASE_RESULT_HOLD_MS).success, true);
+  assert.equal(e.state.currentPlayerId, null);
+  e.reconnected("b");
+  assert.equal(e.state.currentPlayerId, "b");
+});
+test("a paused phrase hold cannot advance even when paused at its deadline", () => {
+  const e = setup(2);
+  act(e, "a", "solve", { phrase: e.state.phrase });
+  e.pauseSpin(PHRASE_RESULT_HOLD_MS);
+  assert.equal(e.transition(PHRASE_RESULT_HOLD_MS + 1000).success, false);
+  e.resumeSpin(PHRASE_RESULT_HOLD_MS + 1000);
+  assert.equal(e.transition(PHRASE_RESULT_HOLD_MS + 1000).success, true);
+});
+test("a legal final-letter sequence holds a completed phrase before advancing to the next phrase", () => {
+  const e = setup(2, 15);
+  assert.equal(e.state.phrase, "Busy Bee");
+  let now = 0;
+  const spinAndGuess = (letter: string) => {
+    assert.equal(act(e, "a", "spin", {}, now, 1).success, true);
+    now += SPIN_TOTAL_MS;
+    assert.equal(land(e, now).success, true);
+    assert.equal(act(e, "a", "guess-letter", { letter }, now).success, true);
+    const duration =
+      e.state.reveal!.positions.length * REVEAL_STEP_MS + REVEAL_HOLD_MS;
+    now += duration;
+    return e.transition(now);
+  };
+  spinAndGuess("b");
+  spinAndGuess("s");
+  spinAndGuess("y");
+  assert.equal(act(e, "a", "buy-vowel", {}, now).success, true);
+  assert.equal(act(e, "a", "choose-vowel", { letter: "e" }, now).success, true);
+  now += e.state.reveal!.positions.length * REVEAL_STEP_MS + REVEAL_HOLD_MS;
+  assert.equal(e.transition(now).success, true);
+  assert.equal(act(e, "a", "buy-vowel", {}, now).success, true);
+  assert.equal(act(e, "a", "choose-vowel", { letter: "u" }, now).completed, false);
+  assert.equal(e.state.phase, "playing");
+  const finalDelay =
+    e.state.reveal!.positions.length * REVEAL_STEP_MS + REVEAL_HOLD_MS;
+  assert.equal(e.transition(now + finalDelay - 1).success, false);
+  assert.equal(e.state.phase, "playing");
+  now += finalDelay;
+  assert.equal(e.transition(now).completed, false);
+  assert.equal(e.state.phase, "playing");
+  assert.equal(e.state.completedPhrase?.phraseNumber, 1);
+  assert.equal(e.state.completedPhrase?.reason, "All letters revealed");
+  assert.equal(e.maskedPhrase(now), "Busy Bee");
+  assert.equal(e.transition(now + PHRASE_RESULT_HOLD_MS - 1).success, false);
+  now += PHRASE_RESULT_HOLD_MS;
+  assert.equal(e.transition(now).event?.type, "phrase-started");
+  assert.equal(e.state.phraseNumber, 2);
+  assert.equal(e.state.currentPlayerId, "b");
+  assert.equal(e.state.guesses.length, 0);
+  assert.equal(
+    act(e, "b", "solve", { phrase: e.state.phrase }, now).completed,
+    true,
+  );
+  assert.equal(e.state.phase, "complete");
 });
 test("removed high scorer is excluded from winners", () => {
   const e = setup();
