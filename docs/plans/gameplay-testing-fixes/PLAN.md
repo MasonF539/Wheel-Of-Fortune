@@ -105,8 +105,8 @@ flowchart TD
 
 | # | Objective | Ownership boundary | Lane | Session id | Validation | Status |
 |---|-----------|--------------------|------|-----------|------------|--------|
-| T1 | tricky: Multi-phrase game and host completion | src/engine.ts, src/session.ts, src/definition.ts, engine/session tests | standard xhigh (gpt-6-luna) | wc-9add78802d26-worker-3 | npm run check; npm test | in_progress |
-| T2 | tricky: Embedded layout, no-vowels cue, and chat | public/style.css, public/template.html, public/client.js, client tests and browser fixture | standard (gpt-6-luna) | wc-9add78802d26-worker-2 | npm run check; npm test; browser comparisons | in_progress |
+| T1 | tricky: Multi-phrase game and host completion | src/engine.ts, src/session.ts, src/definition.ts, engine/session tests | standard xhigh (gpt-6-luna) | pending recovery | npm run check; npm test | pending |
+| T2 | tricky: Embedded layout, no-vowels cue, and chat | public/style.css, public/template.html, public/client.js, client tests and browser fixture | standard (gpt-6-luna) | pending recovery | npm run check; npm test; browser comparisons | pending |
 | T3 | tricky: Timed and hand-controlled wheel | wheel input and animation, relevant engine and client tests after T1 and T2 | standard (gpt-6-luna) | pending | npm run check; npm test | pending |
 
 ## Log
@@ -114,3 +114,5 @@ flowchart TD
 - 2026-12-15 — Mason requested WSL shutdown. T1 first attempt checkpoint 587b7d7 failed npm test; replacement worker-3 has unaccepted work and two check failures. T2 checkpoint d6ce3ae is incomplete: v3 spinning layout still differs. Preserve both worker branches and reconcile on resume; T3 has not started. No full verification was performed.
 
 - 2026-12-15 — T1 first attempt stopped after npm test failed twice, including the final-letter progression test; rewritten brief and escalated effort to xhigh.
+
+- 2026-12-17 — Restart reconciliation: no task was accepted or merged, and no workers remain live. T1 worker-3 has uncommitted work in its preserved worktree after two check failures; T1 checkpoint 587b7d7 failed tests. T2 checkpoint d6ce3ae is incomplete. T1 and T2 return to pending; T3 remains pending. The lead chose a five-second intermediate phrase hold, retaining the existing final display.
