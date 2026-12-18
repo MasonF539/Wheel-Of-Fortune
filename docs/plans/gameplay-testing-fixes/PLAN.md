@@ -106,7 +106,7 @@ flowchart TD
 | # | Objective | Ownership boundary | Lane | Session id | Validation | Status |
 |---|-----------|--------------------|------|-----------|------------|--------|
 | T1 | tricky: Multi-phrase game and host completion | src/engine.ts, src/session.ts, src/definition.ts, engine/session tests | heavy (gpt-6.1-terra) | wc-9add78802d26-worker-4 | npm run check; npm test | done |
-| T2 | tricky: Embedded layout, no-vowels cue, and chat | public/style.css, public/template.html, public/client.js, client tests and browser fixture | standard high (gpt-6-luna) | wc-9add78802d26-worker-6 | npm run check; npm test; browser comparisons | in_progress |
+| T2 | tricky: Embedded layout, no-vowels cue, and chat | public/style.css, public/template.html, public/client.js, client tests and browser fixture | standard high (gpt-6-luna) | wc-9add78802d26-worker-6 | npm run check; npm test; browser comparisons | done |
 | T3 | tricky: Timed and hand-controlled wheel | wheel input and animation, relevant engine and client tests after T1 and T2 | standard (gpt-6-luna) | pending | npm run check; npm test | pending |
 
 ## Log
@@ -129,3 +129,8 @@ flowchart TD
 - 2026-12-17 — T2 attempt 2 not accepted: desktop and mobile captures omit the mockups’ inner status frame, and mobile omits the separate bordered wheel panel and shows a smaller wheel; desktop retains excessive empty space under the consonants. The compact wheel is decorative and needs authoritative animation in T3. Tests and local browser fixture passed; preserve commit 8fbb6b7 for the retry. Rewritten brief and raised effort from medium to high.
 
 - 2026-12-17 — T2 attempt 3 dispatched with concrete frame, wheel scale and spacing corrections, recovering 8fbb6b7.
+
+- 2026-12-18 — Choice: T2, client: infer auto spin from zero drag distance, since spin state does not identify the initiating control.
+- 2026-12-18 — Choice: T2, CSS: use a 13px desktop inset frame, 31px lower reservation, 209px chat panel and 177px mobile row to fit measured references.
+- 2026-12-18 — Choice: T2, browser tests: use deterministic local state and a 1365×768 Chromium viewport; no live host or native Windows browser was available.
+- 2026-12-18 — T2 accepted (band: self): independently reviewed v3 screenshots and diff, passed npm run check, 66 tests and the local Chromium fixture. Worker reported it continued after two fixture setup failures, contrary to its guardrail; setup was corrected and the passing fixture was independently reproduced. T3 must replace the decorative wheel with authoritative motion.
