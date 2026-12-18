@@ -106,7 +106,7 @@ flowchart TD
 | # | Objective | Ownership boundary | Lane | Session id | Validation | Status |
 |---|-----------|--------------------|------|-----------|------------|--------|
 | T1 | tricky: Multi-phrase game and host completion | src/engine.ts, src/session.ts, src/definition.ts, engine/session tests | heavy (gpt-6.1-terra) | wc-9add78802d26-worker-4 | npm run check; npm test | done |
-| T2 | tricky: Embedded layout, no-vowels cue, and chat | public/style.css, public/template.html, public/client.js, client tests and browser fixture | standard high (gpt-6-luna) | pending retry | npm run check; npm test; browser comparisons | pending |
+| T2 | tricky: Embedded layout, no-vowels cue, and chat | public/style.css, public/template.html, public/client.js, client tests and browser fixture | standard high (gpt-6-luna) | wc-9add78802d26-worker-6 | npm run check; npm test; browser comparisons | in_progress |
 | T3 | tricky: Timed and hand-controlled wheel | wheel input and animation, relevant engine and client tests after T1 and T2 | standard (gpt-6-luna) | pending | npm run check; npm test | pending |
 
 ## Log
@@ -127,3 +127,5 @@ flowchart TD
 - 2026-12-17 — T1 accepted (band: self): reviewed the diff and report, independently passed npm run check and all 66 tests. Live GameHub completion remains unverified; the host checkout is unbuilt and does not enable this package.
 
 - 2026-12-17 — T2 attempt 2 not accepted: desktop and mobile captures omit the mockups’ inner status frame, and mobile omits the separate bordered wheel panel and shows a smaller wheel; desktop retains excessive empty space under the consonants. The compact wheel is decorative and needs authoritative animation in T3. Tests and local browser fixture passed; preserve commit 8fbb6b7 for the retry. Rewritten brief and raised effort from medium to high.
+
+- 2026-12-17 — T2 attempt 3 dispatched with concrete frame, wheel scale and spacing corrections, recovering 8fbb6b7.
