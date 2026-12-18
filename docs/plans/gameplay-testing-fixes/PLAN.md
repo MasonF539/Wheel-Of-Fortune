@@ -110,7 +110,7 @@ flowchart TD
 | T3 | tricky: Timed and hand-controlled wheel | wheel input and animation, relevant engine and client tests after T1 and T2 | standard xhigh (gpt-6-luna) | wc-9add78802d26-worker-9 | npm run check; npm test; browser pointer and layout checks | done |
 
 | T4 | tricky: Wheel hand follows beyond 180 degrees | public/client.js, src/client.test.ts | standard xhigh (gpt-6-luna) | wc-9add78802d26-worker-14 | npm run check; npm test | done |
-| T5 | Chat retains host history | public/client.js, src/client.test.ts | standard (gpt-6-luna) | wc-9add78802d26-worker-16 | npm run check; npm test | in_progress |
+| T5 | Chat retains host history | public/client.js, src/client.test.ts | standard (gpt-6-luna) | wc-9add78802d26-worker-16 | npm run check; npm test | done |
 | T6 | tricky: Restore mobile idle wheel | public/client.js, public/template.html, public/style.css, client test | standard (gpt-6-luna) | pending | npm run check; npm test; browser comparison | pending |
 | T7 | tricky: Correct active-spin mockup details | public/style.css, client test | standard (gpt-6-luna) | pending | npm run check; npm test; browser comparisons | pending |
 | T8 | tricky: Repair and run live-host browser validation | tests/browser-client.cjs, supporting browser fixture | standard xhigh (gpt-6-luna) | wc-9add78802d26-worker-15 | npm run check; npm test; host browser | in_progress |
@@ -173,3 +173,7 @@ flowchart TD
 - 2026-12-18 — Choice: T4, client: track unbounded visual sweep while capping server payload, shift handoff in whole turns and fade a non-positive correction.
 - 2026-12-18 — Choice: T4, tests: check both event/state orderings and 7-second spin plus 1-second landing boundaries, comparing equivalent angles modulo 360°.
 - 2026-12-18 — T4 accepted (band: self): reviewed implementation and report; independent check and 70 tests passed, worker also passed browser fixture.
+
+- 2026-12-18 — Choice: T5, client: retain the newest 50 events and evict the oldest.
+- 2026-12-18 — Choice: T5, tests: model restored history as sequential chat-message events; actual host restoration form is not established by that test.
+- 2026-12-18 — T5 accepted (band: scout): scout found no product deviation, noted restoration assumption; independent check and 71 tests passed.
