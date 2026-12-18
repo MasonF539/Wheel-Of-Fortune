@@ -109,6 +109,12 @@ flowchart TD
 | T2 | tricky: Embedded layout, no-vowels cue, and chat | public/style.css, public/template.html, public/client.js, client tests and browser fixture | standard high (gpt-6-luna) | wc-9add78802d26-worker-6 | npm run check; npm test; browser comparisons | done |
 | T3 | tricky: Timed and hand-controlled wheel | wheel input and animation, relevant engine and client tests after T1 and T2 | standard xhigh (gpt-6-luna) | wc-9add78802d26-worker-9 | npm run check; npm test; browser pointer and layout checks | done |
 
+| T4 | tricky: Wheel hand follows beyond 180 degrees | public/client.js, src/client.test.ts | standard (gpt-6-luna) | pending | npm run check; npm test | pending |
+| T5 | Chat retains host history | public/client.js, src/client.test.ts | standard (gpt-6-luna) | pending | npm run check; npm test | pending |
+| T6 | tricky: Restore mobile idle wheel | public/client.js, public/template.html, public/style.css, client test | standard (gpt-6-luna) | pending | npm run check; npm test; browser comparison | pending |
+| T7 | tricky: Correct active-spin mockup details | public/style.css, client test | standard (gpt-6-luna) | pending | npm run check; npm test; browser comparisons | pending |
+| T8 | tricky: Repair and run live-host browser validation | tests/browser-client.cjs, supporting browser fixture | standard (gpt-6-luna) | pending | npm run check; npm test; host browser | pending |
+
 ## Log
 
 - 2026-12-15 — Mason requested WSL shutdown. T1 first attempt checkpoint 587b7d7 failed npm test; replacement worker-3 has unaccepted work and two check failures. T2 checkpoint d6ce3ae is incomplete: v3 spinning layout still differs. Preserve both worker branches and reconcile on resume; T3 has not started. No full verification was performed.
@@ -153,3 +159,5 @@ flowchart TD
 - 2026-12-18 — T3 accepted (band: self): reviewed diff and clean captures; independently passed check, 69 tests, build and isolated browser mouse/touch fixture. Host and native Windows checks remain unavailable.
 
 - 2026-12-18 — All implementation tasks accepted. Integrated check, 69 tests, build and local Chromium fixture passed; starting full independent verification.
+
+- 2026-12-18 — Verification 1 failed on five normal-use gaps, recorded in REMEDIATION-1.md; no rare paths accepted. The verifier exercised a live GameHub solve, lobby return, fresh zero-score game and synchronized spin/reconnect/pause, but not a live final-letter completion.
