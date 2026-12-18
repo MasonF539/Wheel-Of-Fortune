@@ -109,7 +109,7 @@ flowchart TD
 | T2 | tricky: Embedded layout, no-vowels cue, and chat | public/style.css, public/template.html, public/client.js, client tests and browser fixture | standard high (gpt-6-luna) | wc-9add78802d26-worker-6 | npm run check; npm test; browser comparisons | done |
 | T3 | tricky: Timed and hand-controlled wheel | wheel input and animation, relevant engine and client tests after T1 and T2 | standard xhigh (gpt-6-luna) | wc-9add78802d26-worker-9 | npm run check; npm test; browser pointer and layout checks | done |
 
-| T4 | tricky: Wheel hand follows beyond 180 degrees | public/client.js, src/client.test.ts | standard (gpt-6-luna) | pending | npm run check; npm test | pending |
+| T4 | tricky: Wheel hand follows beyond 180 degrees | public/client.js, src/client.test.ts | standard (gpt-6-luna) | wc-9add78802d26-worker-10 | npm run check; npm test | in_progress |
 | T5 | Chat retains host history | public/client.js, src/client.test.ts | standard (gpt-6-luna) | pending | npm run check; npm test | pending |
 | T6 | tricky: Restore mobile idle wheel | public/client.js, public/template.html, public/style.css, client test | standard (gpt-6-luna) | pending | npm run check; npm test; browser comparison | pending |
 | T7 | tricky: Correct active-spin mockup details | public/style.css, client test | standard (gpt-6-luna) | pending | npm run check; npm test; browser comparisons | pending |
