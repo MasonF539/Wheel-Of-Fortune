@@ -10,7 +10,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const { chromium } = require("playwright");
-const { PHRASES } = require("../dist/engine.js");
+const { PHRASES, WHEEL } = require("../dist/engine.js");
 
 const baseUrl = process.env.GAMEHUB_URL;
 const screenshotDir = process.env.WOF_SCREENSHOT_DIR || "/tmp/wheel-of-fortune-screenshots";
@@ -178,9 +178,39 @@ async function assertSharedRestingAngle(pages) {
 
 async function saveSpinScreens(desktop, mobile, phase) {
   await Promise.all([
-    saveScreenshot(desktop, `desktop-${phase}.png`, 1280, 800),
+    saveScreenshot(desktop, `desktop-${phase}.png`, 1440, 900),
     saveScreenshot(mobile, `mobile-${phase}.png`, 390, 844)
   ]);
+}
+
+async function assertChatLayout(localPage, remotePage, message) {
+  const local = localPage.locator("[data-chat] .chat-bubble.local").filter({ hasText: message });
+  const remote = remotePage.locator("[data-chat] .chat-bubble.other").filter({ hasText: message });
+  await Promise.all([local.waitFor(), remote.waitFor()]);
+  const checks = await Promise.all([
+    local.evaluate(el => ({ align: getComputedStyle(el).alignSelf, wrap: getComputedStyle(el.querySelector("span")).overflowWrap,
+      rect: el.getBoundingClientRect().toJSON(), panel: el.parentElement.getBoundingClientRect().toJSON(),
+      scrollHeight: el.parentElement.scrollHeight, clientHeight: el.parentElement.clientHeight,
+      scrollTop: el.parentElement.scrollTop })),
+    remote.evaluate(el => ({ align: getComputedStyle(el).alignSelf,
+      rect: el.getBoundingClientRect().toJSON(), panel: el.parentElement.getBoundingClientRect().toJSON(),
+      scrollHeight: el.parentElement.scrollHeight, clientHeight: el.parentElement.clientHeight,
+      scrollTop: el.parentElement.scrollTop }))
+  ]);
+  assert.ok(["flex-start", "flow-start"].includes(checks[0].align), "the sender sees their own message on the left");
+  assert.ok(["flex-end", "flow-end"].includes(checks[1].align), "other viewers see the sender on the right");
+  assert.equal(checks[0].wrap, "anywhere", "long messages can wrap inside a bubble");
+  assert.ok(checks.every(({ rect, panel }) => rect.width <= panel.width), "chat bubbles remain within the chat column");
+  assert.ok(checks[0].rect.left < checks[1].rect.left, "local bubbles sit left of remote bubbles");
+  if (message.length > 100) {
+    assert.ok(checks.every(({ scrollHeight, clientHeight }) => scrollHeight > clientHeight), "long messages make chat scroll");
+    assert.ok(checks.every(({ scrollTop, scrollHeight, clientHeight }) => scrollTop >= scrollHeight - clientHeight),
+      "new messages leave chat scrolled to the bottom");
+  }
+  for (const page of [localPage, remotePage]) {
+    assert.doesNotMatch(await page.locator("main.wheel-game").innerText(), /room\s+code/i,
+      "the embedded game never displays room-code information");
+  }
 }
 
 async function waitForLanding(page, expected) {
@@ -438,6 +468,10 @@ async function checkModifiedTabs(page, selector) {
 }
 
 async function main() {
+  if (process.env.WOF_LAYOUT_FIXTURE === "1") {
+    await compareEmbeddedLayouts();
+    return;
+  }
   if (!baseUrl) throw new Error("Set GAMEHUB_URL to the disposable GameHub base URL.");
   fs.mkdirSync(screenshotDir, { recursive: true });
   const browser = await chromium.launch({ executablePath: process.env.WOF_CHROMIUM_PATH || undefined, headless: process.env.WOF_HEADED !== "1" });
@@ -531,6 +565,10 @@ async function main() {
     }
     await sendChat(spectatorMobile.page, "Watching from the balcony!");
     await alex.page.getByText("Watching from the balcony!", { exact: true }).waitFor();
+    await assertChatLayout(spectatorMobile.page, alex.page, "Watching from the balcony!");
+    const longChat = `A long chat message that must wrap cleanly on narrow screens. ${"Wheel game layout. ".repeat(22)}`;
+    await sendChat(spectatorMobile.page, longChat);
+    await assertChatLayout(spectatorMobile.page, alex.page, longChat);
 
     const spectatorPages = [spectatorDesktop.page, spectatorMobile.page];
     const allPages = [...playerPages, ...spectatorPages];
@@ -697,6 +735,7 @@ async function main() {
       assert.equal(await page.locator("[data-no-vowels]").isVisible(), true, "every player and spectator sees the no-vowels cue");
     }
     await saveSpinScreens(spectatorDesktop.page, spectatorMobile.page, "no-vowels");
+    await saveScreenshot(spectatorDesktop.page, "desktop-windows-no-vowels.png", 1365, 768);
     const effectSamples = await observeNoVowelAnimation(spectatorDesktop.page);
     console.log(`no-vowels animation samples: ${JSON.stringify(effectSamples)}`);
 
@@ -748,7 +787,8 @@ async function main() {
       "desktop-active-turn.png", "mobile-active-turn.png",
       "desktop-spin.png", "mobile-spin.png", "desktop-landing.png", "mobile-landing.png",
       "desktop-vowel-purchase.png", "mobile-vowel-purchase.png", "desktop-reveal-m-step-1.png", "mobile-reveal-m-step-1.png",
-      "desktop-no-vowels.png", "mobile-no-vowels.png", "spectator-desktop.png", "spectator-mobile.png"
+      "desktop-no-vowels.png", "mobile-no-vowels.png", "spectator-desktop.png", "spectator-mobile.png",
+      "desktop-windows-no-vowels.png"
     ]) {
       console.log(path.join(screenshotDir, file));
     }
@@ -762,6 +802,100 @@ async function main() {
     throw error;
   } finally {
     await Promise.all(identities.map(({ context }) => context.close().catch(() => {})));
+    await browser.close();
+  }
+}
+
+// Local browser fixture for the approved layouts. It mounts the real template,
+// stylesheet and client with the state shape supplied by GameHub.
+async function compareEmbeddedLayouts() {
+  fs.mkdirSync(screenshotDir, { recursive: true });
+  const browser = await chromium.launch({ executablePath: process.env.WOF_CHROMIUM_PATH || undefined, headless: true });
+  const errors = [];
+  try {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    page.on("pageerror", error => errors.push(error.message));
+    await page.setContent(`<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body,#fixture-root{width:100%;height:100%;margin:0;overflow:hidden}</style><style>${fs.readFileSync(path.join(__dirname, "../public/style.css"), "utf8")}</style></head><body><div data-game-plugin-root="wheel-of-fortune" id="fixture-root">${fs.readFileSync(path.join(__dirname, "../public/template.html"), "utf8")}</div></body></html>`);
+    await page.evaluate(() => { window.GameHubRegisterGameClientModule = (_id, module) => { window.__wheelModule = module; }; });
+    await page.addScriptTag({ path: path.join(__dirname, "../public/client.js") });
+    await page.evaluate(() => {
+      const root = document.querySelector("#fixture-root");
+      window.__wheelClient = window.__wheelModule.mount({ root, memberId: "p1", role: "player",
+        submitAction: async () => ({ success: true }), sendChat: async () => ({ success: true }), notify: () => {} });
+      window.__wheelClient.receivePlatformEvent({ type: "chat-message", payload: { senderId: "p1", senderName: "Alex", message: "That wheel is moving fast!" } });
+      window.__wheelClient.receivePlatformEvent({ type: "chat-message", payload: { senderId: "p2", senderName: "Maya", message: "Come on, land on $750!" } });
+    });
+    const players = ["Alex", "Maya", "Jordan", "Leo", "Ava", "Sam", "Nia", "Kai"].map((name, index) => ({
+      id: `p${index + 1}`, name, avatar: ["🦊", "🐼", "🐸", "🦁", "🐰", "🐻", "🐱", "🐨"][index],
+      score: [1500, 900, 1600, 750, 1200, 500, 2050, 1100][index], isConnected: true, hasLeft: false
+    }));
+    const fixtureState = (overrides = {}) => ({
+      category: "A Thing", players, currentPlayerId: "p1", phase: "playing", revision: 1, pendingSpin: null,
+      choice: null, spin: null, spinSequence: 0, reveal: null, revealSequence: 0,
+      guesses: ["a"], revealedLetters: ["a"], maskedPhrase: "a ______", isPaused: false,
+      canAct: false, canGuess: false, result: null, noMoreVowels: true, wheel: WHEEL, wheelAngle: 0, ...overrides
+    });
+    const spin = { id: "layout-spin", sequence: 1, playerId: "p1", wedge: WHEEL[3], wheelIndex: 3,
+      startedAt: 0, pausedAt: null, elapsedMs: 1100, spinDurationMs: 7000, landingDurationMs: 1000,
+      startAngle: 0, dragDistanceDegrees: 0, dragDurationMs: 500, travelDegrees: 705, endAngle: 75, stage: "spinning" };
+    const renderBuilt = async (width, height, state, name) => {
+      await page.setViewportSize({ width, height });
+      await page.evaluate(value => window.__wheelClient.receiveState(value), state);
+      await page.screenshot({ path: path.join(screenshotDir, name) });
+      const geometry = await page.evaluate(() => {
+        const rect = selector => { const r = document.querySelector(selector).getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), width: Math.round(r.width), height: Math.round(r.height) }; };
+        const border = selector => {
+          const style = getComputedStyle(document.querySelector(selector));
+          return { width: style.borderTopWidth, color: style.borderTopColor };
+        };
+        const innerFrame = getComputedStyle(document.querySelector(".play-area"), "::after");
+        return { board: rect("[data-board]"), wheel: rect(".wheel-preview"), playArea: rect(".play-area"),
+          playcard: rect(".playcard"), statusFrame: rect(".turn-copy"), guess: rect(".guesscard"), chatPanel: rect(".shared-panel"),
+          wheelBorder: border(".wheel-preview"), playcardBorder: border(".playcard"), statusBorder: border(".turn-copy"),
+          innerFrameBorder: innerFrame.borderTopWidth,
+          phraseHidden: document.querySelector("[data-phrase-board]").hidden,
+          cueHidden: document.querySelector("[data-no-vowels]").hasAttribute("hidden"), title: document.querySelector("[data-action-title]").textContent,
+          chatClasses: [...document.querySelectorAll("[data-chat] .chat-bubble")].map(node => node.className),
+          scrollWidth: document.documentElement.scrollWidth, scrollHeight: document.documentElement.scrollHeight };
+      });
+      console.log(`${name}: ${JSON.stringify(geometry)}`);
+      return geometry;
+    };
+    const desktopStill = await renderBuilt(1440, 900, fixtureState(), "built-desktop-no-vowels.png");
+    assert.equal(desktopStill.cueHidden, false, "desktop no-vowels cue is present");
+    const mobileStill = await renderBuilt(390, 844, fixtureState(), "built-mobile-no-vowels.png");
+    assert.equal(mobileStill.cueHidden, false, "mobile no-vowels cue is present");
+    const desktop = await renderBuilt(1440, 900, fixtureState({ revision: 2, spin, spinSequence: 1 }), "built-desktop-active-spin.png");
+    assert.equal(desktop.phraseHidden, false, "desktop active spin retains the puzzle");
+    assert.equal(desktop.cueHidden, false, "desktop active spin retains the no-vowels cue");
+    assert.ok(desktop.wheel.width < desktop.board.width / 3, "desktop status wheel is compact");
+    assert.equal(desktop.innerFrameBorder, "1px", "desktop active spin has an inner frame around the wheel and status");
+    assert.ok(Math.abs(desktop.guess.height - 350) <= 3, "desktop consonant card ends near its v3 reference bound");
+    assert.deepEqual(desktop.chatClasses, ["chat-bubble local", "chat-bubble other"], "browser fixture aligns local and remote chat bubbles");
+    const mobile = await renderBuilt(390, 844, fixtureState({ revision: 3, spin, spinSequence: 1 }), "built-mobile-active-spin.png");
+    assert.equal(mobile.phraseHidden, false, "mobile active spin retains the puzzle");
+    assert.ok(mobile.wheel.width < 150, "mobile status wheel is compact");
+    assert.equal(mobile.wheelBorder.width, "2px", "mobile wheel is inside its own gold frame");
+    assert.equal(mobile.playcardBorder.width, "1px", "mobile status has its own framed panel");
+    assert.equal(mobile.statusBorder.width, "1px", "mobile status copy has the inner gold frame");
+    assert.equal(mobile.playArea.width, mobile.wheel.width + mobile.playcard.width + 8,
+      "mobile active spin keeps the wheel and status panels side by side");
+    const windows = await renderBuilt(1365, 768, fixtureState({ revision: 4, spin, spinSequence: 1 }), "built-windows-viewport-active-spin.png");
+    assert.equal(windows.scrollWidth, 1365, "Windows-sized viewport has no horizontal overflow");
+    for (const [filename, width, height, label] of [
+      ["mockup-desktop-embedded-game-v3.html", 1440, 900, "mockup-desktop-embedded-game-v3.png"],
+      ["mockup-mobile-embedded-game-v3.html", 390, 844, "mockup-mobile-embedded-game-v3.png"],
+      ["../../wheel-gameplay/artifacts/mockup-desktop-no-vowels-v72.html", 1440, 900, "mockup-desktop-no-vowels-v72.png"],
+      ["../../wheel-gameplay/artifacts/mockup-mobile-no-vowels-v72.html", 390, 844, "mockup-mobile-no-vowels-v72.png"]
+    ]) {
+      await page.setViewportSize({ width, height });
+      const reference = path.resolve(__dirname, "../docs/plans/gameplay-testing-fixes/artifacts", filename);
+      await page.goto(`file://${reference}`);
+      await page.screenshot({ path: path.join(screenshotDir, label) });
+    }
+    assert.deepEqual(errors, [], "local browser fixture has no client errors");
+    console.log(`screenshots: ${screenshotDir}`);
+  } finally {
     await browser.close();
   }
 }

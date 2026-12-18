@@ -86,6 +86,7 @@
       const $ = selector => root.querySelector(selector);
       const find = name => $("[data-" + name + "]");
       const game = find("wheel-game");
+      const gameContext = find("game-context");
       const board = find("board");
       const puzzle = find("puzzle");
       const wheelView = find("spin-view");
@@ -247,6 +248,7 @@
 
       function renderPlayers() {
         const rows = [find("players"), find("players-bottom")];
+        updateText(gameContext, `GAMEHUB · ${state.players.length} PLAYERS`);
         rows.forEach(row => row.replaceChildren());
         state.players.forEach((player, index) => {
           const current = player.id === state.currentPlayerId;
@@ -325,7 +327,7 @@
         } else if (stage === "spinning" && !motion?.matches) {
           title = "Wheel spinning…";
           help = "Hold tight — your result is on the way.";
-          kicker = "";
+          kicker = spin.dragDistanceDegrees ? "Spin · in progress" : "Auto spin · in progress";
           statusKey = `spin:${spin.id}`;
         } else if (stage === "landing" || stage === "spinning") {
           title = spin.wedge.type === "cash" ? "Choose a consonant" : wedgeName(spin.wedge);
@@ -367,7 +369,7 @@
 
         game.classList.toggle("is-vowel", buying);
         game.classList.toggle("is-reveal", !!reveal);
-        game.classList.toggle("is-no-vowels", state.noMoreVowels && !state.choice && !reveal && !stage && !preview && !pause);
+        game.classList.toggle("is-no-vowels", state.noMoreVowels && !state.choice && !reveal && !preview && !pause);
         game.classList.toggle("is-turning", stage === "spinning" && !pause && !motion?.matches);
         updateText(find("action-title"), title);
         updateText(find("action-help"), help);
@@ -405,7 +407,7 @@
             : title;
         announce(announceText, statusKey + (state.noMoreVowels ? ":no-vowels" : ""));
 
-        spinButton.hidden = preview || !!state.choice || !!reveal || stage === "landing" || state.phase === "complete";
+        spinButton.hidden = preview || !!state.choice || !!reveal || !!stage || state.phase === "complete";
         spinButton.disabled = !canSpin;
         updateText(spinButton, stage === "spinning" ? "Spin locked" : state.noMoreVowels ? "Spin again" : "Spin the wheel");
         purchase.hidden = preview || !!stage || !!state.choice || !!reveal || state.noMoreVowels || state.phase === "complete";
@@ -469,9 +471,12 @@
         const staticResult = stage && motion?.matches;
         const viewing = !!(preview || stage);
         wheelView.hidden = !viewing;
-        find("phrase-board").hidden = viewing;
+        // Keep the phrase visible through an authoritative spin. T3 can keep
+        // using this SVG as the wheel's input and animation surface.
+        find("phrase-board").hidden = preview;
         board.classList.toggle("spin-board", viewing);
         game.classList.toggle("is-spinning", viewing);
+        game.classList.toggle("is-active-spin", !!stage && !preview);
         game.classList.toggle("is-landing", stage === "landing" || !!staticResult);
         wheelView.classList.toggle("is-ready", preview);
         const zoomed = stage === "landing" && !motion?.matches;
@@ -724,7 +729,9 @@
           if (chatHistory.length > 8) chatHistory.shift();
           chat.replaceChildren();
           chatHistory.forEach(message => {
-            const line = el("p");
+            const senderId = message.senderId ?? message.memberId ?? message.playerId;
+            const local = senderId != null && String(senderId) === String(context.memberId);
+            const line = el("p", `chat-bubble ${local ? "local" : "other"}`);
             line.append(el("b", "", message.senderName || message.name || "Player"), el("span", "", message.message || ""));
             chat.append(line);
           });
