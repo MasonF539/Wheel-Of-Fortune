@@ -41,10 +41,13 @@
     return { item, base, paused, receivedAt: now() };
   }
 
-  function spinAngle(spin, time) {
+  function spinAngle(spin, time, handoff = null) {
     const progress = clamp(time / spin.spinDurationMs, 0, 1);
     const eased = 1 - (1 - progress) ** 3;
-    return spin.startAngle + spin.dragDistanceDegrees + (spin.travelDegrees - spin.dragDistanceDegrees) * eased;
+    const shift = handoff?.id === spin.id ? handoff.shift : 0;
+    const correction = handoff?.id === spin.id ? handoff.correction : 0;
+    return spin.startAngle + spin.dragDistanceDegrees + shift
+      + (spin.travelDegrees - spin.dragDistanceDegrees) * eased + correction * (1 - eased);
   }
 
   function phraseRows(phrase) {
@@ -117,6 +120,7 @@
       let wheelKey;
       let winningOutline;
       let spinClock;
+      let spinHandoff;
       let revealClock;
       let earlySpin;
       let highestEventSequence = 0;
@@ -489,7 +493,7 @@
           : stage === "spinning" ? "Wheel spinning" : "Wheel. Drag clockwise to spin, press Enter or Space to spin automatically, or Escape to cancel.");
         if (spin && stage) {
           const moving = stage === "spinning" && !staticResult && !isPaused() && !spinClock.paused;
-          orientWheel(staticResult ? spin.endAngle : spinAngle(spin, time), moving);
+          orientWheel(staticResult ? spin.endAngle : spinAngle(spin, time, spinHandoff), moving);
           showOutline(stage === "landing" || staticResult ? spin.wheelIndex : null);
           if (moving) {
             frame = window.requestAnimationFrame(drawSpinFrame);
@@ -523,7 +527,7 @@
           renderPresentation();
           return;
         }
-        orientWheel(spinAngle(spin, time), true);
+        orientWheel(spinAngle(spin, time, spinHandoff), true);
         frame = window.requestAnimationFrame(drawSpinFrame);
       }
 
@@ -557,7 +561,7 @@
         const angle = pointerAngle(event, drag.bounds);
         const delta = normalize(angle - drag.angle + 180) - 180;
         drag.swept += Math.max(0, delta);
-        drag.distance = clamp(drag.swept, 0, 180);
+        drag.distance = drag.swept;
         drag.angle = angle;
         orientWheel(state.wheelAngle + drag.distance, true);
       }
@@ -569,7 +573,7 @@
         clearDrag();
         if (normalChoice() && distance >= 8) {
           clearIdleTimer();
-          submit("spin", { dragDistanceDegrees: distance, dragDurationMs: clamp(now() - started, 100, 3000) }, state.wheelAngle + distance);
+          submit("spin", { dragDistanceDegrees: clamp(distance, 0, 180), dragDurationMs: clamp(now() - started, 100, 3000) }, state.wheelAngle + distance);
         } else { resumeIdleTimer(); renderPresentation(); }
       }
 
@@ -599,6 +603,15 @@
           idleTimer = idleDeadline = undefined;
           if (preview && normalChoice() && !drag && !request) submit("spin");
         }, idleRemaining);
+      }
+
+      function handoffTo(spin, visualAngle) {
+        if (!spin || visualAngle == null) return;
+        const authoritativeStart = spin.startAngle + spin.dragDistanceDegrees;
+        // Shift by complete turns so the authoritative trajectory starts at or ahead
+        // of the released hand. The fading correction then only moves forward.
+        const shift = Math.ceil((visualAngle - authoritativeStart) / 360) * 360;
+        spinHandoff = { id: spin.id, shift, correction: visualAngle - authoritativeStart - shift };
       }
 
       async function submit(type, fields = {}, previewAngle = null) {
@@ -689,6 +702,10 @@
         const old = state;
         const isNewRevision = !old || next.revision > old.revision;
         if (old && (next.spinSequence < old.spinSequence || next.revealSequence < old.revealSequence)) return;
+        const matchedSpinRequest = request?.type === "spin" && next.spin
+          && next.spin.sequence === (old?.spinSequence ?? 0) + 1
+          && next.spin.playerId === old?.currentPlayerId;
+        if (matchedSpinRequest) handoffTo(next.spin, request.previewAngle);
         state = next;
         hostPaused = undefined;
         if (isNewRevision) {
@@ -725,6 +742,9 @@
         if (type === "spin-result" && payload.sequence === state.spinSequence + 1
           && payload.sequence > highestEventSequence && payload.playerId === state.currentPlayerId && !isPaused()) {
           highestEventSequence = payload.sequence;
+          if (request?.type === "spin" && request.revision === state.revision && request.previewAngle != null) {
+            handoffTo(payload, request.previewAngle);
+          }
           clearDrag();
           preview = false;
           earlySpin = payload;

@@ -629,12 +629,12 @@ test("clockwise touch and mouse drags capture the pointer, enforce thresholds, a
     assert.equal(v.actions.length, 0);
     wheel.dispatch("pointerdown", dragPoint(-90, pointer));
     for (const angle of [-30, 30, 90, 150]) wheel.dispatch("pointermove", dragPoint(angle, pointer));
-    assert.equal(rotation(v, "wheel-rotor"), 495);
+    assert.equal(rotation(v, "wheel-rotor"), 555);
     v.advance(3500);
     wheel.dispatch("pointerup", dragPoint(150, pointer));
     assert.equal(wheel.hasPointerCapture(4), false);
     assert.deepEqual(v.actions, [{ type: "spin", payload: { revision: 1, dragDistanceDegrees: 180, dragDurationMs: 3000 } }]);
-    assert.equal(rotation(v, "wheel-rotor"), 495);
+    assert.equal(rotation(v, "wheel-rotor"), 555);
   }
 });
 
@@ -663,6 +663,57 @@ test("accepted drag starts at the preview angle and the next player and reconnec
   reconnect.client.receiveState(state({ revision: 3, spinSequence: 1, wheelAngle: 255 }));
   reconnect.get("spin").dispatch("click");
   assert.equal(rotation(reconnect, "wheel-rotor"), 255);
+});
+
+test("hand tracking follows multiple turns and hands off forward across event and state order", () => {
+  const v = createClient();
+  v.client.receiveState(state());
+  v.get("spin").dispatch("click");
+  const wheel = v.get("spin-view");
+  wheel.dispatch("pointerdown", dragPoint(-90));
+  for (const angle of [0, 90, 180, 270, 360, 450, 540, 630, 720, 810, 900, 990]) wheel.dispatch("pointermove", dragPoint(angle));
+  assert.equal(rotation(v, "wheel-rotor"), 1080, "the visible wheel follows three complete turns");
+  wheel.dispatch("pointermove", dragPoint(960));
+  assert.equal(rotation(v, "wheel-rotor"), 1080, "a backward correction does not roll back the wheel");
+  wheel.dispatch("pointerup", dragPoint(960));
+  assert.equal(v.actions[0].payload.dragDistanceDegrees, 180, "the server payload remains capped");
+
+  const item = spin(3, 0, { startAngle: 0, dragDistanceDegrees: 180, travelDegrees: 615 });
+  v.client.receiveEvent({ type: "spin-result", payload: item });
+  assert.equal(rotation(v, "wheel-rotor"), 1080, "the event handoff has no release jump");
+  v.advance(1000);
+  assert.ok(rotation(v, "wheel-rotor") > 1080, "the handoff never moves backward");
+  v.client.setPaused(true);
+  const pausedAngle = rotation(v, "wheel-rotor");
+  v.advance(1000);
+  assert.equal(rotation(v, "wheel-rotor"), pausedAngle, "pause freezes server progress and the handoff");
+  v.client.setPaused(false);
+  v.advance(5999);
+  assert.equal(v.get("wheel-game").classList.contains("is-landing"), false,
+    "the wheel remains in its spin phase until the server's spin-duration boundary");
+  v.advance(1);
+  const settled = rotation(v, "wheel-rotor");
+  assert.equal((settled % 360 + 360) % 360, item.endAngle, "the final orientation matches the server result modulo full turns");
+  assert.ok(settled >= 1080, "the handoff converges without backward motion");
+  assert.equal(v.get("wheel-game").classList.contains("is-landing"), true,
+    "the game enters landing on the server spin boundary");
+  v.advance(item.landingDurationMs);
+  assert.equal(v.get("spin-view").hidden, true, "the local result presentation ends at the server landing boundary");
+  v.client.receiveState(state({ revision: 3, spinSequence: 1, currentPlayerId: "p2", canAct: false, wheelAngle: item.endAngle }));
+  assert.equal(rotation(v, "wheel-rotor"), item.endAngle, "the completed server state restores the shared rest angle");
+
+  const stateFirst = createClient();
+  stateFirst.client.receiveState(state());
+  stateFirst.get("spin").dispatch("click");
+  const stateWheel = stateFirst.get("spin-view");
+  stateWheel.dispatch("pointerdown", dragPoint(-90));
+  for (const angle of [0, 90, 180, 270, 360, 450, 540, 630, 720, 810, 900, 990]) stateWheel.dispatch("pointermove", dragPoint(angle));
+  stateWheel.dispatch("pointerup", dragPoint(990));
+  const stateFirstItem = { ...item, id: "state-first" };
+  stateFirst.client.receiveState(spinState(stateFirstItem, { wheelAngle: 0 }));
+  assert.equal(rotation(stateFirst, "wheel-rotor"), 1080, "a matching state can hand off before its event");
+  stateFirst.client.receiveEvent({ type: "spin-result", payload: stateFirstItem });
+  assert.equal(rotation(stateFirst, "wheel-rotor"), 1080, "the later event does not reset that handoff");
 });
 
 test("loss of capture, turn, pause, unmount and rejected drag restore or clean up local input", async () => {
