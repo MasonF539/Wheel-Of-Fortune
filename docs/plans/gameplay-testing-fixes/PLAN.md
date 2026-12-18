@@ -113,7 +113,7 @@ flowchart TD
 | T5 | Chat retains host history | public/client.js, src/client.test.ts | standard (gpt-6-luna) | wc-9add78802d26-worker-16 | npm run check; npm test | done |
 | T6 | tricky: Restore mobile idle wheel | public/client.js, public/template.html, public/style.css, client test | standard (gpt-6-luna) | wc-9add78802d26-worker-17 | npm run check; npm test; browser comparison | done |
 | T7 | tricky: Correct active-spin mockup details | public/style.css, client test | standard high (gpt-6-luna) | wc-9add78802d26-worker-19 | npm run check; npm test; browser comparisons | in_progress |
-| T8 | tricky: Repair and run live-host browser validation | tests/browser-client.cjs, supporting browser fixture | standard xhigh (gpt-6-luna) | wc-9add78802d26-worker-15 | npm run check; npm test; host browser | in_progress |
+| T8 | tricky: Repair and run live-host browser validation | tests/browser-client.cjs, supporting browser fixture | heavy (gpt-6.1-terra) | pending retry | npm run check; npm test; host browser | pending |
 
 ## Log
 
@@ -182,3 +182,5 @@ flowchart TD
 - 2026-12-18 — T6 accepted (band: self): independently passed check, 72 tests, build and local browser fixture; reviewed captures. Idle wheel still sits high in the panel, assigned to T7 alongside the same active-spin centering issue.
 
 - 2026-12-18 — T7 attempt 1 1183678 is not accepted: idle mobile screenshot still shows the wheel at the top, despite report claiming centered; geometry measured the outer spin-view rather than the SVG artwork. Preserve candidate and retry at high effort.
+
+- 2026-12-18 — T8 xhigh attempt 6250f53 failed its live gate twice, the final failure being a picker modal that remained open in GameHub 1.2. Preserve its test changes (do not import its replacement REMEDIATION-1.md), rewrite brief and escalate to heavy.
