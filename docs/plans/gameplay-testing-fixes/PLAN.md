@@ -112,7 +112,7 @@ flowchart TD
 | T4 | tricky: Wheel hand follows beyond 180 degrees | public/client.js, src/client.test.ts | standard xhigh (gpt-6-luna) | wc-9add78802d26-worker-14 | npm run check; npm test | done |
 | T5 | Chat retains host history | public/client.js, src/client.test.ts | standard (gpt-6-luna) | wc-9add78802d26-worker-16 | npm run check; npm test | done |
 | T6 | tricky: Restore mobile idle wheel | public/client.js, public/template.html, public/style.css, client test | standard (gpt-6-luna) | wc-9add78802d26-worker-17 | npm run check; npm test; browser comparison | done |
-| T7 | tricky: Correct active-spin mockup details | public/style.css, client test | standard (gpt-6-luna) | wc-9add78802d26-worker-18 | npm run check; npm test; browser comparisons | in_progress |
+| T7 | tricky: Correct active-spin mockup details | public/style.css, client test | standard high (gpt-6-luna) | pending retry | npm run check; npm test; browser comparisons | pending |
 | T8 | tricky: Repair and run live-host browser validation | tests/browser-client.cjs, supporting browser fixture | standard xhigh (gpt-6-luna) | wc-9add78802d26-worker-15 | npm run check; npm test; host browser | in_progress |
 
 ## Log
@@ -180,3 +180,5 @@ flowchart TD
 
 - 2026-12-18 — Choice: T6, client: use the 850px responsive breakpoint and move the single SVG to the mobile idle slot, outside tab order until preview.
 - 2026-12-18 — T6 accepted (band: self): independently passed check, 72 tests, build and local browser fixture; reviewed captures. Idle wheel still sits high in the panel, assigned to T7 alongside the same active-spin centering issue.
+
+- 2026-12-18 — T7 attempt 1 1183678 is not accepted: idle mobile screenshot still shows the wheel at the top, despite report claiming centered; geometry measured the outer spin-view rather than the SVG artwork. Preserve candidate and retry at high effort.
