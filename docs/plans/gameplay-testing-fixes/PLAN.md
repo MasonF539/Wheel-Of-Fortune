@@ -109,7 +109,7 @@ flowchart TD
 | T2 | tricky: Embedded layout, no-vowels cue, and chat | public/style.css, public/template.html, public/client.js, client tests and browser fixture | standard high (gpt-6-luna) | wc-9add78802d26-worker-6 | npm run check; npm test; browser comparisons | done |
 | T3 | tricky: Timed and hand-controlled wheel | wheel input and animation, relevant engine and client tests after T1 and T2 | standard xhigh (gpt-6-luna) | wc-9add78802d26-worker-9 | npm run check; npm test; browser pointer and layout checks | done |
 
-| T4 | tricky: Wheel hand follows beyond 180 degrees | public/client.js, src/client.test.ts | standard high (gpt-6-luna) | wc-9add78802d26-worker-12 | npm run check; npm test | in_progress |
+| T4 | tricky: Wheel hand follows beyond 180 degrees | public/client.js, src/client.test.ts | standard xhigh (gpt-6-luna) | pending retry | npm run check; npm test | pending |
 | T5 | Chat retains host history | public/client.js, src/client.test.ts | standard (gpt-6-luna) | pending | npm run check; npm test | pending |
 | T6 | tricky: Restore mobile idle wheel | public/client.js, public/template.html, public/style.css, client test | standard (gpt-6-luna) | pending | npm run check; npm test; browser comparison | pending |
 | T7 | tricky: Correct active-spin mockup details | public/style.css, client test | standard (gpt-6-luna) | pending | npm run check; npm test; browser comparisons | pending |
@@ -165,3 +165,5 @@ flowchart TD
 - 2026-12-18 — T4 first remediation attempt 0899357 failed npm test twice; the report identifies equivalent 615° and 255° rotation assertion, with handoff implementation needing review. Retrying with sharpened brief at high effort.
 
 - 2026-12-18 — T8 first attempt ca3f80f reached its twice-failed live browser gate; second run hit GameHub’s 750 ms chat cooldown. Preserve its fixture changes and retry at high effort.
+
+- 2026-12-18 — T4 replacement 3e8ff7f also failed npm test twice at its landing-stage assertion; preserve it and retry at xhigh with the exact failed logs and authoritative timing.
