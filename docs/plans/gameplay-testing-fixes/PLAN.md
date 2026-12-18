@@ -113,7 +113,7 @@ flowchart TD
 | T5 | Chat retains host history | public/client.js, src/client.test.ts | standard (gpt-6-luna) | wc-9add78802d26-worker-16 | npm run check; npm test | done |
 | T6 | tricky: Restore mobile idle wheel | public/client.js, public/template.html, public/style.css, client test | standard (gpt-6-luna) | wc-9add78802d26-worker-17 | npm run check; npm test; browser comparison | done |
 | T7 | tricky: Correct active-spin mockup details | public/style.css, client test | standard xhigh (gpt-6-luna) | wc-9add78802d26-worker-21 | npm run check; npm test; browser comparisons | in_progress |
-| T8 | tricky: Repair and run live-host browser validation | tests/browser-client.cjs, supporting browser fixture | heavy (gpt-6.1-terra) | wc-9add78802d26-worker-20 | npm run check; npm test; host browser | in_progress |
+| T8 | tricky: Repair and run live-host browser validation | tests/browser-client.cjs, supporting browser fixture | heavy xhigh (gpt-6.1-terra) | pending retry | npm run check; npm test; host browser | pending |
 
 ## Log
 
@@ -186,3 +186,5 @@ flowchart TD
 - 2026-12-18 — T8 xhigh attempt 6250f53 failed its live gate twice, the final failure being a picker modal that remained open in GameHub 1.2. Preserve its test changes (do not import its replacement REMEDIATION-1.md), rewrite brief and escalate to heavy.
 
 - 2026-12-18 — T7 retry 6882a97 centers the painted mobile artwork but omitted candidate 1183678’s desktop dark board fix; screenshot still shows blue. Preserve both candidates and retry at xhigh.
+
+- 2026-12-18 — T8 heavy attempt fc9b0af failed live gate twice; latest got expected $1000 spin then waited for the mobile wheel to hide even though idle wheel is now visible. Preserve the owned test changes and retry with lifecycle-aware assertion at xhigh.
