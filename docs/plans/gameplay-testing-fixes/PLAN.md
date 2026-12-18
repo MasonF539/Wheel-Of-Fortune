@@ -107,7 +107,7 @@ flowchart TD
 |---|-----------|--------------------|------|-----------|------------|--------|
 | T1 | tricky: Multi-phrase game and host completion | src/engine.ts, src/session.ts, src/definition.ts, engine/session tests | heavy (gpt-6.1-terra) | wc-9add78802d26-worker-4 | npm run check; npm test | done |
 | T2 | tricky: Embedded layout, no-vowels cue, and chat | public/style.css, public/template.html, public/client.js, client tests and browser fixture | standard high (gpt-6-luna) | wc-9add78802d26-worker-6 | npm run check; npm test; browser comparisons | done |
-| T3 | tricky: Timed and hand-controlled wheel | wheel input and animation, relevant engine and client tests after T1 and T2 | standard xhigh (gpt-6-luna) | wc-9add78802d26-worker-9 | npm run check; npm test; browser pointer and layout checks | in_progress |
+| T3 | tricky: Timed and hand-controlled wheel | wheel input and animation, relevant engine and client tests after T1 and T2 | standard xhigh (gpt-6-luna) | wc-9add78802d26-worker-9 | npm run check; npm test; browser pointer and layout checks | done |
 
 ## Log
 
@@ -144,3 +144,10 @@ flowchart TD
 - 2026-12-18 — T3 attempt 2 not accepted: preview screenshot shows obscured lower player cards and repeated keypad rows despite report claiming clear cards; remounting onto an already-mutated DOM contaminates the fixture, and its overlap assertion does not check whether the board covers the players. Preserve candidate 2b73b11 and retry with a fresh template per mount and assertions for player visibility and one keypad, with and without no-vowels. Raised effort to xhigh.
 
 - 2026-12-18 — T3 attempt 3 dispatched to recover the candidate, isolate each browser mount and verify complete visible previews in both vowel states.
+
+- 2026-12-18 — Choice: T3, client: move one wheel SVG between board and compact slot to share orientation across preview and server animation.
+- 2026-12-18 — Choice: T3, client: preserve the remaining idle delay during pointer contact, resume on cancellation or short release, and use Enter/Space for immediate spin and Escape to cancel.
+- 2026-12-18 — Choice: T3, client: ignore backward angular corrections and keep the no-vowels layout during preview.
+- 2026-12-18 — Choice: T3, template: place Cancel inside the framed status panel to fit mobile.
+- 2026-12-18 — Choice: T3, browser tests: use desktop mouse and mobile Chromium touch and sample player card visibility and geometry.
+- 2026-12-18 — T3 accepted (band: self): reviewed diff and clean captures; independently passed check, 69 tests, build and isolated browser mouse/touch fixture. Host and native Windows checks remain unavailable.
