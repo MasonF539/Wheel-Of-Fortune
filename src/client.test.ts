@@ -300,16 +300,93 @@ test("Free Play exposes protected consonants, vowels and solve even when ordinar
   assert.deepEqual(v.actions.at(-1), { type: "choose-vowel", payload: { letter: "A", revision: 2 } });
 });
 
-test("keyboard focus and automatic spin use the same revisioned path without drag fields", () => {
+test("keyboard focus and Enter/Space automatic spin use the same revisioned path without drag fields", () => {
   const v = createClient();
   v.client.receiveState(state());
   v.get("spin").focus();
   v.get("spin").dispatch("click");
-  assert.equal(v.document.activeElement, v.get("auto-spin"));
+  assert.equal(v.document.activeElement, v.get("spin-view"));
   assert.equal(v.get("spin-view").hidden, false);
-  v.get("auto-spin").dispatch("click");
-  v.get("auto-spin").dispatch("click");
+  v.get("spin-view").dispatch("keydown", { key: "Enter" });
+  v.get("spin-view").dispatch("keydown", { key: " " });
   assert.deepEqual(v.actions, [{ type: "spin", payload: { revision: 1 } }]);
+});
+
+test("idle timer submits once after two seconds and cancellation, pause, state change, and unmount clear it", () => {
+  const v = createClient();
+  v.client.receiveState(state());
+  v.get("spin").dispatch("click");
+  v.advance(1999);
+  assert.equal(v.actions.length, 0);
+  v.advance(1);
+  assert.deepEqual(v.actions, [{ type: "spin", payload: { revision: 1 } }]);
+  v.advance(3000);
+  assert.equal(v.actions.length, 1, "timer cannot submit twice");
+
+  const cancelled = createClient();
+  cancelled.client.receiveState(state());
+  cancelled.get("spin").dispatch("click");
+  cancelled.get("cancel-spin").dispatch("click");
+  cancelled.advance(2500);
+  assert.equal(cancelled.actions.length, 0);
+
+  const paused = createClient();
+  paused.client.receiveState(state());
+  paused.get("spin").dispatch("click");
+  paused.client.setPaused(true);
+  paused.advance(2500);
+  assert.equal(paused.actions.length, 0);
+
+  const changed = createClient();
+  changed.client.receiveState(state());
+  changed.get("spin").dispatch("click");
+  changed.client.receiveState(state({ revision: 2, currentPlayerId: "p2", canAct: false }));
+  changed.advance(2500);
+  assert.equal(changed.actions.length, 0);
+
+  const unmounted = createClient();
+  unmounted.client.receiveState(state());
+  unmounted.get("spin").dispatch("click");
+  unmounted.client.destroy();
+  unmounted.advance(2500);
+  assert.equal(unmounted.actions.length, 0);
+});
+
+test("idle countdown pauses during hand interaction and clockwise release speed is submitted", () => {
+  const v = createClient();
+  v.client.receiveState(state());
+  v.get("spin").dispatch("click");
+  v.advance(1200);
+  const wheel = v.get("spin-view");
+  wheel.dispatch("pointerdown", dragPoint(-90));
+  v.advance(3000);
+  assert.equal(v.actions.length, 0, "active pointer interaction prevents the idle action");
+  wheel.dispatch("pointerup", dragPoint(-90));
+  v.advance(799);
+  assert.equal(v.actions.length, 0, "the timer resumes with its remaining time");
+  v.advance(1);
+  assert.deepEqual(v.actions, [{ type: "spin", payload: { revision: 1 } }]);
+
+  const fast = createClient();
+  fast.client.receiveState(state());
+  fast.get("spin").dispatch("click");
+  fast.get("spin-view").dispatch("pointerdown", dragPoint(-90));
+  fast.advance(100);
+  fast.get("spin-view").dispatch("pointermove", dragPoint(0));
+  fast.get("spin-view").dispatch("pointerup", dragPoint(0));
+  assert.equal(fast.actions[0].payload.dragDurationMs, 100);
+
+  const slow = createClient();
+  slow.client.receiveState(state());
+  slow.get("spin").dispatch("click");
+  slow.get("spin-view").dispatch("pointerdown", dragPoint(-90));
+  slow.advance(800);
+  slow.get("spin-view").dispatch("pointermove", dragPoint(0));
+  slow.get("spin-view").dispatch("pointerup", dragPoint(0));
+  assert.equal(slow.actions[0].payload.dragDurationMs, 800);
+  assert.ok(fast.actions[0].payload.dragDistanceDegrees / fast.actions[0].payload.dragDurationMs
+    > slow.actions[0].payload.dragDistanceDegrees / slow.actions[0].payload.dragDurationMs,
+  "fast and slow releases carry measurably different spin strengths");
 });
 
 test("chat and spectators render from GameHub and the composer sends through GameHub", async () => {
@@ -451,6 +528,21 @@ test("flipper deflects from the same angle at successive crossings and settles o
   assert.equal(v.timers.size, 0);
 });
 
+test("server-selected travel from fast and slow hand releases changes the visible wheel angle", () => {
+  const slow = createClient();
+  const slowSpin = spin(3, 0, { id: "slow", dragDistanceDegrees: 8, dragDurationMs: 3000, travelDegrees: 255 });
+  slow.client.receiveState(spinState(slowSpin));
+  const fast = createClient();
+  const fastSpin = spin(3, 0, { id: "fast", dragDistanceDegrees: 180, dragDurationMs: 100, travelDegrees: 615 });
+  fast.client.receiveState(spinState(fastSpin));
+
+  slow.advance(1750);
+  fast.advance(1750);
+  assert.notEqual(rotation(slow, "wheel-rotor"), rotation(fast, "wheel-rotor"));
+  assert.ok(Math.abs(rotation(slow, "wheel-rotor") - rotation(fast, "wheel-rotor")) > 180,
+    "the authoritative travel degrees produce visibly different mid-spin positions");
+});
+
 test("late viewers begin at server elapsed, pause snapshots freeze exactly, and the complete clock never unlocks early", () => {
   const v = createClient();
   v.client.receiveState(spinState(spin(3, 3500)));
@@ -533,7 +625,7 @@ test("clockwise touch and mouse drags capture the pointer, enforce thresholds, a
     assert.equal(rotation(v, "wheel-rotor"), 315);
     wheel.dispatch("pointerdown", dragPoint(-90, pointer));
     wheel.dispatch("pointermove", dragPoint(-120, pointer));
-    wheel.dispatch("pointerup", dragPoint(-90, pointer));
+    wheel.dispatch("pointerup", dragPoint(-150, pointer));
     assert.equal(v.actions.length, 0);
     wheel.dispatch("pointerdown", dragPoint(-90, pointer));
     for (const angle of [-30, 30, 90, 150]) wheel.dispatch("pointermove", dragPoint(angle, pointer));
@@ -554,7 +646,9 @@ test("accepted drag starts at the preview angle and the next player and reconnec
   wheel.dispatch("pointerdown", dragPoint(-90));
   wheel.dispatch("pointermove", dragPoint(0));
   assert.equal(rotation(v, "wheel-rotor"), 300);
-  wheel.dispatch("pointerup", dragPoint(0));
+  wheel.dispatch("pointermove", dragPoint(-45));
+  assert.equal(rotation(v, "wheel-rotor"), 300, "a backward hand correction never rolls the wheel back");
+  wheel.dispatch("pointerup", dragPoint(-45));
   assert.deepEqual(v.actions, [{ type: "spin", payload: { revision: 1, dragDistanceDegrees: 90, dragDurationMs: 100 } }]);
   const item = spin(3, 0, { startAngle: 210, dragDistanceDegrees: 90, dragDurationMs: 100, travelDegrees: 405 });
   v.client.receiveEvent({ type: "spin-result", payload: item });
@@ -624,7 +718,7 @@ test("spectators, nonactive or disconnected players, and paused players cannot i
     v.get("spin").dispatch("click");
     v.get("spin-view").dispatch("pointerdown", dragPoint(-90));
     v.get("spin-view").dispatch("pointerup", dragPoint(0));
-    v.get("auto-spin").dispatch("click");
+    v.advance(2000);
     assert.equal(v.get("spin-view").hidden, true);
     assert.equal(v.actions.length, 0);
   }

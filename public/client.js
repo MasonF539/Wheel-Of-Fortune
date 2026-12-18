@@ -95,8 +95,9 @@
       const hub = find("hub-rotor");
       const flipper = find("spin-pointer");
       const spinButton = find("spin");
-      const autoSpin = find("auto-spin");
       const cancelSpin = find("cancel-spin");
+      const wheelSlot = find("wheel-slot");
+      const wheelHome = wheelView.parentElement;
       const purchase = find("buy-vowel");
       const chooseVowel = find("choose-vowel");
       const solveInput = find("solve-input");
@@ -125,6 +126,9 @@
       let drag;
       let frame;
       let boundary;
+      let idleTimer;
+      let idleDeadline;
+      let idleRemaining = 2000;
       let selectedVowel;
       let selectedPanel = "chat";
       let previousFocus;
@@ -355,7 +359,7 @@
           help = "Guess a consonant for $500 per match, choose a free vowel, or solve. A miss keeps the turn.";
         } else if (preview) {
           title = "Drag to spin";
-          help = "Drag clockwise and release, or use Automatic spin.";
+          help = "Drag clockwise and release, or wait for the automatic spin.";
           statusKey += ":drag";
         } else if (state.noMoreVowels) {
           title = "All vowels used";
@@ -369,7 +373,7 @@
 
         game.classList.toggle("is-vowel", buying);
         game.classList.toggle("is-reveal", !!reveal);
-        game.classList.toggle("is-no-vowels", state.noMoreVowels && !state.choice && !reveal && !preview && !pause);
+        game.classList.toggle("is-no-vowels", state.noMoreVowels && !state.choice && !reveal && !pause);
         game.classList.toggle("is-turning", stage === "spinning" && !pause && !motion?.matches);
         updateText(find("action-title"), title);
         updateText(find("action-help"), help);
@@ -412,8 +416,6 @@
         updateText(spinButton, stage === "spinning" ? "Spin locked" : state.noMoreVowels ? "Spin again" : "Spin the wheel");
         purchase.hidden = preview || !!stage || !!state.choice || !!reveal || state.noMoreVowels || state.phase === "complete";
         purchase.disabled = !canSpin || balance < 250;
-        autoSpin.hidden = !preview;
-        autoSpin.disabled = !canSpin;
         cancelSpin.hidden = !preview;
         solveInput.disabled = solveButton.disabled = !canAct || preview || (!!state.choice && !freePlay);
         find("vowels").hidden = !selectingVowel;
@@ -470,13 +472,13 @@
         const stage = !spin || time >= total ? "" : time < duration ? "spinning" : "landing";
         const staticResult = stage && motion?.matches;
         const viewing = !!(preview || stage);
+        if (viewing && wheelView.parentElement !== wheelSlot) wheelSlot.append(wheelView);
+        else if (!viewing && wheelView.parentElement !== wheelHome) wheelHome.append(wheelView);
         wheelView.hidden = !viewing;
-        // Keep the phrase visible through an authoritative spin. T3 can keep
-        // using this SVG as the wheel's input and animation surface.
-        find("phrase-board").hidden = preview;
+        find("phrase-board").hidden = false;
         board.classList.toggle("spin-board", viewing);
         game.classList.toggle("is-spinning", viewing);
-        game.classList.toggle("is-active-spin", !!stage && !preview);
+        game.classList.toggle("is-active-spin", !!stage || preview);
         game.classList.toggle("is-landing", stage === "landing" || !!staticResult);
         wheelView.classList.toggle("is-ready", preview);
         const zoomed = stage === "landing" && !motion?.matches;
@@ -484,7 +486,7 @@
         if (zoomed) drawZoom(time - duration);
         wheelSvg.setAttribute("aria-label", stage === "landing" || staticResult
           ? `Wheel landed on ${wedgeName(spin.wedge)}`
-          : stage === "spinning" ? "Wheel spinning" : "Wheel. Drag clockwise to spin, or use the Automatic spin button.");
+          : stage === "spinning" ? "Wheel spinning" : "Wheel. Drag clockwise to spin, press Enter or Space to spin automatically, or Escape to cancel.");
         if (spin && stage) {
           const moving = stage === "spinning" && !staticResult && !isPaused() && !spinClock.paused;
           orientWheel(staticResult ? spin.endAngle : spinAngle(spin, time), moving);
@@ -544,6 +546,7 @@
         const radius = Math.hypot(event.clientX - bounds.x, event.clientY - bounds.y);
         if (radius < rect.width * .12 || radius > rect.width * .51) return;
         event.preventDefault();
+        pauseIdleTimer();
         wheelView.setPointerCapture(event.pointerId);
         drag = { id: event.pointerId, bounds, angle: pointerAngle(event, bounds), distance: 0, swept: 0, started: now() };
         wheelView.classList.add("is-dragging");
@@ -552,7 +555,8 @@
       function moveDrag(event) {
         if (drag?.id !== event.pointerId) return;
         const angle = pointerAngle(event, drag.bounds);
-        drag.swept += normalize(angle - drag.angle + 180) - 180;
+        const delta = normalize(angle - drag.angle + 180) - 180;
+        drag.swept += Math.max(0, delta);
         drag.distance = clamp(drag.swept, 0, 180);
         drag.angle = angle;
         orientWheel(state.wheelAngle + drag.distance, true);
@@ -564,18 +568,42 @@
         const { distance, started } = drag;
         clearDrag();
         if (normalChoice() && distance >= 8) {
+          clearIdleTimer();
           submit("spin", { dragDistanceDegrees: distance, dragDurationMs: clamp(now() - started, 100, 3000) }, state.wheelAngle + distance);
-        } else renderPresentation();
+        } else { resumeIdleTimer(); renderPresentation(); }
       }
 
       function cancelDrag(event) {
         if (drag?.id !== event.pointerId) return;
         clearDrag();
+        resumeIdleTimer();
         renderPresentation();
+      }
+
+      function clearIdleTimer() {
+        clearTimeout(idleTimer);
+        idleTimer = idleDeadline = undefined;
+      }
+
+      function pauseIdleTimer() {
+        if (idleTimer == null) return;
+        idleRemaining = Math.max(0, idleDeadline - now());
+        clearIdleTimer();
+      }
+
+      function resumeIdleTimer() {
+        if (!preview || drag || request || destroyed || isPaused()) return;
+        clearIdleTimer();
+        idleDeadline = now() + idleRemaining;
+        idleTimer = setTimeout(() => {
+          idleTimer = idleDeadline = undefined;
+          if (preview && normalChoice() && !drag && !request) submit("spin");
+        }, idleRemaining);
       }
 
       async function submit(type, fields = {}, previewAngle = null) {
         if (destroyed || !active() || !Number.isSafeInteger(state.revision)) return;
+        clearIdleTimer();
         const token = { type, revision: state.revision, previewAngle };
         request = token;
         renderPresentation();
@@ -664,6 +692,9 @@
         state = next;
         hostPaused = undefined;
         if (isNewRevision) {
+          clearIdleTimer();
+          idleRemaining = 2000;
+          preview = false;
           request = undefined;
           if (drag) clearDrag();
           if (next.choice !== old?.choice || next.currentPlayerId !== old?.currentPlayerId
@@ -673,6 +704,10 @@
           earlySpin = undefined;
         }
         if (next.spin || earlySpin || !canControl() || next.choice) preview = false;
+        if (next.isPaused || next.spin || !canControl() || next.choice) {
+          clearIdleTimer();
+          idleRemaining = 2000;
+        }
         buildWheel(next.wheel);
         const spin = next.spin ?? earlySpin;
         spinClock = syncClock(spinClock, spin, next.isPaused || spin?.pausedAt != null);
@@ -709,13 +744,15 @@
         if (modalOpen && modal.contains(event.target)) {
           event.preventDefault();
           closeScoreboard();
-        } else if (preview && (event.target === board || event.target === autoSpin || event.target === cancelSpin)) {
+        } else if (preview && (event.target === board || event.target === wheelView || event.target === cancelSpin)) {
           event.preventDefault();
           closePreview();
         }
       }
 
       function closePreview() {
+        clearIdleTimer();
+        idleRemaining = 2000;
         clearDrag();
         preview = false;
         renderPresentation();
@@ -782,13 +819,20 @@
       listen(spinButton, "click", () => {
         if (!normalChoice()) return;
         preview = true;
+        idleRemaining = 2000;
+        resumeIdleTimer();
         renderPresentation();
-        autoSpin.focus();
+        wheelView.focus({ preventScroll: true });
       });
-      listen(autoSpin, "click", () => {
+      listen(wheelView, "keydown", event => {
         if (!preview || !normalChoice()) return;
-        board.focus({ preventScroll: true });
-        submit("spin");
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          submit("spin");
+        } else if (event.key === "Escape") {
+          event.preventDefault();
+          closePreview();
+        }
       });
       listen(cancelSpin, "click", closePreview);
       listen(purchase, "click", () => { if (!purchase.disabled && normalChoice()) submit("buy-vowel"); });
@@ -844,6 +888,8 @@
           }
           hostPaused = paused;
           if (paused) {
+            clearIdleTimer();
+            idleRemaining = 2000;
             clearDrag();
             preview = false;
           }
@@ -853,8 +899,21 @@
           if (destroyed) return;
           destroyed = true;
           clearMotion();
+          clearIdleTimer();
           clearDrag();
           cleanup.forEach(remove => remove());
+          preview = false;
+          request = undefined;
+          idleRemaining = 2000;
+          if (wheelView.parentElement !== wheelHome) wheelHome.append(wheelView);
+          wheelView.hidden = true;
+          wheelView.classList.remove("is-ready", "is-dragging", "is-zoomed");
+          if (wheelView.style.removeProperty) wheelView.style.removeProperty("--landing-progress");
+          else wheelView.style.setProperty("--landing-progress", "0");
+          board.classList.remove("spin-board");
+          game.classList.remove("is-vowel", "is-reveal", "is-no-vowels", "is-turning", "is-spinning", "is-active-spin", "is-landing");
+          orientWheel(state?.wheelAngle ?? 0, false);
+          showOutline(null);
           flipper.setAttribute("transform", "rotate(0 210 -17)");
           if (modalOpen) closeScoreboard();
           document.body.classList.remove("wheel-game-mounted", "wheel-scoreboard-open");
