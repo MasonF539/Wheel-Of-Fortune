@@ -113,7 +113,7 @@ flowchart TD
 | T5 | Chat retains host history | public/client.js, src/client.test.ts | standard (gpt-6-luna) | pending | npm run check; npm test | pending |
 | T6 | tricky: Restore mobile idle wheel | public/client.js, public/template.html, public/style.css, client test | standard (gpt-6-luna) | pending | npm run check; npm test; browser comparison | pending |
 | T7 | tricky: Correct active-spin mockup details | public/style.css, client test | standard (gpt-6-luna) | pending | npm run check; npm test; browser comparisons | pending |
-| T8 | tricky: Repair and run live-host browser validation | tests/browser-client.cjs, supporting browser fixture | standard (gpt-6-luna) | wc-9add78802d26-worker-11 | npm run check; npm test; host browser | in_progress |
+| T8 | tricky: Repair and run live-host browser validation | tests/browser-client.cjs, supporting browser fixture | standard high (gpt-6-luna) | pending retry | npm run check; npm test; host browser | pending |
 
 ## Log
 
@@ -163,3 +163,5 @@ flowchart TD
 - 2026-12-18 — Verification 1 failed on five normal-use gaps, recorded in REMEDIATION-1.md; no rare paths accepted. The verifier exercised a live GameHub solve, lobby return, fresh zero-score game and synchronized spin/reconnect/pause, but not a live final-letter completion.
 
 - 2026-12-18 — T4 first remediation attempt 0899357 failed npm test twice; the report identifies equivalent 615° and 255° rotation assertion, with handoff implementation needing review. Retrying with sharpened brief at high effort.
+
+- 2026-12-18 — T8 first attempt ca3f80f reached its twice-failed live browser gate; second run hit GameHub’s 750 ms chat cooldown. Preserve its fixture changes and retry at high effort.
