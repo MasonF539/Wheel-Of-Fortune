@@ -107,7 +107,7 @@ flowchart TD
 |---|-----------|--------------------|------|-----------|------------|--------|
 | T1 | tricky: Multi-phrase game and host completion | src/engine.ts, src/session.ts, src/definition.ts, engine/session tests | heavy (gpt-6.1-terra) | wc-9add78802d26-worker-4 | npm run check; npm test | done |
 | T2 | tricky: Embedded layout, no-vowels cue, and chat | public/style.css, public/template.html, public/client.js, client tests and browser fixture | standard high (gpt-6-luna) | wc-9add78802d26-worker-6 | npm run check; npm test; browser comparisons | done |
-| T3 | tricky: Timed and hand-controlled wheel | wheel input and animation, relevant engine and client tests after T1 and T2 | standard high (gpt-6-luna) | wc-9add78802d26-worker-8 | npm run check; npm test; browser pointer and layout checks | in_progress |
+| T3 | tricky: Timed and hand-controlled wheel | wheel input and animation, relevant engine and client tests after T1 and T2 | standard xhigh (gpt-6-luna) | pending retry | npm run check; npm test; browser pointer and layout checks | pending |
 
 ## Log
 
@@ -140,3 +140,5 @@ flowchart TD
 - 2026-12-18 — T3 attempt 1 reached the twice-failed browser gate: the fixture timed out waiting for an enabled Spin control after synthetic state changes, so real pointer interaction remains unverified. Preserve candidate a33d872; rewrite the brief and raise effort from medium to high.
 
 - 2026-12-18 — T3 attempt 2 dispatched with explicit fresh-state browser diagnosis and independent checks of hand usability and speed-dependent authoritative motion.
+
+- 2026-12-18 — T3 attempt 2 not accepted: preview screenshot shows obscured lower player cards and repeated keypad rows despite report claiming clear cards; remounting onto an already-mutated DOM contaminates the fixture, and its overlap assertion does not check whether the board covers the players. Preserve candidate 2b73b11 and retry with a fresh template per mount and assertions for player visibility and one keypad, with and without no-vowels. Raised effort to xhigh.
