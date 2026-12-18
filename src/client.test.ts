@@ -409,6 +409,48 @@ test("chat and spectators render from GameHub and the composer sends through Gam
   assert.equal(v.get("chat-input").value, "");
 });
 
+test("chat keeps the newest 50 GameHub messages in order with sender identity and scrolling", () => {
+  const v = createClient();
+  v.client.receiveState(state());
+  const chat = v.get("chat");
+  chat.scrollHeight = 500;
+
+  const emit = (i: number) => v.client.receivePlatformEvent({ type: "chat-message", payload: {
+    senderId: i % 2 ? "p1" : "p2", senderName: i % 2 ? "Alex" : "Maya", message: `Message ${i}`
+  } });
+  for (let i = 1; i <= 9; i++) emit(i);
+  assert.equal(chat.children.length, 9, "the ninth event remains available");
+  assert.equal(chat.children[0].textContent, "AlexMessage 1");
+  for (let i = 10; i <= 50; i++) emit(i);
+  assert.equal(chat.children.length, 50);
+  assert.equal(chat.children[0].textContent, "AlexMessage 1");
+  assert.equal(chat.children[49].textContent, "MayaMessage 50");
+  assert.equal(chat.children[0].className, "chat-bubble local");
+  assert.equal(chat.children[1].className, "chat-bubble other");
+  assert.equal(chat.scrollTop, 500);
+
+  // A later host event evicts only the oldest item and preserves the latest 50.
+  v.client.receivePlatformEvent({ type: "chat-message", payload: {
+    senderId: "p1", senderName: "Alex", message: "Message 51"
+  } });
+  assert.equal(chat.children.length, 50);
+  assert.equal(chat.children[0].textContent, "MayaMessage 2");
+  assert.equal(chat.children[49].textContent, "AlexMessage 51");
+  assert.equal(chat.scrollTop, 500);
+
+  // GameHub's restored history arrives as chat-message events too; its full batch remains visible.
+  const restored = createClient();
+  restored.client.receiveState(state());
+  for (let i = 1; i <= 50; i++) {
+    restored.client.receivePlatformEvent({ type: "chat-message", payload: {
+      senderId: i === 50 ? "p1" : "p2", senderName: i === 50 ? "Alex" : "Maya", message: `Restored ${i}`
+    } });
+  }
+  assert.equal(restored.get("chat").children.length, 50);
+  assert.equal(restored.get("chat").children[0].textContent, "MayaRestored 1");
+  assert.equal(restored.get("chat").children[49].className, "chat-bubble local");
+});
+
 test("scoreboard preserves supplied ping, fallback, panel selection and previous focus", () => {
   const v = createClient();
   const initial = state();

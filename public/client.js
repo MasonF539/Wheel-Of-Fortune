@@ -783,7 +783,7 @@
         if (destroyed) return;
         if (event.type === "chat-message") {
           chatHistory.push(event.payload);
-          if (chatHistory.length > 8) chatHistory.shift();
+          if (chatHistory.length > 50) chatHistory.shift();
           chat.replaceChildren();
           chatHistory.forEach(message => {
             const senderId = message.senderId ?? message.memberId ?? message.playerId;
