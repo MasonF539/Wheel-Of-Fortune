@@ -752,8 +752,7 @@ body.wheel-game-mounted.wheel-scoreboard-open #gameplay-view > .app-utility-cont
   .wheel-game .stage { padding-top: 20px; }
 }
 
-/* Active-spin layout keeps the phrase visible, with a compact wheel beside its
-   status. The mounted spin-view stays available for T3's input and motion work. */
+/* Active-spin layout keeps the phrase visible, with the live wheel beside its status. */
 .wheel-game.is-active-spin .phrase-board { visibility: visible; }
 .wheel-game.is-active-spin .play-area { grid-template-columns: 74px minmax(0, 1fr); gap: 8px; }
 .wheel-game.is-active-spin .play-area {
@@ -777,6 +776,20 @@ body.wheel-game-mounted.wheel-scoreboard-open #gameplay-view > .app-utility-cont
   place-items: center;
   aspect-ratio: 1;
 }
+.wheel-game.is-active-spin .spin-view {
+  position: relative;
+  inset: auto;
+  display: grid;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: visible;
+  touch-action: none;
+}
+.wheel-game.is-active-spin .spin-wheel { top: 0; width: 100%; max-height: 100%; }
+.wheel-game.is-active-spin .spin-view.is-ready { cursor: grab; }
+.wheel-game.is-active-spin .spin-view.is-dragging { cursor: grabbing; }
 @media (min-width: 851px) {
   .wheel-game.is-active-spin .right { padding-bottom: 31px; }
   .wheel-game.is-active-spin .shared-panel { flex-basis: 209px; }
@@ -791,14 +804,8 @@ body.wheel-game-mounted.wheel-scoreboard-open #gameplay-view > .app-utility-cont
   .wheel-game.is-active-spin .turn-copy { padding: 0; border: 0; background: transparent; }
   .wheel-game.is-active-spin .wheel-preview { align-self: center; }
 }
-.wheel-game.is-active-spin .wheel-preview svg {
-  width: 94%;
-  overflow: visible;
-  animation: active-wheel-indicator 2.8s linear infinite;
-}
-.wheel-game.is-active-spin .spin-view { visibility: hidden; pointer-events: none; }
+.wheel-game.is-active-spin .wheel-preview svg { overflow: visible; }
 .wheel-game.is-active-spin.is-turning .turn-copy::before { display: none; }
-@keyframes active-wheel-indicator { to { transform: rotate(1turn); } }
 @media (max-width: 850px) {
   .wheel-game.is-active-spin .play-area { grid-template-columns: minmax(0, 34fr) minmax(0, 64fr); }
   .wheel-game.is-active-spin .play-area {
@@ -814,7 +821,7 @@ body.wheel-game-mounted.wheel-scoreboard-open #gameplay-view > .app-utility-cont
     border-radius: 13px;
     background: radial-gradient(ellipse, #14466b, #08243b 70%);
   }
-  .wheel-game.is-active-spin .wheel-preview svg { width: 100%; }
+  .wheel-game.is-active-spin .spin-wheel { width: 100%; }
   .wheel-game.is-active-spin .playcard {
     min-height: 177px;
     padding: 8px;

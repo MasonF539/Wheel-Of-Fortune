@@ -153,7 +153,7 @@ async function beginSpin(page, method) {
     await send("touchEnd", 0, 0);
     await cdp.detach();
   } else {
-    await page.locator("[data-auto-spin]").click();
+    await page.locator("[data-spin-view]").press("Enter");
   }
   await waitFor(() => page.locator("[data-spin-view]").isVisible(), "spin presentation to start");
   await waitFor(async () => await page.locator("[data-spin-wheel]").getAttribute("aria-label") === "Wheel spinning",
@@ -584,9 +584,10 @@ async function main() {
       await player.page.locator("[data-spin]").click();
       await player.page.locator("[data-spin-view].is-ready").waitFor({ state: "visible" });
       assert.ok(await player.page.locator("[data-spin-wheel]").boundingBox());
-      assert.equal(await player.page.locator("[data-auto-spin]").isEnabled(), true);
+      assert.ok(await player.page.locator("[data-wheel-slot]").isVisible());
+      assert.ok(await player.page.locator("[data-spin-wheel]").boundingBox());
       await player.page.locator("[data-cancel-spin]").click();
-      console.log("preflight: spin preview, automatic control and cancel available");
+      console.log("preflight: compact wheel input, keyboard path and cancel available");
       return;
     }
     await saveScreenshot(alex.page, "desktop-active-turn.png", 1280, 800);
@@ -812,19 +813,14 @@ async function compareEmbeddedLayouts() {
   fs.mkdirSync(screenshotDir, { recursive: true });
   const browser = await chromium.launch({ executablePath: process.env.WOF_CHROMIUM_PATH || undefined, headless: true });
   const errors = [];
+  const templateMarkup = fs.readFileSync(path.join(__dirname, "../public/template.html"), "utf8");
   try {
-    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, hasTouch: true });
+    const page = await context.newPage();
     page.on("pageerror", error => errors.push(error.message));
-    await page.setContent(`<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body,#fixture-root{width:100%;height:100%;margin:0;overflow:hidden}</style><style>${fs.readFileSync(path.join(__dirname, "../public/style.css"), "utf8")}</style></head><body><div data-game-plugin-root="wheel-of-fortune" id="fixture-root">${fs.readFileSync(path.join(__dirname, "../public/template.html"), "utf8")}</div></body></html>`);
+    await page.setContent(`<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body,#fixture-root{width:100%;height:100%;margin:0;overflow:hidden}</style><style>${fs.readFileSync(path.join(__dirname, "../public/style.css"), "utf8")}</style></head><body><div data-game-plugin-root="wheel-of-fortune" id="fixture-root"></div></body></html>`);
     await page.evaluate(() => { window.GameHubRegisterGameClientModule = (_id, module) => { window.__wheelModule = module; }; });
     await page.addScriptTag({ path: path.join(__dirname, "../public/client.js") });
-    await page.evaluate(() => {
-      const root = document.querySelector("#fixture-root");
-      window.__wheelClient = window.__wheelModule.mount({ root, memberId: "p1", role: "player",
-        submitAction: async () => ({ success: true }), sendChat: async () => ({ success: true }), notify: () => {} });
-      window.__wheelClient.receivePlatformEvent({ type: "chat-message", payload: { senderId: "p1", senderName: "Alex", message: "That wheel is moving fast!" } });
-      window.__wheelClient.receivePlatformEvent({ type: "chat-message", payload: { senderId: "p2", senderName: "Maya", message: "Come on, land on $750!" } });
-    });
     const players = ["Alex", "Maya", "Jordan", "Leo", "Ava", "Sam", "Nia", "Kai"].map((name, index) => ({
       id: `p${index + 1}`, name, avatar: ["🦊", "🐼", "🐸", "🦁", "🐰", "🐻", "🐱", "🐨"][index],
       score: [1500, 900, 1600, 750, 1200, 500, 2050, 1100][index], isConnected: true, hasLeft: false
@@ -835,12 +831,26 @@ async function compareEmbeddedLayouts() {
       guesses: ["a"], revealedLetters: ["a"], maskedPhrase: "a ______", isPaused: false,
       canAct: false, canGuess: false, result: null, noMoreVowels: true, wheel: WHEEL, wheelAngle: 0, ...overrides
     });
+    const mountFresh = async state => {
+      await page.evaluate(({ template, nextState }) => {
+        window.__wheelClient?.destroy();
+        const root = document.querySelector("#fixture-root");
+        root.innerHTML = template;
+        window.__wheelActions = [];
+        window.__wheelClient = window.__wheelModule.mount({ root, memberId: "p1", role: "player",
+          submitAction: async action => { window.__wheelActions.push(action); return { success: true }; },
+          sendChat: async () => ({ success: true }), notify: () => {} });
+        window.__wheelClient.receivePlatformEvent({ type: "chat-message", payload: { senderId: "p1", senderName: "Alex", message: "That wheel is moving fast!" } });
+        window.__wheelClient.receivePlatformEvent({ type: "chat-message", payload: { senderId: "p2", senderName: "Maya", message: "Come on, land on $750!" } });
+        window.__wheelClient.receiveState(nextState);
+      }, { template: templateMarkup, nextState: state });
+    };
     const spin = { id: "layout-spin", sequence: 1, playerId: "p1", wedge: WHEEL[3], wheelIndex: 3,
       startedAt: 0, pausedAt: null, elapsedMs: 1100, spinDurationMs: 7000, landingDurationMs: 1000,
       startAngle: 0, dragDistanceDegrees: 0, dragDurationMs: 500, travelDegrees: 705, endAngle: 75, stage: "spinning" };
     const renderBuilt = async (width, height, state, name) => {
       await page.setViewportSize({ width, height });
-      await page.evaluate(value => window.__wheelClient.receiveState(value), state);
+      await mountFresh(state);
       await page.screenshot({ path: path.join(screenshotDir, name) });
       const geometry = await page.evaluate(() => {
         const rect = selector => { const r = document.querySelector(selector).getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), width: Math.round(r.width), height: Math.round(r.height) }; };
@@ -849,7 +859,7 @@ async function compareEmbeddedLayouts() {
           return { width: style.borderTopWidth, color: style.borderTopColor };
         };
         const innerFrame = getComputedStyle(document.querySelector(".play-area"), "::after");
-        return { board: rect("[data-board]"), wheel: rect(".wheel-preview"), playArea: rect(".play-area"),
+        return { board: rect("[data-board]"), wheel: rect(".wheel-preview"), liveWheel: rect("[data-spin-view]"), playArea: rect(".play-area"),
           playcard: rect(".playcard"), statusFrame: rect(".turn-copy"), guess: rect(".guesscard"), chatPanel: rect(".shared-panel"),
           wheelBorder: border(".wheel-preview"), playcardBorder: border(".playcard"), statusBorder: border(".turn-copy"),
           innerFrameBorder: innerFrame.borderTopWidth,
@@ -882,6 +892,98 @@ async function compareEmbeddedLayouts() {
       "mobile active spin keeps the wheel and status panels side by side");
     const windows = await renderBuilt(1365, 768, fixtureState({ revision: 4, spin, spinSequence: 1 }), "built-windows-viewport-active-spin.png");
     assert.equal(windows.scrollWidth, 1365, "Windows-sized viewport has no horizontal overflow");
+    const inspectPreview = async (width, height, noMoreVowels) => {
+      await page.setViewportSize({ width, height });
+      await mountFresh(fixtureState({ revision: 1, spinSequence: 0, canAct: true, noMoreVowels }));
+      assert.equal(await page.locator("[data-spin]").isEnabled(), true, `${width}x${height} starts from a fresh actionable template`);
+      await page.locator("[data-spin]").click();
+      await page.locator("[data-spin-view].is-ready").waitFor({ state: "visible" });
+      const layout = await page.evaluate(() => {
+        const box = element => {
+          const r = element.getBoundingClientRect();
+          return { x: r.x, y: r.y, right: r.right, bottom: r.bottom, width: r.width, height: r.height };
+        };
+        const cardNodes = [...document.querySelectorAll(".player-card")];
+        const cards = cardNodes.map((card, index) => {
+          const style = getComputedStyle(card), rect = card.getBoundingClientRect();
+          const samples = [[.18,.18],[.82,.18],[.18,.82],[.82,.82],[.5,.5]];
+          const frontmostSamples = samples.filter(([x, y]) => {
+            const node = document.elementFromPoint(rect.left + rect.width * x, rect.top + rect.height * y);
+            return node && (node === card || card.contains(node));
+          }).length;
+          return { index, rect: box(card), visible: style.visibility !== "hidden" && style.display !== "none"
+            && Number(style.opacity) > 0 && rect.width > 0 && rect.height > 0,
+            insideViewport: rect.left >= 0 && rect.top >= 0 && rect.right <= innerWidth && rect.bottom <= innerHeight,
+            frontmost: frontmostSamples >= 4 };
+        });
+        const named = [
+          { name: "board", rect: box(document.querySelector("[data-board]")) },
+          ...cardNodes.map((card, index) => ({ name: `player-${index + 1}`, rect: box(card) })),
+          { name: "play-area", rect: box(document.querySelector(".play-area")) },
+          { name: "guess-panel", rect: box(document.querySelector(".guesscard")) },
+          { name: "shared-panel", rect: box(document.querySelector(".shared-panel")) }
+        ];
+        const overlaps = [];
+        for (let i = 0; i < named.length; i++) for (let j = i + 1; j < named.length; j++) {
+          const a = named[i], b = named[j];
+          const width = Math.min(a.rect.right, b.rect.right) - Math.max(a.rect.x, b.rect.x);
+          const height = Math.min(a.rect.bottom, b.rect.bottom) - Math.max(a.rect.y, b.rect.y);
+          if (width > 1 && height > 1) overlaps.push(`${a.name}/${b.name}`);
+        }
+        return { cards, overlaps, keypadCount: document.querySelectorAll("[data-keypad]").length,
+          keyCount: document.querySelectorAll("[data-keypad] > button").length,
+          cueHidden: document.querySelector("[data-no-vowels]").hasAttribute("hidden"),
+          scrollWidth: document.documentElement.scrollWidth, scrollHeight: document.documentElement.scrollHeight };
+      });
+      const screenshotName = `built-preview-${width < 500 ? "mobile" : "desktop"}-${noMoreVowels ? "no-vowels" : "vowels-available"}.png`;
+      await page.screenshot({ path: path.join(screenshotDir, screenshotName) });
+      console.log(`preview ${width}x${height} noMoreVowels=${noMoreVowels}: ${JSON.stringify(layout)}`);
+      assert.equal(layout.keypadCount, 1, `${width}x${height} has exactly one keyboard container`);
+      assert.equal(layout.keyCount, 26, `${width}x${height} has one set of 26 keyboard keys`);
+      assert.equal(layout.cards.length, 8, `${width}x${height} renders all eight player cards`);
+      assert.ok(layout.cards.every(card => card.visible && card.insideViewport && card.frontmost),
+        `${width}x${height} keeps all eight player cards visible and unobscured`);
+      assert.deepEqual(layout.overlaps, [], `${width}x${height} preview has no board/player/panel overlap`);
+      assert.equal(layout.cueHidden, !noMoreVowels, `${width}x${height} preview matches its no-vowels state`);
+    };
+
+    for (const [width, height] of [[1440, 900], [390, 844]]) {
+      const isMobile = width < 500;
+      await inspectPreview(width, height, false);
+      await inspectPreview(width, height, true);
+      // The true no-vowels preview is still mounted here; capture it before input.
+      await page.screenshot({ path: path.join(screenshotDir,
+        `built-${isMobile ? "mobile" : "desktop"}-hand-preview.png`) });
+      const rect = await page.locator("[data-spin-wheel]").boundingBox();
+      assert.ok(rect && rect.width > 50, `${width}x${height} wheel has a usable pointer target`);
+      const x = rect.x + rect.width / 2, y = rect.y + rect.height / 2, radius = rect.width * .3;
+      if (isMobile) {
+        const cdp = await page.context().newCDPSession(page);
+        const sendTouch = (type, tx, ty) => cdp.send("Input.dispatchTouchEvent", {
+          type, touchPoints: type === "touchEnd" ? [] : [{ x: tx, y: ty, id: 1 }]
+        });
+        await sendTouch("touchStart", x + radius, y);
+        for (let step = 1; step <= 8; step++) {
+          const angle = Math.PI / 2 * step / 8;
+          await sendTouch("touchMove", x + Math.cos(angle) * radius, y + Math.sin(angle) * radius);
+        }
+        await sendTouch("touchEnd", 0, 0);
+        await cdp.detach();
+      } else {
+        await page.mouse.move(x + radius, y);
+        await page.mouse.down();
+        await page.mouse.move(x, y + radius, { steps: 8 });
+        await page.mouse.up();
+      }
+      await waitFor(async () => page.evaluate(() => window.__wheelActions.length === 1), "desktop/mobile hand spin submission");
+      const submitted = await page.evaluate(() => window.__wheelActions[0]);
+      assert.ok(submitted.payload.dragDistanceDegrees >= 8, `${width}x${height} submits a clockwise drag`);
+      assert.ok(submitted.payload.dragDurationMs >= 100 && submitted.payload.dragDurationMs <= 3000,
+        `${width}x${height} release duration stays within server bounds`);
+      assert.equal(await page.evaluate(() => window.__wheelActions.length), 1, `${width}x${height} hand release submits one spin`);
+      console.log(`drag ${width}x${height}: ${JSON.stringify(submitted)}`);
+    }
+    await page.evaluate(() => window.__wheelClient?.destroy());
     for (const [filename, width, height, label] of [
       ["mockup-desktop-embedded-game-v3.html", 1440, 900, "mockup-desktop-embedded-game-v3.png"],
       ["mockup-mobile-embedded-game-v3.html", 390, 844, "mockup-mobile-embedded-game-v3.png"],

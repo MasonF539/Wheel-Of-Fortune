@@ -30,7 +30,7 @@
         </svg>
         <div class="category-ribbon" data-category></div>
       </div>
-      <div class="spin-view" data-spin-view hidden>
+      <div class="spin-view" data-spin-view role="button" tabindex="0" aria-label="Wheel. Drag clockwise to spin; press Enter or Space for an automatic spin. Press Escape to cancel." hidden>
         <svg class="spin-wheel" data-spin-wheel viewBox="0 0 440 440" role="img" aria-label="Twelve wedge wheel" focusable="false">
           <g id="wheel-preview-art">
             <circle cx="220" cy="220" r="216" fill="#322018" stroke="#e5b85b" stroke-width="7"/>
@@ -53,7 +53,7 @@
   </div>
   <aside class="right" aria-label="Game controls and room">
     <div class="play-area">
-      <div class="wheel-preview" aria-hidden="true"><svg viewBox="0 -24 440 464"><use href="#wheel-preview-art"></use><use href="#wheel-fixed-flipper"></use></svg></div>
+      <div class="wheel-preview" data-wheel-slot aria-label="Wheel interaction"></div>
       <section class="playcard" aria-label="Turn actions">
         <div class="actionbox">
           <div class="result" data-spin-result hidden>
@@ -64,6 +64,7 @@
             <b data-action-title></b>
             <p data-action-help></p>
             <small class="reveal-cadence" data-reveal-cadence hidden>1 second between each</small>
+            <button class="secondary" type="button" data-cancel-spin hidden>Cancel spin</button>
           </div>
           <div class="quick-letters" data-quick-letters hidden></div>
           <div class="vowel-options" data-vowels hidden></div>
@@ -71,8 +72,6 @@
           <small class="balance" data-balance hidden></small>
           <button class="primary" type="button" data-spin>Spin the wheel</button>
           <button class="secondary" type="button" data-buy-vowel>Buy a vowel · $250</button>
-          <button class="primary" type="button" data-auto-spin hidden>Automatic spin</button>
-          <button class="secondary" type="button" data-cancel-spin hidden>Cancel spin</button>
           <p class="outcome" data-outcome hidden></p>
         </div>
       </section>
