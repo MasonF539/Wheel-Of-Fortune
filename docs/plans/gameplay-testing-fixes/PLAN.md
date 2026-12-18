@@ -105,7 +105,7 @@ flowchart TD
 
 | # | Objective | Ownership boundary | Lane | Session id | Validation | Status |
 |---|-----------|--------------------|------|-----------|------------|--------|
-| T1 | tricky: Multi-phrase game and host completion | src/engine.ts, src/session.ts, src/definition.ts, engine/session tests | heavy (gpt-6.1-terra) | wc-9add78802d26-worker-4 | npm run check; npm test | in_progress |
+| T1 | tricky: Multi-phrase game and host completion | src/engine.ts, src/session.ts, src/definition.ts, engine/session tests | heavy (gpt-6.1-terra) | wc-9add78802d26-worker-4 | npm run check; npm test | done |
 | T2 | tricky: Embedded layout, no-vowels cue, and chat | public/style.css, public/template.html, public/client.js, client tests and browser fixture | standard (gpt-6-luna) | wc-9add78802d26-worker-5 | npm run check; npm test; browser comparisons | in_progress |
 | T3 | tricky: Timed and hand-controlled wheel | wheel input and animation, relevant engine and client tests after T1 and T2 | standard (gpt-6-luna) | pending | npm run check; npm test | pending |
 
@@ -120,3 +120,8 @@ flowchart TD
 - 2026-12-17 — T1 attempt 3 dispatched at heavy after the prior xhigh attempt hit its two-failure check guardrail; brief directs recovery of both preserved checkpoints.
 
 - 2026-12-17 — T2 attempt 2 dispatched with explicit v3 active-spin layout and hand-spin integration boundary; T3 follows after T2 to avoid overlapping ownership.
+
+- 2026-12-17 — Choice: T1, definition: invalid or missing phrase counts fall back to three.
+- 2026-12-17 — Choice: T1, engine: sample phrases without replacement using host randomness and lock input during the completed phrase.
+- 2026-12-17 — Choice: T1, engine: retain the completed player turn-order anchor when all players disconnect before advancement.
+- 2026-12-17 — T1 accepted (band: self): reviewed the diff and report, independently passed npm run check and all 66 tests. Live GameHub completion remains unverified; the host checkout is unbuilt and does not enable this package.
