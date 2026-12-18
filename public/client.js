@@ -112,6 +112,7 @@
       const spectatorsEl = find("spectators");
       const announcement = find("announcement");
       const motion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+      const mobileLayout = window.matchMedia?.("(max-width: 850px)");
       const buttons = new Map();
       const vowelButtons = new Map();
       const quickButtons = [];
@@ -476,9 +477,11 @@
         const stage = !spin || time >= total ? "" : time < duration ? "spinning" : "landing";
         const staticResult = stage && motion?.matches;
         const viewing = !!(preview || stage);
-        if (viewing && wheelView.parentElement !== wheelSlot) wheelSlot.append(wheelView);
-        else if (!viewing && wheelView.parentElement !== wheelHome) wheelHome.append(wheelView);
-        wheelView.hidden = !viewing;
+        const mobileIdleWheel = !!mobileLayout?.matches && !viewing && state.phase === "playing";
+        if ((viewing || mobileIdleWheel) && wheelView.parentElement !== wheelSlot) wheelSlot.append(wheelView);
+        else if (!viewing && !mobileIdleWheel && wheelView.parentElement !== wheelHome) wheelHome.append(wheelView);
+        wheelView.hidden = !viewing && !mobileIdleWheel;
+        wheelView.tabIndex = viewing ? 0 : -1;
         find("phrase-board").hidden = false;
         board.classList.toggle("spin-board", viewing);
         game.classList.toggle("is-spinning", viewing);
@@ -871,6 +874,7 @@
       listen(wheelView, "pointercancel", cancelDrag);
       listen(wheelView, "lostpointercapture", cancelDrag);
       if (motion?.addEventListener) listen(motion, "change", () => { if (state) renderPresentation(); });
+      if (mobileLayout?.addEventListener) listen(mobileLayout, "change", () => { if (state) renderPresentation(); });
 
       listen($("[data-tab='chat']"), "click", () => selectPanel("chat"));
       listen($("[data-tab='spectators']"), "click", () => selectPanel("spectators"));
