@@ -1,6 +1,6 @@
 ---
 slug: gameplay-testing-fixes
-status: implementing
+status: verifying
 created: 2026-12-15
 ---
 
@@ -151,3 +151,5 @@ flowchart TD
 - 2026-12-18 — Choice: T3, template: place Cancel inside the framed status panel to fit mobile.
 - 2026-12-18 — Choice: T3, browser tests: use desktop mouse and mobile Chromium touch and sample player card visibility and geometry.
 - 2026-12-18 — T3 accepted (band: self): reviewed diff and clean captures; independently passed check, 69 tests, build and isolated browser mouse/touch fixture. Host and native Windows checks remain unavailable.
+
+- 2026-12-18 — All implementation tasks accepted. Integrated check, 69 tests, build and local Chromium fixture passed; starting full independent verification.
