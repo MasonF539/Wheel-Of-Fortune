@@ -315,12 +315,16 @@ test("keyboard focus and automatic spin use the same revisioned path without dra
 test("chat and spectators render from GameHub and the composer sends through GameHub", async () => {
   const v = createClient();
   v.client.receiveState(state());
-  v.client.receivePlatformEvent({ type: "chat-message", payload: { senderName: "Maya", message: "<Nice spin!>" } });
+  v.get("chat").scrollHeight = 42;
+  v.client.receivePlatformEvent({ type: "chat-message", payload: { senderId: "p1", senderName: "Alex", message: "A local message" } });
+  v.client.receivePlatformEvent({ type: "chat-message", payload: { senderId: "p2", senderName: "Maya", message: "<Nice spin!>" } });
   v.client.receivePlatformEvent({ type: "spectators", payload: [{ avatar: "🐸", name: "Kim" }] });
   v.root.querySelector("[data-tab='spectators']")!.dispatch("click");
   assert.match(v.get("spectators").textContent, /Kim/);
   v.root.querySelector("[data-tab='chat']")!.dispatch("click");
-  assert.equal(v.get("chat").textContent, "Maya<Nice spin!>");
+  assert.equal(v.get("chat").textContent, "AlexA local messageMaya<Nice spin!>");
+  assert.deepEqual(v.get("chat").children.map(line => line.className), ["chat-bubble local", "chat-bubble other"]);
+  assert.equal(v.get("chat").scrollTop, 42);
   v.get("chat-input").value = "  Hello!  ";
   v.get("chat-form").dispatch("submit");
   await new Promise<void>(resolve => setImmediate(resolve));
@@ -727,7 +731,7 @@ test("vowel purchase and no-vowels announcements are visible and stable across r
   assert.ok(v.get("ray-layer").children.every(group => group.children.length > 0));
 });
 
-test("eight cards keep distinct colors around the board, and responsive CSS keeps the wheel takeover and motion alternatives", () => {
+test("eight cards keep distinct colors and active spins preserve the phrase with a compact wheel", () => {
   const v = createClient();
   const players = Array.from({ length: 8 }, (_, i) => ({ ...state().players[0], id: "p" + (i + 1) }));
   v.client.receiveState(state({ players }));
@@ -735,13 +739,26 @@ test("eight cards keep distinct colors around the board, and responsive CSS keep
   assert.equal(top.length, 4);
   assert.equal(bottom.length, 4);
   assert.equal(new Set([...top, ...bottom].map(player => player.style.properties.get("--player-color"))).size, 8);
-  v.client.receiveState(spinState(spin()));
-  assert.equal(v.get("phrase-board").hidden, true);
+  v.client.receiveState(spinState(spin(), { noMoreVowels: true }));
+  assert.equal(v.get("phrase-board").hidden, false);
   assert.equal(v.get("board").classList.contains("spin-board"), true);
+  assert.equal(v.get("wheel-game").classList.contains("is-active-spin"), true);
+  assert.equal(v.get("spin-view").hidden, false);
+  assert.equal(v.get("spin").hidden, true);
+  assert.equal(v.get("no-vowels").getAttribute("hidden"), null);
+  assert.equal(v.get("wheel-game").classList.contains("is-no-vowels"), true);
   assert.match(css, /aspect-ratio: 1\.75/);
   assert.match(css, /@media \(max-width: 850px\)/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
+  assert.match(css, /\.wheel-game\.is-active-spin \.wheel-preview/);
   assert.match(css, /app-settings-button/);
+  assert.match(css, /\.chat-bubble\.local\s*\{[^}]*align-self:\s*flex-start/s);
+  assert.match(css, /\.chat-bubble\.other\s*\{[^}]*align-self:\s*flex-end/s);
+  assert.match(css, /overflow-wrap:\s*anywhere/);
+  assert.match(css, /\.wheel-game \.chat-messages\s*\{[^}]*overflow-y:\s*auto/s);
+  assert.match(css, /@keyframes ray-shimmer/);
+  assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[^}]*ray-bright[^}]*animation:\s*none/s);
+  assert.doesNotMatch(template, /room\s+code/i);
 });
 
 test("the landing zoom reconstructs from the server sample and freezes on pause", () => {
