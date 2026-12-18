@@ -113,7 +113,7 @@ flowchart TD
 | T5 | Chat retains host history | public/client.js, src/client.test.ts | standard (gpt-6-luna) | pending | npm run check; npm test | pending |
 | T6 | tricky: Restore mobile idle wheel | public/client.js, public/template.html, public/style.css, client test | standard (gpt-6-luna) | pending | npm run check; npm test; browser comparison | pending |
 | T7 | tricky: Correct active-spin mockup details | public/style.css, client test | standard (gpt-6-luna) | pending | npm run check; npm test; browser comparisons | pending |
-| T8 | tricky: Repair and run live-host browser validation | tests/browser-client.cjs, supporting browser fixture | standard high (gpt-6-luna) | pending retry | npm run check; npm test; host browser | pending |
+| T8 | tricky: Repair and run live-host browser validation | tests/browser-client.cjs, supporting browser fixture | standard high (gpt-6-luna) | wc-9add78802d26-worker-13 | npm run check; npm test; host browser | in_progress |
 
 ## Log
 
