@@ -1,4 +1,5 @@
 import type { GameMember } from "@masonf539/game-sdk";
+import { validatedPhraseCount } from "./definition.js";
 
 export const SPIN_VALUES = [250, 500, 750, 1000] as const;
 export type Wedge =
@@ -24,6 +25,7 @@ export const SPIN_LANDING_MS = 1_000;
 export const SPIN_TOTAL_MS = SPIN_DURATION_MS + SPIN_LANDING_MS;
 export const REVEAL_STEP_MS = 1_000;
 export const REVEAL_HOLD_MS = 1_000;
+export const PHRASE_RESULT_HOLD_MS = 5_000;
 export const CONSONANTS = "bcdfghjklmnpqrstvwxyz";
 export type Phase = "playing" | "complete";
 export type PlayerState = {
@@ -68,9 +70,24 @@ export type RevealState = Omit<TimedReveal, "completeGame"> & {
   elapsedMs: number;
   stepDurationMs: number;
 };
+export type CompletedPhrase = {
+  phraseNumber: number;
+  phraseCount: number;
+  phrase: string;
+  reason: string;
+  playerId: string;
+  startedAt: number;
+  pausedAt: number | null;
+};
+export type PublicCompletedPhrase = Omit<
+  CompletedPhrase,
+  "startedAt" | "pausedAt"
+>;
 export type EngineState = {
   category: string;
   phrase: string;
+  phraseNumber: number;
+  phraseCount: number;
   players: PlayerState[];
   currentPlayerId: string | null;
   phase: Phase;
@@ -84,11 +101,16 @@ export type EngineState = {
   revision: number;
   guesses: string[];
   revealedLetters: string[];
+  completedPhrase: CompletedPhrase | null;
   result: { winnerIds: string[]; reason: string } | null;
 };
-export type PublicState = Omit<EngineState, "phrase" | "spin" | "reveal"> & {
+export type PublicState = Omit<
+  EngineState,
+  "phrase" | "spin" | "reveal" | "completedPhrase"
+> & {
   spin: SpinState | null;
   reveal: RevealState | null;
+  completedPhrase: PublicCompletedPhrase | null;
   maskedPhrase: string;
   isPaused: boolean;
   canAct: boolean;
@@ -133,13 +155,29 @@ const mod = (n: number, m: number) => ((n % m) + m) % m;
 export class WheelEngine {
   readonly state: EngineState;
   #order: string[];
+  #phrases: (typeof PHRASES)[number][];
+  #nextPlayerAnchor: string | null = null;
   #fallbackId = 0;
   #paused = false;
-  constructor(members: readonly GameMember[], choice: number) {
-    const selected = PHRASES[mod(choice, PHRASES.length)]!;
+  constructor(
+    members: readonly GameMember[],
+    phraseCount: number,
+    choosePhraseIndex: (max: number) => number = (max) =>
+      Math.floor(Math.random() * max),
+  ) {
+    const count = validatedPhraseCount(phraseCount),
+      remaining = PHRASES.map((_, index) => index);
+    this.#phrases = Array.from({ length: count }, () => {
+      const draw = choosePhraseIndex(remaining.length),
+        selectedIndex = Number.isSafeInteger(draw) && draw >= 0 && draw < remaining.length ? draw : 0,
+        phraseIndex = remaining.splice(selectedIndex, 1)[0]!;
+      return PHRASES[phraseIndex]!;
+    });
     this.#order = members.filter((m) => m.role === "player").map((m) => m.id);
     this.state = {
-      ...selected,
+      ...this.#phrases[0]!,
+      phraseNumber: 1,
+      phraseCount: count,
       players: members
         .filter((m) => m.role === "player")
         .map((m) => ({
@@ -162,6 +200,7 @@ export class WheelEngine {
       revision: 0,
       guesses: [],
       revealedLetters: [],
+      completedPhrase: null,
       result: null,
     };
     this.#setFirst();
@@ -178,6 +217,7 @@ export class WheelEngine {
     this.state.spin = null;
   }
   #setFirst() {
+    this.#nextPlayerAnchor = null;
     this.state.currentPlayerId =
       this.#order.find((id) => {
         const p = this.#player(id);
@@ -192,11 +232,13 @@ export class WheelEngine {
       const p = this.#player(id);
       if (p && !p.hasLeft && p.isConnected) {
         this.state.currentPlayerId = id;
+        this.#nextPlayerAnchor = null;
         this.#clearTurn();
         return;
       }
     }
     this.state.currentPlayerId = null;
+    this.#nextPlayerAnchor = from;
     this.#clearTurn();
   }
   #complete(reason: string) {
@@ -211,6 +253,56 @@ export class WheelEngine {
           : eligible.filter((p) => p.score === high).map((p) => p.id),
       reason,
     };
+  }
+  #finishPhrase(reason: string, playerId: string, now: number) {
+    this.#clearTurn();
+    this.state.reveal = null;
+    this.state.revealedLetters = [
+      ...new Set(
+        [...this.state.phrase.toLowerCase()].filter((c) => /[a-z]/.test(c)),
+      ),
+    ];
+    this.state.completedPhrase = {
+      phraseNumber: this.state.phraseNumber,
+      phraseCount: this.state.phraseCount,
+      phrase: this.state.phrase,
+      reason,
+      playerId,
+      startedAt: now,
+      pausedAt: null,
+    };
+    if (this.state.phraseNumber === this.state.phraseCount)
+      this.#complete(reason);
+  }
+  #advancePhrase() {
+    const completed = this.state.completedPhrase;
+    if (
+      !completed ||
+      this.state.phase !== "playing" ||
+      completed.phraseNumber >= this.state.phraseCount
+    )
+      return { success: false } as const;
+    const nextNumber = completed.phraseNumber + 1,
+      next = this.#phrases[nextNumber - 1]!;
+    this.state.category = next.category;
+    this.state.phrase = next.phrase;
+    this.state.phraseNumber = nextNumber;
+    this.state.guesses = [];
+    this.state.revealedLetters = [];
+    this.state.completedPhrase = null;
+    this.#next(completed.playerId);
+    this.state.revision++;
+    return {
+      success: true,
+      event: {
+        type: "phrase-started",
+        payload: {
+          phraseNumber: this.state.phraseNumber,
+          phraseCount: this.state.phraseCount,
+          category: this.state.category,
+        },
+      },
+    } as const;
   }
   #elapsed(t: { startedAt: number; pausedAt: number | null }, now: number) {
     return Math.max(0, (t.pausedAt ?? now) - t.startedAt);
@@ -290,10 +382,13 @@ export class WheelEngine {
       !p.hasLeft &&
       p.isConnected &&
       viewerId === this.state.currentPlayerId &&
+      !this.state.completedPhrase &&
       !r &&
       (!s || this.state.choice !== null);
     return {
       category: this.state.category,
+      phraseNumber: this.state.phraseNumber,
+      phraseCount: this.state.phraseCount,
       players: this.state.players.map((x) => ({ ...x })),
       currentPlayerId: this.state.currentPlayerId,
       phase: this.state.phase,
@@ -307,6 +402,15 @@ export class WheelEngine {
       revision: this.state.revision,
       guesses: [...this.state.guesses],
       revealedLetters: [...this.state.revealedLetters],
+      completedPhrase: this.state.completedPhrase
+        ? {
+            phraseNumber: this.state.completedPhrase.phraseNumber,
+            phraseCount: this.state.completedPhrase.phraseCount,
+            phrase: this.state.completedPhrase.phrase,
+            reason: this.state.completedPhrase.reason,
+            playerId: this.state.completedPhrase.playerId,
+          }
+        : null,
       result: this.state.result
         ? {
             winnerIds: [...this.state.result.winnerIds],
@@ -365,10 +469,16 @@ export class WheelEngine {
       Object.keys(data).some((key) => !keys[type]!.includes(key))
     )
       return { success: false, message: "Malformed or unsupported action." };
-    if (this.state.reveal || (this.state.spin && this.state.choice === null))
+    if (
+      this.state.completedPhrase ||
+      this.state.reveal ||
+      (this.state.spin && this.state.choice === null)
+    )
       return {
         success: false,
-        message: "Wait for the presentation to finish.",
+        message: this.state.completedPhrase
+          ? "Wait for the next phrase."
+          : "Wait for the presentation to finish.",
       };
     let event: { type: string; payload: unknown };
     if (type === "spin") {
@@ -520,12 +630,7 @@ export class WheelEngine {
         free = this.state.choice === "free-play";
       if (correct) {
         player.score += 1000;
-        this.state.revealedLetters = [
-          ...new Set(
-            [...this.state.phrase.toLowerCase()].filter((c) => /[a-z]/.test(c)),
-          ),
-        ];
-        this.#complete("Phrase solved");
+        this.#finishPhrase("Phrase solved", id, now);
       } else if (free) this.#clearTurn();
       else this.#next(id);
       event = {
@@ -539,6 +644,13 @@ export class WheelEngine {
   transition(now: number): EngineResult {
     const s = this.state.spin,
       r = this.state.reveal;
+    if (
+      this.state.completedPhrase &&
+      this.state.phase === "playing" &&
+      this.state.completedPhrase.pausedAt === null &&
+      this.#elapsed(this.state.completedPhrase, now) >= PHRASE_RESULT_HOLD_MS
+    )
+      return this.#advancePhrase();
     if (
       s &&
       s.pausedAt === null &&
@@ -583,7 +695,8 @@ export class WheelEngine {
     ) {
       this.state.revealedLetters.push(r.letter);
       this.state.reveal = null;
-      if (r.completeGame) this.#complete("All letters revealed");
+      if (r.completeGame)
+        this.#finishPhrase("All letters revealed", r.playerId, now);
       this.state.revision++;
       return {
         success: true,
@@ -606,7 +719,8 @@ export class WheelEngine {
     const p = this.#player(id);
     if (!p || this.state.phase === "complete") return;
     p.isConnected = false;
-    if (id === this.state.currentPlayerId) this.#next(id);
+    if (id === this.state.currentPlayerId && !this.state.completedPhrase)
+      this.#next(id);
     this.state.revision++;
   }
   reconnected(id: string, previousId = id) {
@@ -615,6 +729,8 @@ export class WheelEngine {
     if (old && previousId !== id && this.state.phase !== "complete") {
       old.id = id;
       old.isConnected = true;
+      if (this.state.completedPhrase?.playerId === previousId)
+        this.state.completedPhrase.playerId = id;
       const i = this.#order.indexOf(previousId);
       if (i >= 0) this.#order[i] = id;
       if (this.state.currentPlayerId === previousId)
@@ -625,7 +741,9 @@ export class WheelEngine {
       this.state.currentPlayerId === null &&
       this.#eligible().some((p) => p.isConnected)
     )
-      this.#setFirst();
+      this.#nextPlayerAnchor
+        ? this.#next(this.#nextPlayerAnchor)
+        : this.#setFirst();
     this.state.revision++;
   }
   removed(id: string) {
@@ -638,7 +756,7 @@ export class WheelEngine {
     if (!this.#eligible().length) {
       this.state.reveal = null;
       this.#complete("All players left");
-    } else if (current) this.#next(id);
+    } else if (current && !this.state.completedPhrase) this.#next(id);
     else if (this.state.currentPlayerId === null) this.#setFirst();
     this.state.revision++;
   }
@@ -647,13 +765,21 @@ export class WheelEngine {
   }
   pauseSpin(now: number) {
     this.#paused = true;
-    for (const t of [this.state.spin, this.state.reveal])
+    for (const t of [
+      this.state.spin,
+      this.state.reveal,
+      this.state.completedPhrase,
+    ])
       if (t && t.pausedAt === null) t.pausedAt = now;
     this.state.revision++;
   }
   resumeSpin(now: number) {
     this.#paused = false;
-    for (const t of [this.state.spin, this.state.reveal])
+    for (const t of [
+      this.state.spin,
+      this.state.reveal,
+      this.state.completedPhrase,
+    ])
       if (t && t.pausedAt !== null) {
         t.startedAt += Math.max(0, now - t.pausedAt);
         t.pausedAt = null;
