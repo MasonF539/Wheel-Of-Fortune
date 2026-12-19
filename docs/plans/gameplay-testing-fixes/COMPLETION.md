@@ -58,3 +58,5 @@ Independent T7 checks: `npm run check` exit 0; `npm test` 72 passed, 0 failed; l
 
 
 Independent T9 live check: separately managed disposable GameHub and integrated fixture exited 0; all three ray layers had visible stroked paths, bright hue varied, final-letter completion returned four viewers to the lobby, the fresh game had four zero scores, and a solve completed. Log: `/tmp/wc-t9-independent-RLigmI/separate-live.log`. Previous combined-process attempts lost the host connection; no product failure was reproduced.
+
+Integrated feature worktree: `npm run check` exit 0, `npm test` 72 passed and 0 failed, and `npm run build` exit 0; logs `/tmp/wc-final-tests.log` and `/tmp/wc-final-build.log`.
