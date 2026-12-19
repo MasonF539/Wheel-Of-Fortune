@@ -238,3 +238,5 @@ flowchart TD
 - 2026-12-19 — Choice: T10, client: use easing exponent 2 + 2 × bounded drag strength; automatic spins retain cubic easing and shared duration.
 - 2026-12-19 — Choice: T10, test: sample at 1,750 ms and require over 10° separation for adjacent requested release speeds.
 - 2026-12-19 — T10 accepted (band: self): reviewed diff and report, independently passed check, 74 tests, build and Chromium speed/paused-landing check. Controlled client tests verify four speeds, synchronized viewers, pause and reconnect; Chromium showed a 324° mid-spin separation and wedge 4 paused landing.
+
+- 2026-12-19 — Full verification attempt 3 was queued by model availability until 2026-12-19 10:50:29 UTC and stopped for handoff. T10 is accepted at fd8dafe after independent check, 74 tests, build and Chromium motion check; no verifier has checked it. Resume full verification on this committed tip. Original T7 w21 uncommitted work and all rejected candidates remain preserved.
