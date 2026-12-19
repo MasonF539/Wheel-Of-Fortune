@@ -297,6 +297,12 @@ test("mobile idle no-vowels view keeps one live wheel in the bordered wheel slot
   assert.equal(wheel.tabIndex, -1, "the idle wheel is visible but does not claim spin interaction");
   assert.equal(v.root.querySelectorAll("[data-spin-wheel]").length, 1);
   assert.equal(wheel.querySelectorAll("[id]").length, 2, "the live wheel's SVG IDs occur once");
+  assert.match(css, /\.wheel-game:not\(\.is-active-spin\) \.wheel-preview \.spin-view\s*\{[^}]*align-content:\s*center/s,
+    "the idle SVG participates in vertical centering inside its mobile wheel slot");
+  assert.match(css, /\.wheel-game\.is-active-spin \.spin-view\s*\{[^}]*align-content:\s*center/s,
+    "the active SVG is vertically centered inside its mobile wheel slot");
+  assert.match(css, /\.wheel-game\.is-active-spin \.spin-wheel\s*\{[^}]*position:\s*relative/s,
+    "the active wheel artwork participates in the centered spin-view grid");
 
   v.get("spin").dispatch("click");
   assert.equal(wheel.parentElement, v.get("wheel-slot"));
@@ -934,8 +940,6 @@ test("vowel purchase and no-vowels announcements are visible and stable across r
   assert.equal(v.get("no-vowels").getAttribute("hidden"), null);
   assert.equal(v.get("no-vowels").getAttribute("aria-label"), "No more vowels");
   assert.match(live.textContent, /No more vowels/);
-  assert.equal(v.get("ray-layer").children.length, 2);
-  assert.ok(v.get("ray-layer").children.every(group => group.children.length > 0));
 });
 
 test("eight cards keep distinct colors and active spins preserve the phrase with a compact wheel", () => {
@@ -958,13 +962,17 @@ test("eight cards keep distinct colors and active spins preserve the phrase with
   assert.match(css, /@media \(max-width: 850px\)/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
   assert.match(css, /\.wheel-game\.is-active-spin \.wheel-preview/);
+  assert.match(css, /\.wheel-game \.spin-board\s*\{\s*background:\s*#091923;/,
+    "the active desktop board uses the dark v3 mockup color");
   assert.match(css, /app-settings-button/);
   assert.match(css, /\.chat-bubble\.local\s*\{[^}]*align-self:\s*flex-start/s);
   assert.match(css, /\.chat-bubble\.other\s*\{[^}]*align-self:\s*flex-end/s);
   assert.match(css, /overflow-wrap:\s*anywhere/);
   assert.match(css, /\.wheel-game \.chat-messages\s*\{[^}]*overflow-y:\s*auto/s);
   assert.match(css, /@keyframes ray-shimmer/);
-  assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[^}]*ray-bright[^}]*animation:\s*none/s);
+  assert.match(template, /id="wheel-bright-ray-fade"/);
+  assert.match(css, /\.wheel-game \.no-vowels\s*\{[^}]*animation:\s*no-vowels-pulse 3s ease-in-out infinite/s);
+  assert.match(css, /hue-rotate\(32deg\)/);
   assert.doesNotMatch(template, /room\s+code/i);
 });
 

@@ -231,30 +231,6 @@
         flipper.setAttribute("transform", `rotate(${deflection} 210 -17)`);
       }
 
-      function buildRays() {
-        const layer = find("ray-layer");
-        // Two clear, rounded fans match the reference: a wide soft halo behind
-        // a narrower bright fan. Vary ray length and opacity, not placement.
-        [96, 52].forEach((count, index) => {
-          const group = svg("g", { class: index ? "ray-bright" : "ray-soft" });
-          const reach = index ? 115 : 104;
-          const spread = index ? 205 : 250;
-          for (let i = 0; i < count; i++) {
-            const t = i / (count - 1);
-            const x = 300 - spread + 2 * spread * t;
-            const edge = Math.abs(2 * t - 1);
-            const length = reach * (1 - .58 * edge * edge) * (.82 + ((i * 37 + index * 13) % 17) / 100);
-            const bend = (t - .5) * (index ? 20 : 30);
-            const opacity = (index ? .66 : .34) * (1 - .72 * edge);
-            group.append(svg("path", {
-              d: `M300 110 Q${(300 + (x - 300) * .42).toFixed(1)} ${(110 - length * .55 + bend).toFixed(1)} ${x.toFixed(1)} ${(110 - length).toFixed(1)}`,
-              opacity
-            }));
-          }
-          layer.append(group);
-        });
-      }
-
       function renderPlayers() {
         const rows = [find("players"), find("players-bottom")];
         updateText(gameContext, `GAMEHUB · ${state.players.length} PLAYERS`);
@@ -837,7 +813,6 @@
           renderPresentation();
         });
       }
-      buildRays();
       document.body.classList.add("wheel-game-mounted");
       listen(spinButton, "click", () => {
         if (!normalChoice()) return;
