@@ -56,3 +56,5 @@ Independent T8 checks: `npm run check` exit 0; `npm test` 72 passed, 0 failed; l
 
 Independent T7 checks: `npm run check` exit 0; `npm test` 72 passed, 0 failed; local layout and five-phase desktop/mobile v72 comparisons exit 0. Screenshots: `/tmp/wc-t7-independent-rays`; mobile layer bounds matched and desktop artwork retained the same proportions on its larger board. The bright layer's computed hue sampled 0°, 16°, 32°, 16°, 0° over four seconds; the whole cue pulses over three seconds. See reports/T7.md.
 
+
+Independent T9 live check: separately managed disposable GameHub and integrated fixture exited 0; all three ray layers had visible stroked paths, bright hue varied, final-letter completion returned four viewers to the lobby, the fresh game had four zero scores, and a solve completed. Log: `/tmp/wc-t9-independent-RLigmI/separate-live.log`. Previous combined-process attempts lost the host connection; no product failure was reproduced.
