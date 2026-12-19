@@ -306,16 +306,33 @@ async function observeNoVowelAnimation(page) {
   const values = [];
   const capture = async () => page.evaluate(() => {
     const ribbon = document.querySelector("[data-category]");
-    const soft = document.querySelector(".ray-soft");
-    const bright = document.querySelector(".ray-bright");
+    const cue = document.querySelector("[data-no-vowels]");
+    const rayRoot = cue.querySelector(":scope > g");
+    const layers = [...rayRoot.querySelectorAll("g")];
+    const bright = layers.find(layer => layer.getAttribute("mask") === "url(#wheel-bright-ray-fade)");
+    const hueRotation = (filter) => filter.match(/hue-rotate\(([^)]+)\)/)?.[1] ?? null;
+    const brightFilter = getComputedStyle(bright).filter;
+    const cueBounds = cue.getBoundingClientRect();
+    const isPaintable = (path) => {
+      const bounds = path.getBoundingClientRect();
+      if (bounds.width <= 0 && bounds.height <= 0) return false;
+      if (Math.min(bounds.right, cueBounds.right) <= Math.max(bounds.left, cueBounds.left)
+        || Math.min(bounds.bottom, cueBounds.bottom) <= Math.max(bounds.top, cueBounds.top)) return false;
+      for (let node = path; node; node = node.parentElement) {
+        const style = getComputedStyle(node);
+        if (style.display === "none" || style.visibility !== "visible" || Number(style.opacity) <= 0) return false;
+        if (node === cue) break;
+      }
+      const style = getComputedStyle(path);
+      return style.stroke !== "none" && parseFloat(style.strokeWidth) > 0 && parseFloat(style.strokeOpacity) > 0;
+    };
     return {
       ribbon: getComputedStyle(ribbon).backgroundColor,
-      softStroke: getComputedStyle(soft).stroke,
-      softOpacity: getComputedStyle(soft).opacity,
-      softTransform: getComputedStyle(soft).transform,
-      brightStroke: getComputedStyle(bright).stroke,
-      brightOpacity: getComputedStyle(bright).opacity,
-      rayCounts: [soft.children.length, bright.children.length]
+      layerCounts: layers.map(layer => [...layer.children].filter(child => child.localName === "path").length),
+      renderedPathCounts: layers.map(layer => [...layer.children].filter(child => child.localName === "path" && isPaintable(child)).length),
+      brightLayerCount: [...bright.children].filter(child => child.localName === "path").length,
+      brightFilter,
+      brightHueRotation: hueRotation(brightFilter)
     };
   });
   values.push(await capture());
@@ -323,10 +340,14 @@ async function observeNoVowelAnimation(page) {
     await delay(4700);
     values.push(await capture());
   }
-  assert.ok(values[0].rayCounts.every(count => count > 0), "the two no-vowels ray layers contain paths");
+  assert.equal(values[0].layerCounts.length, 3, "the no-vowels art contains all three authored ray layers");
+  assert.ok(values[0].layerCounts.every(count => count > 0), "all three no-vowels ray layers contain paths");
+  assert.ok(values[0].renderedPathCounts.every(count => count > 0), "each ray layer has a visible, stroked path intersecting the cue bounds");
+  assert.ok(values[0].brightLayerCount > 0, "the masked bright ray layer contains paths");
   assert.ok(new Set(values.map(({ ribbon }) => ribbon)).size >= 3, "the category footer moves through green, purple, and blue samples");
-  assert.ok(values.some((value) => value.brightStroke !== values[0].brightStroke || value.brightOpacity !== values[0].brightOpacity),
-    "the bright ray layer changes over time");
+  assert.ok(values.every(({ brightHueRotation }) => brightHueRotation !== null), "the masked bright ray layer has a computed hue rotation");
+  assert.ok(new Set(values.map(({ brightHueRotation }) => brightHueRotation)).size > 1,
+    "the masked bright ray layer's computed hue rotation changes over time");
   return values;
 }
 
