@@ -115,6 +115,7 @@ flowchart TD
 | T7 | tricky: Correct active-spin mockup details | public/style.css, public/client.js, public/template.html, client test, visual fixture | heavy (gpt-6.1-terra) | wc-9add78802d26-worker-26 | npm run check; npm test; browser comparisons | done |
 | T8 | tricky: Repair and run live-host browser validation | tests/browser-client.cjs, supporting browser fixture | critical (gpt-6.2-sol) | wc-9add78802d26-worker-25 | npm run check; npm test; host browser | done |
 | T9 | Update live fixture for authored ray layers | tests/browser-client.cjs and reports/T9.md | standard (gpt-6-luna) | wc-9add78802d26-worker-29 | npm run check; npm test; live host browser | done |
+| T10 | tricky: Make release speed visibly affect ensuing spin | src/engine.ts, public/client.js, engine/session/client tests | standard (gpt-6-luna) | pending | npm run check; npm test; speed and synchronization checks | pending |
 
 ## Log
 
@@ -222,3 +223,5 @@ flowchart TD
 
 - 2026-12-18 — Choice: T9, browser fixture: locate the translated ray root and bright layer by mask, counting direct paths and checking intersecting rendered bounds, visible ancestor styles and positive stroke.
 - 2026-12-18 — T9 accepted (band: scout): final fixture matches the independently tested revision byte-for-byte. Independently passed check, 72 tests, build, local Chromium and separately managed GameHub lifecycle, including paintable ray groups and hue, final-letter completion, fresh zero scores and solve. Earlier combined-process host failures were not reproduced with the host separately managed.
+
+- 2026-12-18 — Verification 2 failed on one normal-use wheel-speed gap: 90° releases over 300 ms and 1,500 ms both produce 585° travel in 7,000 ms at wedge 4. Live host completion and v72 visual comparisons passed; see REMEDIATION-2.md. Native Windows remains untested.
