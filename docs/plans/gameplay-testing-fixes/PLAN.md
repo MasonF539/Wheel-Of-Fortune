@@ -113,7 +113,7 @@ flowchart TD
 | T5 | Chat retains host history | public/client.js, src/client.test.ts | standard (gpt-6-luna) | wc-9add78802d26-worker-16 | npm run check; npm test | done |
 | T6 | tricky: Restore mobile idle wheel | public/client.js, public/template.html, public/style.css, client test | standard (gpt-6-luna) | wc-9add78802d26-worker-17 | npm run check; npm test; browser comparison | done |
 | T7 | tricky: Correct active-spin mockup details | public/style.css, client test | standard xhigh (gpt-6-luna) | wc-9add78802d26-worker-23 | npm run check; npm test; browser comparisons | in_progress |
-| T8 | tricky: Repair and run live-host browser validation | tests/browser-client.cjs, supporting browser fixture | critical (gpt-6.2-sol) | wc-9add78802d26-worker-25 | npm run check; npm test; host browser | in_progress |
+| T8 | tricky: Repair and run live-host browser validation | tests/browser-client.cjs, supporting browser fixture | critical (gpt-6.2-sol) | wc-9add78802d26-worker-25 | npm run check; npm test; host browser | done |
 
 ## Log
 
@@ -198,3 +198,9 @@ flowchart TD
 - 2026-12-18 — T8 heavy xhigh retry preserved checkpoint abaf2c9 after two failed live gates. The second run completed final-letter play and returned to the lobby; persistent screenshot CSS hid the picker for the fresh game. Check, 72 tests and the local fixture passed per worker report; live solve and fresh game remain unverified. Asked lead about Critical escalation.
 
 - 2026-12-18 — Lead approved Critical escalation for T8 after the heavy xhigh retry failed its live gate twice; worker-25 will recover abaf2c9 and remove accumulated screenshot styles.
+
+- 2026-12-18 — Choice: T8, screenshot helper: use Playwright capture-only styles and restore the previous viewport.
+- 2026-12-18 — Choice: T8, host lifecycle: wait for every visible lobby and promote spectators to verify four fresh-game score cards and solve views.
+- 2026-12-18 — Choice: T8, fixture: inspect authored idle text and visible result panel, and require all fresh score cards.
+- 2026-12-18 — Choice: T8, setup: use an archived GameHub 1.2.0 checkout and packed package with a Node preload for deterministic draws.
+- 2026-12-18 — T8 accepted (band: self): reviewed diff and report; independently passed check, 72 tests, local fixture and live GameHub final-letter completion, lobby return, fresh zero scores and solve. Linux Chromium used; native Windows remains untested.
