@@ -461,11 +461,39 @@ test("drag strengths are bounded and automatic spin uses the same shared angle a
     assert.ok(s.dragDurationMs >= 100 && s.dragDurationMs <= 3000);
     const remaining = s.travelDegrees - s.dragDistanceDegrees;
     speeds.push(remaining);
-    assert.ok(remaining >= 180 && remaining < 756);
+    // desired travel is at most 756 degrees, then wedge alignment adds less
+    // than one full turn.
+    assert.ok(remaining >= 180 && remaining < 1116);
     assert.ok(Number.isFinite(s.travelDegrees));
     assert.equal((s.startAngle + s.travelDegrees) % 360, s.endAngle);
   }
   assert.ok(speeds[0]! < speeds[2]!);
+});
+
+test("90 degree fast and slow releases preserve wedge four with distinct bounded travel", () => {
+  const spinFor = (duration: number) => {
+    const e = setup();
+    assert.equal(act(e, "a", "spin", { dragDistanceDegrees: 90, dragDurationMs: duration }, 0, 4).success, true);
+    return e.state.spin!;
+  };
+  const fast = spinFor(300);
+  const slow = spinFor(1500);
+  assert.equal(fast.wheelIndex, 4);
+  assert.equal(slow.wheelIndex, 4);
+  assert.deepEqual(fast.wedge, WHEEL[4]);
+  assert.deepEqual(slow.wedge, WHEEL[4]);
+  assert.equal(fast.endAngle, slow.endAngle);
+  assert.equal(fast.spinDurationMs, 7000);
+  assert.equal(slow.spinDurationMs, 7000);
+  assert.equal(fast.travelDegrees, 945);
+  assert.equal(slow.travelDegrees, 585);
+  assert.ok(fast.travelDegrees > slow.travelDegrees);
+  for (const duration of [600, 1000]) {
+    const middle = spinFor(duration);
+    assert.equal(middle.travelDegrees, 585);
+    assert.equal(middle.endAngle, slow.endAngle);
+    assert.equal(middle.spinDurationMs, 7000);
+  }
 });
 
 test("every malformed action rejects without mutating revision, scores, clocks or random selection", () => {
