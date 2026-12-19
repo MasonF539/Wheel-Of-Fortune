@@ -114,7 +114,7 @@ flowchart TD
 | T6 | tricky: Restore mobile idle wheel | public/client.js, public/template.html, public/style.css, client test | standard (gpt-6-luna) | wc-9add78802d26-worker-17 | npm run check; npm test; browser comparison | done |
 | T7 | tricky: Correct active-spin mockup details | public/style.css, public/client.js, public/template.html, client test, visual fixture | heavy (gpt-6.1-terra) | wc-9add78802d26-worker-26 | npm run check; npm test; browser comparisons | done |
 | T8 | tricky: Repair and run live-host browser validation | tests/browser-client.cjs, supporting browser fixture | critical (gpt-6.2-sol) | wc-9add78802d26-worker-25 | npm run check; npm test; host browser | done |
-| T9 | Update live fixture for authored ray layers | tests/browser-client.cjs and reports/T9.md | standard high (gpt-6-luna) | wc-9add78802d26-worker-28 | npm run check; npm test; live host browser | in_progress |
+| T9 | Update live fixture for authored ray layers | tests/browser-client.cjs and reports/T9.md | standard high (gpt-6-luna) | wc-9add78802d26-worker-28 | npm run check; npm test; live host browser | blocked |
 
 ## Log
 
@@ -215,3 +215,5 @@ flowchart TD
 - 2026-12-18 — T9 dispatched to update the live fixture to inspect the newly authored ray layers and animated hue, then rerun the integrated host lifecycle.
 
 - 2026-12-18 — T9 first attempt b5e7a69 stopped after local fixture failed twice because dist/engine.js was missing; preserve checkpoint and retry at high with npm run build explicit before browser checks.
+
+- 2026-12-18 — T9 worker checkpoint 2dd1f06 reports a full integrated live pass, but independent host runs did not reproduce it: first timed out waiting for reveal cadence; second failed the bankrupt score assertion after connection errors; third was blocked by the reconnect overlay after connection refused. Candidate remains unmerged in w27. Independent check, 72 tests, build, local fixture and T7 v72 comparisons passed. Logs and disposable host are under the directory named by /tmp/wc-t9-independent-path; full verification has not run.

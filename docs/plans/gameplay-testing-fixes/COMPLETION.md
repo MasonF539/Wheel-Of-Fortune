@@ -13,14 +13,14 @@ verified-by: []
 |-----------|--------|----------------------------|--------------|
 | Game length and completion: 1–10 setting, distinct phrases, five-second intermediate hold, score carry, next player, final winner and finish | this run | `src/definition.ts:8`, `src/engine.ts:168`, `src/engine.ts:257`, `src/engine.ts:277`, `src/session.ts:94`, `src/session.ts:130` | `src/engine.test.ts:232`, `src/session.test.ts:288`, `src/session.test.ts:338`; reports/T1.md |
 | Timed and hand-controlled wheel, server authority, accessibility and synchronization | this run | `public/client.js:472`, `public/client.js:555`, `public/client.js:594`, `public/client.js:819`, `src/engine.ts:469` | `src/client.test.ts:315`, `src/client.test.ts:355`, `src/client.test.ts:531`, browser fixture `tests/browser-client.cjs:812`; reports/T3.md |
-| No-vowels cue matches desktop/mobile references | this run | `public/template.html:17`, `public/client.js:304`, `public/style.css:727` | Local Chromium captures in reports/T2.md and reports/T3.md, v72 reference comparison |
+| No-vowels cue matches desktop/mobile references | this run | `public/template.html:17`, `public/client.js:285`, `public/style.css:743` | Five-phase desktop/mobile Chromium comparisons in reports/T7.md; matching cue opacity and hue at 0–4000 ms |
 | Chat alignment, wrapping and scrolling | this run | `public/client.js:765`, `public/style.css:376` | `src/client.test.ts:392`, browser fixture `tests/browser-client.cjs:812`; reports/T2.md |
 | Responsive embedded layout, active spin and title space, no room code | this run | `public/template.html:2`, `public/style.css:14`, `public/style.css:756`, `public/client.js:472` | Local Chromium v3 comparisons, 1440×900, 390×844, 1365×768, pointer checks; reports/T2.md and reports/T3.md |
 | Required tests, browser and host investigation | this run | `src/engine.test.ts:232`, `src/session.test.ts:288`, `src/client.test.ts:315`, `tests/browser-client.cjs:812` | Integrated commands below; GameHub source/contract investigation in reports/T1.md; limitations below |
 
 ## Deviations from plan
 
-Live GameHub end-to-end completion and native Windows embedding were not exercised. The GameHub checkout was unbuilt and configured for other games; the package host contract was exercised through session tests, and 1365×768 was checked using Linux Chromium. The reported live host failure and Windows-specific cause remain unconfirmed.
+The live GameHub lifecycle was exercised during remediation; native Windows embedding was not exercised. Linux Chromium covered a 1365×768 viewport. The original reported failure and any Windows-specific cause remain unconfirmed.
 
 ## Routers
 
@@ -46,6 +46,13 @@ The browser run used scratch Playwright and cached Linux Chromium, tested 1440×
 
 ## Known gaps / residual risks
 
-Actual host lifecycle and native Windows layout remain unverified; see reports/T1.md and reports/T3.md. The 74 px desktop wheel is a compact pointer target, with desktop drag exercised in Chromium.
+Native Windows browser layout remains unverified; Linux Chromium covered a Windows-sized viewport. The 74 px desktop wheel is a compact pointer target, with desktop drag exercised in Chromium.
 
 ## Remediation rounds
+
+Verification 1 checked `6f5ef1e9efc7c721411f8d11bc35220cab21e981` and found five gaps in wheel tracking, chat history, the mobile idle wheel, active-spin layout, and the live fixture; see REMEDIATION-1.md. T4–T8 addressed those gaps; T9 updates the host animation assertion for T7's authored ray layers.
+
+Independent T8 checks: `npm run check` exit 0; `npm test` 72 passed, 0 failed; local Chromium layout fixture exit 0; live disposable GameHub fixture exit 0 with final-letter completion, four clients returning to lobby, fresh zero scores, and successful solve. Logs: `/tmp/wc-t8-independent-tests.log`, `/tmp/wc-t8-independent-layout.log`, `/tmp/wc-t8-independent-live.log`. Native Windows was not tested.
+
+Independent T7 checks: `npm run check` exit 0; `npm test` 72 passed, 0 failed; local layout and five-phase desktop/mobile v72 comparisons exit 0. Screenshots: `/tmp/wc-t7-independent-rays`; mobile layer bounds matched and desktop artwork retained the same proportions on its larger board. The bright layer's computed hue sampled 0°, 16°, 32°, 16°, 0° over four seconds; the whole cue pulses over three seconds. See reports/T7.md.
+
