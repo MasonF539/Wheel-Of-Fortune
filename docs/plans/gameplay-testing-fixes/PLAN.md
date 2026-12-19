@@ -115,7 +115,7 @@ flowchart TD
 | T7 | tricky: Correct active-spin mockup details | public/style.css, public/client.js, public/template.html, client test, visual fixture | heavy (gpt-6.1-terra) | wc-9add78802d26-worker-26 | npm run check; npm test; browser comparisons | done |
 | T8 | tricky: Repair and run live-host browser validation | tests/browser-client.cjs, supporting browser fixture | critical (gpt-6.2-sol) | wc-9add78802d26-worker-25 | npm run check; npm test; host browser | done |
 | T9 | Update live fixture for authored ray layers | tests/browser-client.cjs and reports/T9.md | standard (gpt-6-luna) | wc-9add78802d26-worker-29 | npm run check; npm test; live host browser | done |
-| T10 | tricky: Make release speed visibly affect ensuing spin | src/engine.ts, public/client.js, engine/session/client tests | standard high (gpt-6-luna) | wc-9add78802d26-worker-31 | npm run check; npm test; speed and synchronization checks | in_progress |
+| T10 | tricky: Make release speed visibly affect ensuing spin | src/engine.ts, public/client.js, engine/session/client tests | standard xhigh (gpt-6-luna) | wc-9add78802d26-worker-32 | npm run check; npm test; speed and synchronization checks | in_progress |
 
 ## Log
 
@@ -229,3 +229,5 @@ flowchart TD
 - 2026-12-18 — T10 dispatched on the verifier’s concrete slow/fast release reproduction, keeping authoritative landing and synchronized playback in scope.
 
 - 2026-12-18 — T10 first attempt a931885 preserved after npm test failed at travel bound and client landing highlight timing; npm check passed. Retrying at high with explicit dependency setup and test diagnosis.
+
+- 2026-12-18 — T10 high retry ed7d7f9 failed npm test on an accumulated 585° versus normalized 225° assertion; preserve and retry at xhigh with modulo comparison and full motion checks.
