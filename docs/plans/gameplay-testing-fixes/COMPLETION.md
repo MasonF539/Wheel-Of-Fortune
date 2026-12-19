@@ -60,3 +60,7 @@ Independent T7 checks: `npm run check` exit 0; `npm test` 72 passed, 0 failed; l
 Independent T9 live check: separately managed disposable GameHub and integrated fixture exited 0; all three ray layers had visible stroked paths, bright hue varied, final-letter completion returned four viewers to the lobby, the fresh game had four zero scores, and a solve completed. Log: `/tmp/wc-t9-independent-RLigmI/separate-live.log`. Previous combined-process attempts lost the host connection; no product failure was reproduced.
 
 Integrated feature worktree: `npm run check` exit 0, `npm test` 72 passed and 0 failed, and `npm run build` exit 0; logs `/tmp/wc-final-tests.log` and `/tmp/wc-final-build.log`.
+
+## Remediation 2
+
+Verifier 2 checked `687731a2130f4e4746008ff6fea51bafd7798f92`; live host and both v72 comparisons passed, but release speed could be erased by wedge alignment. T10 derives shared client easing from bounded authoritative drag strength and extends speed-scaled travel while retaining server-selected landing and the shared clock (`src/engine.ts:516`, `public/client.js:44`). Independent `npm run check`, `npm test` (74 passed), `npm run build`, and the Chromium motion check passed; the 300 ms and 1,500 ms examples differed by 324° at 1,750 ms and landed on wedge 4 while paused. Controlled client tests also cover 600 and 1,000 ms, synchronization, pause and reconnect. Logs `/tmp/wc-t10-heavy-independent-test.log` and screenshots `/tmp/wc-t10-heavy-independent-browser`.

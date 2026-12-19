@@ -115,7 +115,7 @@ flowchart TD
 | T7 | tricky: Correct active-spin mockup details | public/style.css, public/client.js, public/template.html, client test, visual fixture | heavy (gpt-6.1-terra) | wc-9add78802d26-worker-26 | npm run check; npm test; browser comparisons | done |
 | T8 | tricky: Repair and run live-host browser validation | tests/browser-client.cjs, supporting browser fixture | critical (gpt-6.2-sol) | wc-9add78802d26-worker-25 | npm run check; npm test; host browser | done |
 | T9 | Update live fixture for authored ray layers | tests/browser-client.cjs and reports/T9.md | standard (gpt-6-luna) | wc-9add78802d26-worker-29 | npm run check; npm test; live host browser | done |
-| T10 | tricky: Make release speed visibly affect ensuing spin | src/engine.ts, public/client.js, engine/session/client tests | heavy (gpt-6.1-terra) | wc-9add78802d26-worker-33 | npm run check; npm test; speed and synchronization checks | in_progress |
+| T10 | tricky: Make release speed visibly affect ensuing spin | src/engine.ts, public/client.js, engine/session/client tests | heavy (gpt-6.1-terra) | wc-9add78802d26-worker-33 | npm run check; npm test; speed and synchronization checks | done |
 
 ## Log
 
@@ -233,3 +233,8 @@ flowchart TD
 - 2026-12-18 — T10 high retry ed7d7f9 failed npm test on an accumulated 585° versus normalized 225° assertion; preserve and retry at xhigh with modulo comparison and full motion checks.
 
 - 2026-12-18 — T10 candidate dee8a32 is not accepted: independent review reproduced identical 585° travel and 7,000 ms duration for 90° drags at 600, 1,000 and 1,500 ms, so the speed gap persists for ordinary inputs despite the named 300/1,500 example passing. Preserve candidate and retry at heavy with multiple speeds and synchronized variable motion.
+
+- 2026-12-19 — Choice: T10, engine: scale additional travel with bounded strength before wedge alignment, with maximum remaining travel under 1,116°.
+- 2026-12-19 — Choice: T10, client: use easing exponent 2 + 2 × bounded drag strength; automatic spins retain cubic easing and shared duration.
+- 2026-12-19 — Choice: T10, test: sample at 1,750 ms and require over 10° separation for adjacent requested release speeds.
+- 2026-12-19 — T10 accepted (band: self): reviewed diff and report, independently passed check, 74 tests, build and Chromium speed/paused-landing check. Controlled client tests verify four speeds, synchronized viewers, pause and reconnect; Chromium showed a 324° mid-spin separation and wedge 4 paused landing.
