@@ -113,7 +113,7 @@ flowchart TD
 | T5 | Chat retains host history | public/client.js, src/client.test.ts | standard (gpt-6-luna) | wc-9add78802d26-worker-16 | npm run check; npm test | done |
 | T6 | tricky: Restore mobile idle wheel | public/client.js, public/template.html, public/style.css, client test | standard (gpt-6-luna) | wc-9add78802d26-worker-17 | npm run check; npm test; browser comparison | done |
 | T7 | tricky: Correct active-spin mockup details | public/style.css, client test | standard xhigh (gpt-6-luna) | wc-9add78802d26-worker-23 | npm run check; npm test; browser comparisons | in_progress |
-| T8 | tricky: Repair and run live-host browser validation | tests/browser-client.cjs, supporting browser fixture | heavy xhigh (gpt-6.1-terra) | wc-9add78802d26-worker-24 | npm run check; npm test; host browser | in_progress |
+| T8 | tricky: Repair and run live-host browser validation | tests/browser-client.cjs, supporting browser fixture | heavy xhigh (gpt-6.1-terra) | wc-9add78802d26-worker-24 | npm run check; npm test; host browser | blocked |
 
 ## Log
 
@@ -194,3 +194,5 @@ flowchart TD
 - 2026-12-18 — Build blocked by GPT model usage limit: T8 heavy xhigh attempt was queued until 12:34:45 UTC and stopped for handoff. T7 worker-21 was stopped before result; preserve its uncommitted public/style.css and src/client.test.ts in worktree wc-9add78802d26-w21, with passing worker checks and captures at /tmp/wc-1000/800b44d8f186/wc-scratch-A0D206/shots; review and accept only after required report and independent checks. T8 latest checkpoint fc9b0af failed live fixture because it waited for mobile idle wheel to hide. Verification 1 remains fixing (3/5); no final verification passed.
 
 - 2026-12-18 — Restart: preserved T7 uncommitted work remains in w21; worker-23 will report and compare both v72 animations over time, and worker-24 will recover T8 checkpoint fc9b0af and test live completion. Verification remains fixing at 3/5.
+
+- 2026-12-18 — T8 heavy xhigh retry preserved checkpoint abaf2c9 after two failed live gates. The second run completed final-letter play and returned to the lobby; persistent screenshot CSS hid the picker for the fresh game. Check, 72 tests and the local fixture passed per worker report; live solve and fresh game remain unverified. Asked lead about Critical escalation.
