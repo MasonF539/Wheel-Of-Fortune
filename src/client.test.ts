@@ -596,19 +596,66 @@ test("flipper deflects from the same angle at successive crossings and settles o
   assert.equal(v.timers.size, 0);
 });
 
-test("server-selected travel from fast and slow hand releases changes the visible wheel angle", () => {
+test("90 degree fast and slow releases diverge visibly and land on server-selected wedge four", () => {
   const slow = createClient();
-  const slowSpin = spin(3, 0, { id: "slow", dragDistanceDegrees: 8, dragDurationMs: 3000, travelDegrees: 255 });
+  const slowSpin = spin(4, 0, { id: "slow", dragDistanceDegrees: 90, dragDurationMs: 1500, travelDegrees: 585 });
   slow.client.receiveState(spinState(slowSpin));
   const fast = createClient();
-  const fastSpin = spin(3, 0, { id: "fast", dragDistanceDegrees: 180, dragDurationMs: 100, travelDegrees: 615 });
+  const fastSpin = spin(4, 0, { id: "fast", dragDistanceDegrees: 90, dragDurationMs: 300, travelDegrees: 945 });
   fast.client.receiveState(spinState(fastSpin));
 
   slow.advance(1750);
   fast.advance(1750);
   assert.notEqual(rotation(slow, "wheel-rotor"), rotation(fast, "wheel-rotor"));
-  assert.ok(Math.abs(rotation(slow, "wheel-rotor") - rotation(fast, "wheel-rotor")) > 180,
-    "the authoritative travel degrees produce visibly different mid-spin positions");
+  assert.ok(Math.abs(rotation(slow, "wheel-rotor") - rotation(fast, "wheel-rotor")) > 100,
+    "the server travel values produce visibly different mid-spin positions");
+
+  for (const [viewer, item] of [[slow, slowSpin], [fast, fastSpin]] as const) {
+    viewer.client.receiveState(spinState({ ...item, elapsedMs: 7300 }, { revision: 3, isPaused: true }));
+    assert.equal(viewer.get("winning-highlight").getAttribute("data-selected-index"), "4");
+    assert.equal((rotation(viewer, "wheel-rotor") % 360 + 360) % 360, item.endAngle,
+      "the accumulated angle lands on the authoritative wedge modulo full turns");
+    const landed = rotation(viewer, "wheel-rotor");
+    viewer.advance(2000);
+    assert.equal(rotation(viewer, "wheel-rotor"), landed, "paused landing remains synchronized and frozen");
+  }
+});
+
+test("equal-travel release speeds remain visible and synchronized through pause and reconnect", () => {
+  const samples: number[] = [];
+  for (const [duration, travel] of [[300, 945], [600, 585], [1000, 585], [1500, 585]] as const) {
+    const item = spin(4, 0, { id: `speed-${duration}`, dragDistanceDegrees: 90, dragDurationMs: duration, travelDegrees: travel });
+    const first = createClient(), second = createClient();
+    first.client.receiveState(spinState(item));
+    second.client.receiveState(spinState(item));
+    first.advance(1750); second.advance(1750);
+    const paused = spin(4, 1750, { ...item, elapsedMs: 1750, pausedAt: 11750 });
+    first.client.receiveState(spinState(paused, { revision: 3, isPaused: true }));
+    second.client.receiveState(spinState(paused, { revision: 3, isPaused: true }));
+    const angle = rotation(first, "wheel-rotor");
+    assert.equal(rotation(second, "wheel-rotor"), angle);
+    first.advance(1000); second.advance(1000);
+    assert.equal(rotation(first, "wheel-rotor"), angle);
+    const reconnected = createClient();
+    reconnected.client.receiveState(spinState(paused, { revision: 3, isPaused: true }));
+    assert.equal(rotation(reconnected, "wheel-rotor"), angle);
+    samples.push(angle);
+    for (const viewer of [first, second, reconnected]) {
+      let prior = angle;
+      viewer.client.receiveState(spinState({ ...item, elapsedMs: 1750 }, { revision: 4 }));
+      for (let step = 0; step < 5; step++) {
+        viewer.advance(1000);
+        const next = rotation(viewer, "wheel-rotor");
+        assert.ok(next >= prior, "spin remains forward");
+        prior = next;
+      }
+      viewer.client.receiveState(spinState({ ...item, elapsedMs: 7300 }, { revision: 5, isPaused: true }));
+      assert.equal((rotation(viewer, "wheel-rotor") % 360 + 360) % 360, item.endAngle);
+      assert.equal(viewer.get("winning-highlight").getAttribute("data-selected-index"), "4");
+    }
+    console.log(`speed sample: ${duration}ms travel=${travel} angle@1750=${angle} final=${item.endAngle}`);
+  }
+  for (let i = 1; i < samples.length; i++) assert.ok(samples[i - 1]! - samples[i]! > 10);
 });
 
 test("late viewers begin at server elapsed, pause snapshots freeze exactly, and the complete clock never unlocks early", () => {

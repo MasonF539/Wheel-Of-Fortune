@@ -513,7 +513,9 @@ export class WheelEngine {
         target = mod(-index! * 30 - 15, 360);
       // Medium motion starts at 0.8 revolutions; advance to the chosen wedge
       // rather than biasing the outcome to fit the requested travel.
-      const desired = 180 + strength * 216;
+      // Keep release speed visible after wedge alignment by scaling a full turn
+      // of the desired travel with the bounded drag strength.
+      const desired = 180 + strength * (216 + 360);
       const minTravel = dragged + desired;
       const travel = minTravel + mod(target - mod(start + minTravel, 360), 360);
       const sequence = ++this.state.spinSequence;

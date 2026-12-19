@@ -43,7 +43,11 @@
 
   function spinAngle(spin, time, handoff = null) {
     const progress = clamp(time / spin.spinDurationMs, 0, 1);
-    const eased = 1 - (1 - progress) ** 3;
+    // Derive the curve from the authoritative drag so equal whole-turn travel
+    // still reflects release speed on every viewer, including late joiners.
+    const strength = spin.dragDistanceDegrees === 0 ? 0.5
+      : clamp(spin.dragDistanceDegrees / spin.dragDurationMs * 3, 0, 1);
+    const eased = 1 - (1 - progress) ** (2 + 2 * strength);
     const shift = handoff?.id === spin.id ? handoff.shift : 0;
     const correction = handoff?.id === spin.id ? handoff.correction : 0;
     return spin.startAngle + spin.dragDistanceDegrees + shift
