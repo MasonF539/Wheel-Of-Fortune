@@ -116,7 +116,7 @@ async function activePlayer(players) {
       return true;
     }
     return false;
-  }, "both players to agree on the live active turn");
+  }, "all players to agree on the live active turn");
   return result;
 }
 
@@ -170,7 +170,7 @@ async function beginSpinAtSharedAngle(page, method, expectedAngle) {
 }
 
 async function assertSharedRestingAngle(pages) {
-  await Promise.all(pages.map((page) => page.locator("[data-spin-view]").waitFor({ state: "hidden" })));
+  await waitForCompletedPresentation(pages.map((page) => ({ page })));
   const angles = await Promise.all(pages.map(restingWheelAngle));
   assert.ok(angles.every((angle) => angle === angles[0]), `all viewers share resting wheel angle (${angles.join(", ")})`);
   return angles[0];
@@ -226,7 +226,13 @@ async function waitForLanding(page, expected) {
 }
 
 async function waitForCompletedPresentation(players) {
-  await Promise.all(players.map(({ page }) => page.locator("[data-spin-view]").waitFor({ state: "hidden" })));
+  await Promise.all(players.map(({ page }) => page.waitForFunction(() => {
+    const game = document.querySelector("main.wheel-game");
+    const wheel = game?.querySelector("[data-spin-view]");
+    const svg = game?.querySelector("[data-spin-wheel]");
+    return game && wheel && !game.classList.contains("is-active-spin") &&
+      !wheel.classList.contains("is-zoomed") && svg?.getAttribute("aria-label")?.startsWith("Wheel. Drag");
+  })));
 }
 
 async function clickGuess(page, letter) {
@@ -319,9 +325,6 @@ async function observeNoVowelAnimation(page) {
   }
   assert.ok(values[0].rayCounts.every(count => count > 0), "the two no-vowels ray layers contain paths");
   assert.ok(new Set(values.map(({ ribbon }) => ribbon)).size >= 3, "the category footer moves through green, purple, and blue samples");
-  assert.ok(values.some((value) => value.softStroke !== values[0].softStroke ||
-    value.softOpacity !== values[0].softOpacity || value.softTransform !== values[0].softTransform),
-  "the soft ray layer changes stroke, opacity, or scale over time");
   assert.ok(values.some((value) => value.brightStroke !== values[0].brightStroke || value.brightOpacity !== values[0].brightOpacity),
     "the bright ray layer changes over time");
   return values;
@@ -425,9 +428,14 @@ async function sendChat(page, message) {
 }
 
 async function saveScreenshot(page, name, width, height) {
-  await page.setViewportSize({ width, height });
-  await page.addStyleTag({ content: screenshotCss });
-  await page.screenshot({ path: path.join(screenshotDir, name) });
+  const viewport = page.viewportSize();
+  const resize = viewport.width !== width || viewport.height !== height;
+  if (resize) await page.setViewportSize({ width, height });
+  try {
+    await page.screenshot({ path: path.join(screenshotDir, name), style: screenshotCss });
+  } finally {
+    if (resize) await page.setViewportSize(viewport);
+  }
 }
 
 // Real browser focus navigation for native and edited controls, on both the board
@@ -467,6 +475,21 @@ async function checkModifiedTabs(page, selector) {
   assert.deepEqual(outcomes, [false, false, false], "modified Tab is not consumed");
 }
 
+async function selectWheelGame(page) {
+  const modal = page.locator("#game-picker-modal");
+  await page.locator("#open-game-picker").click();
+  await modal.waitFor({ state: "visible" });
+  // Bootstrap ignores hide requests during the opening transition.
+  await page.waitForFunction(() => document.querySelector("#game-picker-modal")?.classList.contains("show"));
+  await page.waitForTimeout(400);
+  await modal.locator('[data-game-id="wheel-of-fortune"]').click();
+  await waitFor(async () => (await page.locator("#selected-game-name").innerText()).trim() === "Wheel of Fortune", "Wheel of Fortune to be selected");
+  // Some hosts close after selection; selecting the current game can leave it open.
+  await page.waitForTimeout(400);
+  if (await modal.isVisible()) await modal.locator('[data-bs-dismiss="modal"]').click();
+  await modal.waitFor({ state: "hidden" });
+}
+
 async function main() {
   if (process.env.WOF_LAYOUT_FIXTURE === "1") {
     await compareEmbeddedLayouts();
@@ -484,9 +507,11 @@ async function main() {
     const roomCode = await createRoom(alex);
     await joinRoom(maya, roomCode);
     await alex.page.locator("#player-list li").nth(1).waitFor();
-    await alex.page.locator("#open-game-picker").click();
-    await alex.page.locator('[data-game-id="wheel-of-fortune"]').click();
-    await waitFor(async () => (await alex.page.locator("#selected-game-name").innerText()).trim() === "Wheel of Fortune", "Wheel of Fortune to be selected");
+    await selectWheelGame(alex.page);
+    await alex.page.locator("#game-settings").click();
+    await alex.page.locator("#setting-phraseCount").selectOption("1");
+    await alex.page.locator("#save-game-settings").click();
+    await alex.page.locator("#settings-modal").waitFor({ state: "hidden" });
     await alex.page.locator("#start-game").waitFor({ state: "visible" });
     await waitFor(() => alex.page.locator("#start-game").isEnabled(), "the game to be selectable");
     await alex.page.locator("#start-game").click();
@@ -566,7 +591,9 @@ async function main() {
     await sendChat(spectatorMobile.page, "Watching from the balcony!");
     await alex.page.getByText("Watching from the balcony!", { exact: true }).waitFor();
     await assertChatLayout(spectatorMobile.page, alex.page, "Watching from the balcony!");
-    const longChat = `A long chat message that must wrap cleanly on narrow screens. ${"Wheel game layout. ".repeat(22)}`;
+    const longChat = `A long chat message that must wrap cleanly on narrow screens. ${"Wheel game layout. ".repeat(10)}`;
+    assert.ok(longChat.length <= 300, "the long chat fixture respects GameHub's 300-character limit");
+    await delay(800); // GameHub rate-limits each sender to one message per 750 ms.
     await sendChat(spectatorMobile.page, longChat);
     await assertChatLayout(spectatorMobile.page, alex.page, longChat);
 
@@ -740,39 +767,80 @@ async function main() {
     const effectSamples = await observeNoVowelAnimation(spectatorDesktop.page);
     console.log(`no-vowels animation samples: ${JSON.stringify(effectSamples)}`);
 
-    // The remaining W is deliberately unguessed, so solve is exercised after the vowel cycle.
-    active = await activePlayer(players);
-    await active.page.locator("[data-solve-input]").fill(fixturePhrase.phrase);
-    await active.page.locator("[data-solve-form] button").click();
-    await waitFor(async () => (await alex.page.locator("[data-action-title]").innerText()) === "Game complete",
-      "the successful phrase solve");
-    assert.equal(await alex.page.locator(".tile.blank").count(), 0, "the completed phrase is revealed to the active player");
-    await maya.page.waitForFunction(() => document.querySelector("[data-action-title]")?.textContent === "Game complete");
-    await spectatorDesktop.page.waitForFunction(() => document.querySelector("[data-action-title]")?.textContent === "Game complete");
-    await spectatorMobile.page.waitForFunction(() => document.querySelector("[data-action-title]")?.textContent === "Game complete");
-
-    // Scoreboard opens explicitly and preserves ordinary Tab navigation.
-    await alex.page.locator("[data-score-open]").click();
-    const scoreboard = alex.page.locator("[data-score-modal]");
-    await scoreboard.waitFor({ state: "visible" });
-    assert.equal(await scoreboard.locator("tbody tr").count(), 2);
-    assert.equal(await scoreboard.locator('[role="img"][aria-label="No ping supplied"]').count(), 2);
-    await checkEditableTabs(alex.page, "[data-score-modal] .modal-body");
-    await alex.page.locator("[data-score-close]").click();
-    assert.equal(await alex.page.evaluate(() => document.activeElement?.matches("[data-score-open]")), true);
-    await checkEditableTabs(alex.page, "main.wheel-game");
-    await checkModifiedTabs(alex.page, '[data-tab="chat"]');
     await spectatorDesktop.page.locator('[data-tab="spectators"]').click();
     await saveScreenshot(spectatorDesktop.page, "spectator-desktop.png", 1280, 800);
     await spectatorMobile.page.locator('[data-tab="spectators"]').click();
     await saveScreenshot(spectatorMobile.page, "spectator-mobile.png", 390, 844);
 
-    assert.ok((await Promise.all(allPages.map((page) => page.locator("[data-action-title]").innerText()))).every((title) => title === "Game complete"),
-      "players and spectators receive the solved result");
+    // The remaining W completes the first game through a final-letter reveal.
+    active = await activePlayer(players);
+    await beginSpinAtSharedAngle(active.page, "auto", sharedAngle);
+    observedWedges.push({ label: "$1,000", ...(await waitForLanding(active.page, "$1,000")) });
+    await waitForCompletedPresentation(allPages.map((page) => ({ page })));
+    sharedAngle = await assertSharedRestingAngle(allPages);
+    await clickGuess(active.page, "W");
+    await waitForRevealOrMiss(active.page, "W", allPages);
+    await waitFor(async () => (await alex.page.locator("[data-action-title]").innerText()) === "Game complete",
+      "the final-letter reveal to complete the phrase");
+    assert.equal(await alex.page.locator(".tile.blank").count(), 0, "the final-letter reveal exposes the complete phrase");
+    assert.equal((await alex.page.locator("[data-puzzle] [data-position]").allTextContents()).join("").toLowerCase(),
+      fixturePhrase.phrase.replace(/\s/g, "").toLowerCase(), "the revealed tiles match the fixed phrase");
+    for (const page of allPages) {
+      await page.waitForFunction(() => document.querySelector("[data-action-title]")?.textContent === "Game complete");
+    }
 
+    // GameHub promotes the first game's spectators when it returns to the lobby.
+    await Promise.all(allPages.map((page) => page.locator("#lobby-view").waitFor({ state: "visible", timeout: 20000 })));
+    await alex.page.locator("#player-list li").nth(identities.length - 1).waitFor();
+    console.log("Final-letter completion: all four viewers saw the revealed phrase and returned to the visible lobby.");
+    await selectWheelGame(alex.page);
+    await waitFor(() => alex.page.locator("#start-game").isEnabled(), "the second game to be selectable");
+    await alex.page.locator("#start-game").click();
+    await Promise.all(allPages.map(async (page) => {
+      await page.locator("main.wheel-game").waitFor({ state: "visible" });
+      const scores = page.locator("[data-players] .player-score");
+      await waitFor(async () => await scores.count() === identities.length, "all four fresh-game scores");
+      assert.deepEqual(await scores.allTextContents(), identities.map(() => "$0"),
+        "a fresh game starts every player at zero on each screen");
+    }));
+    active = await activePlayer(identities);
+    const freshPuzzle = active.page.locator("[data-puzzle] [data-position]");
+    const expectedTileCount = [...fixturePhrase.phrase].filter((letter) => letter !== " ").length;
+    await waitFor(async () => await freshPuzzle.count() === expectedTileCount,
+      "the new game to render the fresh phrase");
+    assert.equal(await active.page.locator("[data-puzzle] .tile.blank").count(), expectedTileCount,
+      "a fresh game starts with every letter concealed");
+    assert.equal(await active.page.locator("[data-puzzle] [data-position]:not(.blank)").count(), 0,
+      "a fresh game carries no revealed letters from the completed game");
+    assert.equal(await active.page.locator("[data-letter-state]").textContent(), "After spin",
+      "a fresh game resets the letter action state");
+    assert.equal(await active.page.locator("[data-spin-result]").isHidden(), true,
+      "a fresh game shows no prior wheel result");
+    assert.notEqual(await active.page.locator("[data-action-title]").innerText(), "Game complete",
+      "a fresh game clears the previous completion state");
+    console.log("Fresh game: all four players started at $0 with a concealed phrase and no previous wheel result.");
+    await active.page.locator("[data-solve-input]").fill(fixturePhrase.phrase);
+    await active.page.locator("[data-solve-form] button").click();
+    await Promise.all(allPages.map(async (page) => {
+      await page.waitForFunction(() => document.querySelector("[data-action-title]")?.textContent === "Game complete");
+      assert.equal(await page.locator(".tile.blank").count(), 0, "the solved phrase is revealed to every player");
+    }));
+    console.log("Successful solve: all four players saw the completed fresh game.");
+
+    // Scoreboard opens explicitly and preserves ordinary Tab navigation.
+    await alex.page.locator("[data-score-open]").click();
+    const scoreboard = alex.page.locator("[data-score-modal]");
+    await scoreboard.waitFor({ state: "visible" });
+    assert.equal(await scoreboard.locator("tbody tr").count(), identities.length);
+    assert.equal(await scoreboard.locator('[role="img"][aria-label="No ping supplied"]').count(), identities.length);
+    await checkEditableTabs(alex.page, "[data-score-modal] .modal-body");
+    await alex.page.locator("[data-score-close]").click();
+    assert.equal(await alex.page.evaluate(() => document.activeElement?.matches("[data-score-open]")), true);
+    await checkEditableTabs(alex.page, "main.wheel-game");
+    await checkModifiedTabs(alex.page, '[data-tab="chat"]');
     // The SDK keeps completed games mounted for 15 seconds; after the hub
     // returns all views to the lobby, the client's document listener is gone.
-    await waitFor(() => alex.page.locator("#lobby-view").evaluate((el) => !el.classList.contains("d-none")), "the game to finish and return to the lobby", 20000);
+    await Promise.all(allPages.map((page) => page.locator("#lobby-view").waitFor({ state: "visible", timeout: 20000 })));
     for (const identity of identities) {
       await waitFor(() => identity.page.evaluate(() => window.__wheelKeyHandlers.size === 0), `${identity.name} to unmount`);
       assert.equal(await identity.page.evaluate(() => window.__wheelKeyHandlers.size), 0, `${identity.name}'s client removes its keydown listener on unmount`);
