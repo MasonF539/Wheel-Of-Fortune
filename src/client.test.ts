@@ -23,6 +23,7 @@ class FakeElement {
   textWrites = 0;
   disabled = false;
   hidden = false;
+  tabIndex = 0;
   inert = false;
   value = "";
   scrollTop = 0;
@@ -155,7 +156,7 @@ function installMarkup(document: FakeDocument, root: FakeElement) {
   }
 }
 
-function createClient(options: { reducedMotion?: boolean; role?: string; denied?: boolean } = {}) {
+function createClient(options: { reducedMotion?: boolean; mobile?: boolean; role?: string; denied?: boolean } = {}) {
   const document = new FakeDocument();
   const root = document.createElement("div");
   document.body.append(root);
@@ -182,7 +183,7 @@ function createClient(options: { reducedMotion?: boolean; role?: string; denied?
   runInNewContext(script, {
     window: {
       GameHubRegisterGameClientModule: (_id: string, value: any) => { module = value; },
-      matchMedia: () => media,
+      matchMedia: (query: string) => query.includes("max-width") ? { matches: !!options.mobile } : media,
       requestAnimationFrame: (callback: () => void) => later(callback, 16),
       cancelAnimationFrame: (id: number) => timers.delete(id)
     },
@@ -287,6 +288,31 @@ test("gameplay paths send a revision and only the payload fields allowed by the 
   assert.deepEqual(v.actions.at(-1), { type: "solve", payload: { phrase: "Golden Gate Bridge", revision: 5 } });
 });
 
+test("mobile idle no-vowels view keeps one live wheel in the bordered wheel slot", () => {
+  const v = createClient({ mobile: true });
+  v.client.receiveState(state({ noMoreVowels: true, guesses: ["a", "e", "i", "o", "u"] }));
+  const wheel = v.get("spin-view");
+  assert.equal(wheel.parentElement, v.get("wheel-slot"));
+  assert.equal(wheel.hidden, false);
+  assert.equal(wheel.tabIndex, -1, "the idle wheel is visible but does not claim spin interaction");
+  assert.equal(v.root.querySelectorAll("[data-spin-wheel]").length, 1);
+  assert.equal(wheel.querySelectorAll("[id]").length, 2, "the live wheel's SVG IDs occur once");
+  assert.match(css, /\.wheel-game:not\(\.is-active-spin\) \.wheel-preview \.spin-view\s*\{[^}]*align-content:\s*center/s,
+    "the idle SVG participates in vertical centering inside its mobile wheel slot");
+  assert.match(css, /\.wheel-game\.is-active-spin \.spin-view\s*\{[^}]*align-content:\s*center/s,
+    "the active SVG is vertically centered inside its mobile wheel slot");
+  assert.match(css, /\.wheel-game\.is-active-spin \.spin-wheel\s*\{[^}]*position:\s*relative/s,
+    "the active wheel artwork participates in the centered spin-view grid");
+
+  v.get("spin").dispatch("click");
+  assert.equal(wheel.parentElement, v.get("wheel-slot"));
+  assert.equal(wheel.hidden, false);
+  assert.equal(wheel.tabIndex, 0);
+  v.client.receiveState(spinState(spin()));
+  assert.equal(wheel.parentElement, v.get("wheel-slot"));
+  assert.equal(wheel.hidden, false);
+});
+
 test("Free Play exposes protected consonants, vowels and solve even when ordinary purchases are unavailable", () => {
   const v = createClient();
   const free = spinState(spin(8, 8000), { choice: "free-play", canAct: true, canGuess: true, noMoreVowels: true });
@@ -300,32 +326,155 @@ test("Free Play exposes protected consonants, vowels and solve even when ordinar
   assert.deepEqual(v.actions.at(-1), { type: "choose-vowel", payload: { letter: "A", revision: 2 } });
 });
 
-test("keyboard focus and automatic spin use the same revisioned path without drag fields", () => {
+test("keyboard focus and Enter/Space automatic spin use the same revisioned path without drag fields", () => {
   const v = createClient();
   v.client.receiveState(state());
   v.get("spin").focus();
   v.get("spin").dispatch("click");
-  assert.equal(v.document.activeElement, v.get("auto-spin"));
+  assert.equal(v.document.activeElement, v.get("spin-view"));
   assert.equal(v.get("spin-view").hidden, false);
-  v.get("auto-spin").dispatch("click");
-  v.get("auto-spin").dispatch("click");
+  v.get("spin-view").dispatch("keydown", { key: "Enter" });
+  v.get("spin-view").dispatch("keydown", { key: " " });
   assert.deepEqual(v.actions, [{ type: "spin", payload: { revision: 1 } }]);
+});
+
+test("idle timer submits once after two seconds and cancellation, pause, state change, and unmount clear it", () => {
+  const v = createClient();
+  v.client.receiveState(state());
+  v.get("spin").dispatch("click");
+  v.advance(1999);
+  assert.equal(v.actions.length, 0);
+  v.advance(1);
+  assert.deepEqual(v.actions, [{ type: "spin", payload: { revision: 1 } }]);
+  v.advance(3000);
+  assert.equal(v.actions.length, 1, "timer cannot submit twice");
+
+  const cancelled = createClient();
+  cancelled.client.receiveState(state());
+  cancelled.get("spin").dispatch("click");
+  cancelled.get("cancel-spin").dispatch("click");
+  cancelled.advance(2500);
+  assert.equal(cancelled.actions.length, 0);
+
+  const paused = createClient();
+  paused.client.receiveState(state());
+  paused.get("spin").dispatch("click");
+  paused.client.setPaused(true);
+  paused.advance(2500);
+  assert.equal(paused.actions.length, 0);
+
+  const changed = createClient();
+  changed.client.receiveState(state());
+  changed.get("spin").dispatch("click");
+  changed.client.receiveState(state({ revision: 2, currentPlayerId: "p2", canAct: false }));
+  changed.advance(2500);
+  assert.equal(changed.actions.length, 0);
+
+  const unmounted = createClient();
+  unmounted.client.receiveState(state());
+  unmounted.get("spin").dispatch("click");
+  unmounted.client.destroy();
+  unmounted.advance(2500);
+  assert.equal(unmounted.actions.length, 0);
+});
+
+test("idle countdown pauses during hand interaction and clockwise release speed is submitted", () => {
+  const v = createClient();
+  v.client.receiveState(state());
+  v.get("spin").dispatch("click");
+  v.advance(1200);
+  const wheel = v.get("spin-view");
+  wheel.dispatch("pointerdown", dragPoint(-90));
+  v.advance(3000);
+  assert.equal(v.actions.length, 0, "active pointer interaction prevents the idle action");
+  wheel.dispatch("pointerup", dragPoint(-90));
+  v.advance(799);
+  assert.equal(v.actions.length, 0, "the timer resumes with its remaining time");
+  v.advance(1);
+  assert.deepEqual(v.actions, [{ type: "spin", payload: { revision: 1 } }]);
+
+  const fast = createClient();
+  fast.client.receiveState(state());
+  fast.get("spin").dispatch("click");
+  fast.get("spin-view").dispatch("pointerdown", dragPoint(-90));
+  fast.advance(100);
+  fast.get("spin-view").dispatch("pointermove", dragPoint(0));
+  fast.get("spin-view").dispatch("pointerup", dragPoint(0));
+  assert.equal(fast.actions[0].payload.dragDurationMs, 100);
+
+  const slow = createClient();
+  slow.client.receiveState(state());
+  slow.get("spin").dispatch("click");
+  slow.get("spin-view").dispatch("pointerdown", dragPoint(-90));
+  slow.advance(800);
+  slow.get("spin-view").dispatch("pointermove", dragPoint(0));
+  slow.get("spin-view").dispatch("pointerup", dragPoint(0));
+  assert.equal(slow.actions[0].payload.dragDurationMs, 800);
+  assert.ok(fast.actions[0].payload.dragDistanceDegrees / fast.actions[0].payload.dragDurationMs
+    > slow.actions[0].payload.dragDistanceDegrees / slow.actions[0].payload.dragDurationMs,
+  "fast and slow releases carry measurably different spin strengths");
 });
 
 test("chat and spectators render from GameHub and the composer sends through GameHub", async () => {
   const v = createClient();
   v.client.receiveState(state());
-  v.client.receivePlatformEvent({ type: "chat-message", payload: { senderName: "Maya", message: "<Nice spin!>" } });
+  v.get("chat").scrollHeight = 42;
+  v.client.receivePlatformEvent({ type: "chat-message", payload: { senderId: "p1", senderName: "Alex", message: "A local message" } });
+  v.client.receivePlatformEvent({ type: "chat-message", payload: { senderId: "p2", senderName: "Maya", message: "<Nice spin!>" } });
   v.client.receivePlatformEvent({ type: "spectators", payload: [{ avatar: "🐸", name: "Kim" }] });
   v.root.querySelector("[data-tab='spectators']")!.dispatch("click");
   assert.match(v.get("spectators").textContent, /Kim/);
   v.root.querySelector("[data-tab='chat']")!.dispatch("click");
-  assert.equal(v.get("chat").textContent, "Maya<Nice spin!>");
+  assert.equal(v.get("chat").textContent, "AlexA local messageMaya<Nice spin!>");
+  assert.deepEqual(v.get("chat").children.map(line => line.className), ["chat-bubble local", "chat-bubble other"]);
+  assert.equal(v.get("chat").scrollTop, 42);
   v.get("chat-input").value = "  Hello!  ";
   v.get("chat-form").dispatch("submit");
   await new Promise<void>(resolve => setImmediate(resolve));
   assert.deepEqual(v.chatSent, ["Hello!"]);
   assert.equal(v.get("chat-input").value, "");
+});
+
+test("chat keeps the newest 50 GameHub messages in order with sender identity and scrolling", () => {
+  const v = createClient();
+  v.client.receiveState(state());
+  const chat = v.get("chat");
+  chat.scrollHeight = 500;
+
+  const emit = (i: number) => v.client.receivePlatformEvent({ type: "chat-message", payload: {
+    senderId: i % 2 ? "p1" : "p2", senderName: i % 2 ? "Alex" : "Maya", message: `Message ${i}`
+  } });
+  for (let i = 1; i <= 9; i++) emit(i);
+  assert.equal(chat.children.length, 9, "the ninth event remains available");
+  assert.equal(chat.children[0].textContent, "AlexMessage 1");
+  for (let i = 10; i <= 50; i++) emit(i);
+  assert.equal(chat.children.length, 50);
+  assert.equal(chat.children[0].textContent, "AlexMessage 1");
+  assert.equal(chat.children[49].textContent, "MayaMessage 50");
+  assert.equal(chat.children[0].className, "chat-bubble local");
+  assert.equal(chat.children[1].className, "chat-bubble other");
+  assert.equal(chat.scrollTop, 500);
+
+  // A later host event evicts only the oldest item and preserves the latest 50.
+  v.client.receivePlatformEvent({ type: "chat-message", payload: {
+    senderId: "p1", senderName: "Alex", message: "Message 51"
+  } });
+  assert.equal(chat.children.length, 50);
+  assert.equal(chat.children[0].textContent, "MayaMessage 2");
+  assert.equal(chat.children[49].textContent, "AlexMessage 51");
+  assert.equal(chat.scrollTop, 500);
+
+  // GameHub's restored history arrives as chat-message events too; its full batch remains visible.
+  const restored = createClient();
+  restored.client.receiveState(state());
+  for (let i = 1; i <= 50; i++) {
+    restored.client.receivePlatformEvent({ type: "chat-message", payload: {
+      senderId: i === 50 ? "p1" : "p2", senderName: i === 50 ? "Alex" : "Maya", message: `Restored ${i}`
+    } });
+  }
+  assert.equal(restored.get("chat").children.length, 50);
+  assert.equal(restored.get("chat").children[0].textContent, "MayaRestored 1");
+  assert.equal(restored.get("chat").children[49].className, "chat-bubble local");
 });
 
 test("scoreboard preserves supplied ping, fallback, panel selection and previous focus", () => {
@@ -447,6 +596,68 @@ test("flipper deflects from the same angle at successive crossings and settles o
   assert.equal(v.timers.size, 0);
 });
 
+test("90 degree fast and slow releases diverge visibly and land on server-selected wedge four", () => {
+  const slow = createClient();
+  const slowSpin = spin(4, 0, { id: "slow", dragDistanceDegrees: 90, dragDurationMs: 1500, travelDegrees: 585 });
+  slow.client.receiveState(spinState(slowSpin));
+  const fast = createClient();
+  const fastSpin = spin(4, 0, { id: "fast", dragDistanceDegrees: 90, dragDurationMs: 300, travelDegrees: 945 });
+  fast.client.receiveState(spinState(fastSpin));
+
+  slow.advance(1750);
+  fast.advance(1750);
+  assert.notEqual(rotation(slow, "wheel-rotor"), rotation(fast, "wheel-rotor"));
+  assert.ok(Math.abs(rotation(slow, "wheel-rotor") - rotation(fast, "wheel-rotor")) > 100,
+    "the server travel values produce visibly different mid-spin positions");
+
+  for (const [viewer, item] of [[slow, slowSpin], [fast, fastSpin]] as const) {
+    viewer.client.receiveState(spinState({ ...item, elapsedMs: 7300 }, { revision: 3, isPaused: true }));
+    assert.equal(viewer.get("winning-highlight").getAttribute("data-selected-index"), "4");
+    assert.equal((rotation(viewer, "wheel-rotor") % 360 + 360) % 360, item.endAngle,
+      "the accumulated angle lands on the authoritative wedge modulo full turns");
+    const landed = rotation(viewer, "wheel-rotor");
+    viewer.advance(2000);
+    assert.equal(rotation(viewer, "wheel-rotor"), landed, "paused landing remains synchronized and frozen");
+  }
+});
+
+test("equal-travel release speeds remain visible and synchronized through pause and reconnect", () => {
+  const samples: number[] = [];
+  for (const [duration, travel] of [[300, 945], [600, 585], [1000, 585], [1500, 585]] as const) {
+    const item = spin(4, 0, { id: `speed-${duration}`, dragDistanceDegrees: 90, dragDurationMs: duration, travelDegrees: travel });
+    const first = createClient(), second = createClient();
+    first.client.receiveState(spinState(item));
+    second.client.receiveState(spinState(item));
+    first.advance(1750); second.advance(1750);
+    const paused = spin(4, 1750, { ...item, elapsedMs: 1750, pausedAt: 11750 });
+    first.client.receiveState(spinState(paused, { revision: 3, isPaused: true }));
+    second.client.receiveState(spinState(paused, { revision: 3, isPaused: true }));
+    const angle = rotation(first, "wheel-rotor");
+    assert.equal(rotation(second, "wheel-rotor"), angle);
+    first.advance(1000); second.advance(1000);
+    assert.equal(rotation(first, "wheel-rotor"), angle);
+    const reconnected = createClient();
+    reconnected.client.receiveState(spinState(paused, { revision: 3, isPaused: true }));
+    assert.equal(rotation(reconnected, "wheel-rotor"), angle);
+    samples.push(angle);
+    for (const viewer of [first, second, reconnected]) {
+      let prior = angle;
+      viewer.client.receiveState(spinState({ ...item, elapsedMs: 1750 }, { revision: 4 }));
+      for (let step = 0; step < 5; step++) {
+        viewer.advance(1000);
+        const next = rotation(viewer, "wheel-rotor");
+        assert.ok(next >= prior, "spin remains forward");
+        prior = next;
+      }
+      viewer.client.receiveState(spinState({ ...item, elapsedMs: 7300 }, { revision: 5, isPaused: true }));
+      assert.equal((rotation(viewer, "wheel-rotor") % 360 + 360) % 360, item.endAngle);
+      assert.equal(viewer.get("winning-highlight").getAttribute("data-selected-index"), "4");
+    }
+    console.log(`speed sample: ${duration}ms travel=${travel} angle@1750=${angle} final=${item.endAngle}`);
+  }
+  for (let i = 1; i < samples.length; i++) assert.ok(samples[i - 1]! - samples[i]! > 10);
+});
+
 test("late viewers begin at server elapsed, pause snapshots freeze exactly, and the complete clock never unlocks early", () => {
   const v = createClient();
   v.client.receiveState(spinState(spin(3, 3500)));
@@ -529,16 +740,16 @@ test("clockwise touch and mouse drags capture the pointer, enforce thresholds, a
     assert.equal(rotation(v, "wheel-rotor"), 315);
     wheel.dispatch("pointerdown", dragPoint(-90, pointer));
     wheel.dispatch("pointermove", dragPoint(-120, pointer));
-    wheel.dispatch("pointerup", dragPoint(-90, pointer));
+    wheel.dispatch("pointerup", dragPoint(-150, pointer));
     assert.equal(v.actions.length, 0);
     wheel.dispatch("pointerdown", dragPoint(-90, pointer));
     for (const angle of [-30, 30, 90, 150]) wheel.dispatch("pointermove", dragPoint(angle, pointer));
-    assert.equal(rotation(v, "wheel-rotor"), 495);
+    assert.equal(rotation(v, "wheel-rotor"), 555);
     v.advance(3500);
     wheel.dispatch("pointerup", dragPoint(150, pointer));
     assert.equal(wheel.hasPointerCapture(4), false);
     assert.deepEqual(v.actions, [{ type: "spin", payload: { revision: 1, dragDistanceDegrees: 180, dragDurationMs: 3000 } }]);
-    assert.equal(rotation(v, "wheel-rotor"), 495);
+    assert.equal(rotation(v, "wheel-rotor"), 555);
   }
 });
 
@@ -550,7 +761,9 @@ test("accepted drag starts at the preview angle and the next player and reconnec
   wheel.dispatch("pointerdown", dragPoint(-90));
   wheel.dispatch("pointermove", dragPoint(0));
   assert.equal(rotation(v, "wheel-rotor"), 300);
-  wheel.dispatch("pointerup", dragPoint(0));
+  wheel.dispatch("pointermove", dragPoint(-45));
+  assert.equal(rotation(v, "wheel-rotor"), 300, "a backward hand correction never rolls the wheel back");
+  wheel.dispatch("pointerup", dragPoint(-45));
   assert.deepEqual(v.actions, [{ type: "spin", payload: { revision: 1, dragDistanceDegrees: 90, dragDurationMs: 100 } }]);
   const item = spin(3, 0, { startAngle: 210, dragDistanceDegrees: 90, dragDurationMs: 100, travelDegrees: 405 });
   v.client.receiveEvent({ type: "spin-result", payload: item });
@@ -565,6 +778,57 @@ test("accepted drag starts at the preview angle and the next player and reconnec
   reconnect.client.receiveState(state({ revision: 3, spinSequence: 1, wheelAngle: 255 }));
   reconnect.get("spin").dispatch("click");
   assert.equal(rotation(reconnect, "wheel-rotor"), 255);
+});
+
+test("hand tracking follows multiple turns and hands off forward across event and state order", () => {
+  const v = createClient();
+  v.client.receiveState(state());
+  v.get("spin").dispatch("click");
+  const wheel = v.get("spin-view");
+  wheel.dispatch("pointerdown", dragPoint(-90));
+  for (const angle of [0, 90, 180, 270, 360, 450, 540, 630, 720, 810, 900, 990]) wheel.dispatch("pointermove", dragPoint(angle));
+  assert.equal(rotation(v, "wheel-rotor"), 1080, "the visible wheel follows three complete turns");
+  wheel.dispatch("pointermove", dragPoint(960));
+  assert.equal(rotation(v, "wheel-rotor"), 1080, "a backward correction does not roll back the wheel");
+  wheel.dispatch("pointerup", dragPoint(960));
+  assert.equal(v.actions[0].payload.dragDistanceDegrees, 180, "the server payload remains capped");
+
+  const item = spin(3, 0, { startAngle: 0, dragDistanceDegrees: 180, travelDegrees: 615 });
+  v.client.receiveEvent({ type: "spin-result", payload: item });
+  assert.equal(rotation(v, "wheel-rotor"), 1080, "the event handoff has no release jump");
+  v.advance(1000);
+  assert.ok(rotation(v, "wheel-rotor") > 1080, "the handoff never moves backward");
+  v.client.setPaused(true);
+  const pausedAngle = rotation(v, "wheel-rotor");
+  v.advance(1000);
+  assert.equal(rotation(v, "wheel-rotor"), pausedAngle, "pause freezes server progress and the handoff");
+  v.client.setPaused(false);
+  v.advance(5999);
+  assert.equal(v.get("wheel-game").classList.contains("is-landing"), false,
+    "the wheel remains in its spin phase until the server's spin-duration boundary");
+  v.advance(1);
+  const settled = rotation(v, "wheel-rotor");
+  assert.equal((settled % 360 + 360) % 360, item.endAngle, "the final orientation matches the server result modulo full turns");
+  assert.ok(settled >= 1080, "the handoff converges without backward motion");
+  assert.equal(v.get("wheel-game").classList.contains("is-landing"), true,
+    "the game enters landing on the server spin boundary");
+  v.advance(item.landingDurationMs);
+  assert.equal(v.get("spin-view").hidden, true, "the local result presentation ends at the server landing boundary");
+  v.client.receiveState(state({ revision: 3, spinSequence: 1, currentPlayerId: "p2", canAct: false, wheelAngle: item.endAngle }));
+  assert.equal(rotation(v, "wheel-rotor"), item.endAngle, "the completed server state restores the shared rest angle");
+
+  const stateFirst = createClient();
+  stateFirst.client.receiveState(state());
+  stateFirst.get("spin").dispatch("click");
+  const stateWheel = stateFirst.get("spin-view");
+  stateWheel.dispatch("pointerdown", dragPoint(-90));
+  for (const angle of [0, 90, 180, 270, 360, 450, 540, 630, 720, 810, 900, 990]) stateWheel.dispatch("pointermove", dragPoint(angle));
+  stateWheel.dispatch("pointerup", dragPoint(990));
+  const stateFirstItem = { ...item, id: "state-first" };
+  stateFirst.client.receiveState(spinState(stateFirstItem, { wheelAngle: 0 }));
+  assert.equal(rotation(stateFirst, "wheel-rotor"), 1080, "a matching state can hand off before its event");
+  stateFirst.client.receiveEvent({ type: "spin-result", payload: stateFirstItem });
+  assert.equal(rotation(stateFirst, "wheel-rotor"), 1080, "the later event does not reset that handoff");
 });
 
 test("loss of capture, turn, pause, unmount and rejected drag restore or clean up local input", async () => {
@@ -620,7 +884,7 @@ test("spectators, nonactive or disconnected players, and paused players cannot i
     v.get("spin").dispatch("click");
     v.get("spin-view").dispatch("pointerdown", dragPoint(-90));
     v.get("spin-view").dispatch("pointerup", dragPoint(0));
-    v.get("auto-spin").dispatch("click");
+    v.advance(2000);
     assert.equal(v.get("spin-view").hidden, true);
     assert.equal(v.actions.length, 0);
   }
@@ -723,11 +987,9 @@ test("vowel purchase and no-vowels announcements are visible and stable across r
   assert.equal(v.get("no-vowels").getAttribute("hidden"), null);
   assert.equal(v.get("no-vowels").getAttribute("aria-label"), "No more vowels");
   assert.match(live.textContent, /No more vowels/);
-  assert.equal(v.get("ray-layer").children.length, 2);
-  assert.ok(v.get("ray-layer").children.every(group => group.children.length > 0));
 });
 
-test("eight cards keep distinct colors around the board, and responsive CSS keeps the wheel takeover and motion alternatives", () => {
+test("eight cards keep distinct colors and active spins preserve the phrase with a compact wheel", () => {
   const v = createClient();
   const players = Array.from({ length: 8 }, (_, i) => ({ ...state().players[0], id: "p" + (i + 1) }));
   v.client.receiveState(state({ players }));
@@ -735,13 +997,30 @@ test("eight cards keep distinct colors around the board, and responsive CSS keep
   assert.equal(top.length, 4);
   assert.equal(bottom.length, 4);
   assert.equal(new Set([...top, ...bottom].map(player => player.style.properties.get("--player-color"))).size, 8);
-  v.client.receiveState(spinState(spin()));
-  assert.equal(v.get("phrase-board").hidden, true);
+  v.client.receiveState(spinState(spin(), { noMoreVowels: true }));
+  assert.equal(v.get("phrase-board").hidden, false);
   assert.equal(v.get("board").classList.contains("spin-board"), true);
+  assert.equal(v.get("wheel-game").classList.contains("is-active-spin"), true);
+  assert.equal(v.get("spin-view").hidden, false);
+  assert.equal(v.get("spin").hidden, true);
+  assert.equal(v.get("no-vowels").getAttribute("hidden"), null);
+  assert.equal(v.get("wheel-game").classList.contains("is-no-vowels"), true);
   assert.match(css, /aspect-ratio: 1\.75/);
   assert.match(css, /@media \(max-width: 850px\)/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
+  assert.match(css, /\.wheel-game\.is-active-spin \.wheel-preview/);
+  assert.match(css, /\.wheel-game \.spin-board\s*\{\s*background:\s*#091923;/,
+    "the active desktop board uses the dark v3 mockup color");
   assert.match(css, /app-settings-button/);
+  assert.match(css, /\.chat-bubble\.local\s*\{[^}]*align-self:\s*flex-start/s);
+  assert.match(css, /\.chat-bubble\.other\s*\{[^}]*align-self:\s*flex-end/s);
+  assert.match(css, /overflow-wrap:\s*anywhere/);
+  assert.match(css, /\.wheel-game \.chat-messages\s*\{[^}]*overflow-y:\s*auto/s);
+  assert.match(css, /@keyframes ray-shimmer/);
+  assert.match(template, /id="wheel-bright-ray-fade"/);
+  assert.match(css, /\.wheel-game \.no-vowels\s*\{[^}]*animation:\s*no-vowels-pulse 3s ease-in-out infinite/s);
+  assert.match(css, /hue-rotate\(32deg\)/);
+  assert.doesNotMatch(template, /room\s+code/i);
 });
 
 test("the landing zoom reconstructs from the server sample and freezes on pause", () => {

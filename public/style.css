@@ -14,12 +14,12 @@
 .wheel-game {
   position: relative;
   display: grid;
-  grid-template: 50px minmax(0, 1fr) / minmax(0, 1fr) 300px;
+  grid-template: 50px minmax(0, 1fr) / minmax(0, 1fr) minmax(320px, 356px);
   gap: 14px 18px;
   width: 100%;
   height: 100%;
-  min-height: 640px;
-  padding: 20px 26px 59px 44px;
+  min-height: 0;
+  padding: 20px 26px 28px 44px;
   color: #f8f4e9;
   background: radial-gradient(ellipse at 49% 33%, #0c4b7b, #092e55 48%, #06152c);
 }
@@ -45,9 +45,15 @@
   display: flex;
   align-items: center;
   gap: 11px;
+  border: 1px solid #4d7180;
+  border-radius: 12px;
   margin-left: -18px;
-  padding-right: 96px;
+  padding: 4px 96px 4px 13px;
+  background: linear-gradient(110deg, #123349, #102337);
+  box-shadow: 0 5px 18px #0005;
 }
+.wheel-game .game-title { display: flex; flex-direction: column; min-width: 0; }
+.wheel-game .game-context { color: #a8d6ef; font-size: 9px; letter-spacing: .08em; text-transform: uppercase; }
 .wheel-game .mark {
   display: grid;
   place-items: center;
@@ -72,7 +78,7 @@
   text-transform: uppercase;
   text-shadow: 0 2px 12px #5dbdff55;
 }
-.wheel-game .stage { display: grid; align-content: center; gap: 5px; min-width: 0; }
+.wheel-game .stage { display: grid; grid-template-rows: auto auto auto; align-content: start; gap: 5px; min-width: 0; min-height: 0; padding-top: 32px; }
 .wheel-game .players { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; }
 .wheel-game .player-card {
   display: grid;
@@ -198,35 +204,7 @@
   33% { background-color: #654690; }
   67% { background-color: #235d9d; }
 }
-.wheel-game .no-vowels {
-  position: absolute;
-  left: 11%;
-  bottom: 14%;
-  width: 78%;
-  height: 19%;
-  overflow: hidden;
-}
-.wheel-game .no-vowels text {
-  fill: #fff;
-  font: 750 36px system-ui, sans-serif;
-  letter-spacing: 1px;
-  text-shadow: 0 1px 3px #000b, 0 2px 4px #06182b;
-}
-.wheel-game .ray-soft, .wheel-game .ray-bright {
-  fill: none;
-  stroke-width: .8;
-  stroke-linecap: round;
-  transform-box: view-box;
-  transform-origin: 300px 110px;
-}
-.wheel-game .ray-soft { stroke: #69bdf1; animation: ray-color 8s ease-in-out infinite; }
-.wheel-game .ray-bright { stroke: #a3bffd; animation: ray-color 8s ease-in-out -3s infinite; }
-@keyframes ray-color {
-  0%, 100% { stroke: #77b8f0; transform: scaleY(.95); opacity: .9; }
-  50% { stroke: #b2a0fd; transform: scaleY(1.03); opacity: .72; }
-}
-
-.wheel-game .spin-board { background: radial-gradient(ellipse at 50% 42%, #14466b, #0b2c49 70%); }
+.wheel-game .spin-board { background: #091923; }
 .wheel-game .spin-view {
   position: absolute;
   inset: 0;
@@ -382,7 +360,7 @@
 }
 .wheel-game input::placeholder { color: #a9cce0; }
 .wheel-game .solve { height: 26px; padding: 0 7px; border-radius: 5px; font-size: 11px; }
-.wheel-game .shared-panel { display: flex; flex-direction: column; flex: 0 0 125px; gap: 10px; }
+.wheel-game .shared-panel { display: flex; flex-direction: column; flex: 0 0 205px; min-height: 160px; gap: 10px; }
 .wheel-game .panel-tabs { display: flex; gap: 6px; }
 .wheel-game .panel-tab {
   flex: 1;
@@ -398,9 +376,13 @@
 .wheel-game .panel-tab.is-active { background: #deb348; color: #17263a; font-weight: 800; }
 .wheel-game .panel-view { flex: 1; min-height: 0; }
 .wheel-game .chat-view { display: grid; align-content: start; gap: 8px; grid-template-rows: minmax(12px, 1fr) 28px; }
-.wheel-game .chat-messages { min-height: 12px; overflow-y: auto; color: #d5e8f3; font-size: 10px; }
-.wheel-game .chat-messages p { margin: 0 0 3px; }
-.wheel-game .chat-messages b { margin-right: 5px; color: #ffdf76; }
+.wheel-game .chat-messages { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; min-height: 12px; overflow-y: auto; overscroll-behavior: contain; color: #d5e8f3; font-size: 10px; }
+.wheel-game .chat-messages p { margin: 0; }
+.wheel-game .chat-bubble { display: flex; flex: 0 0 auto; flex-direction: column; gap: 2px; width: fit-content; max-width: 88%; padding: 7px 9px; border: 1px solid #3a718f; border-radius: 10px; line-height: 1.3; overflow-wrap: anywhere; }
+.wheel-game .chat-bubble.local { align-self: flex-start; border-bottom-left-radius: 3px; background: #164d70; }
+.wheel-game .chat-bubble.other { align-self: flex-end; border-color: #506575; border-bottom-right-radius: 3px; background: #34414b; }
+.wheel-game .chat-bubble b { color: #ffdf76; font-size: 9px; }
+.wheel-game .chat-bubble span { min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .wheel-game .chat-compose { height: 28px; }
 .wheel-game .chat-compose button { height: 19px; border-radius: 5px; font-size: 9px; }
 .wheel-game .spectators-view { color: #d5e8f3; font-size: 12px; }
@@ -424,9 +406,12 @@
     min-height: 100%;
     padding: 12px;
   }
-  .wheel-game .game-header { min-height: 34px; margin: 0; }
+  .wheel-game .game-header { height: 34px; min-height: 34px; margin: 0; }
+  .wheel-game .game-header { padding: 2px 7px; border-radius: 9px; }
   .wheel-game .mark { width: 30px; height: 30px; font-size: 17px; }
   .wheel-game h1 { font-size: 13px; }
+  .wheel-game .game-context { font-size: 7px; letter-spacing: .025em; }
+  .wheel-game .stage { padding-top: 0; }
   .wheel-game .player-card { min-height: 41px; padding: 4px 6px; border-radius: 6px; }
   .wheel-game .player-name, .wheel-game .player-status { font-size: 7px; }
   .wheel-game .player-score { font-size: 11px; }
@@ -461,6 +446,22 @@
     background: radial-gradient(ellipse, #14466b, #08243b 70%);
   }
   .wheel-game .wheel-preview svg { width: 96%; overflow: visible; }
+  .wheel-game:not(.is-active-spin) .wheel-preview .spin-view {
+    position: relative;
+    inset: auto;
+    align-content: center;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    overflow: visible;
+  }
+  .wheel-game:not(.is-active-spin) .wheel-preview .spin-wheel {
+    position: relative;
+    top: auto;
+    width: 96%;
+    max-height: 100%;
+  }
   .wheel-game .playcard { min-height: 110px; padding: 10px; }
   .wheel-game.is-reveal .playcard, .wheel-game.is-no-vowels .playcard { min-height: 176px; }
   .wheel-game.is-vowel .playcard { min-height: 197px; }
@@ -486,7 +487,9 @@
   .wheel-game .shared-panel { flex: 1 0 85px; gap: 8px; }
   .wheel-game .panel-tab { height: 22px; font-size: 8px; }
   .wheel-game .chat-view { grid-template-rows: minmax(12px, auto) 24px; }
-  .wheel-game .chat-messages { max-height: 58px; font-size: 9px; }
+  .wheel-game .shared-panel { min-height: 118px; flex: 1 1 118px; }
+  .wheel-game .chat-messages { max-height: none; font-size: 9px; }
+  .wheel-game .chat-bubble { max-width: 90%; padding: 5px 7px; }
   .wheel-game .chat-compose { height: 24px; }
 }
 
@@ -695,7 +698,7 @@ body.wheel-game-mounted.wheel-scoreboard-open #gameplay-view > .app-utility-cont
   background: linear-gradient(145deg, #174c73, #092946);
 }
 .wheel-game.is-no-vowels .turn-copy { padding: 0; border: 0; background: none; }
-.wheel-game .shared-panel { min-height: 125px; flex: 0 0 125px; }
+.wheel-game .shared-panel { min-height: 160px; flex: 0 0 205px; }
 .wheel-game .chat-view { grid-template-rows: minmax(0, 1fr) 28px; }
 .wheel-game .chat-messages { min-height: 0; }
 .wheel-game.is-turning .turn-copy {
@@ -733,59 +736,136 @@ body.wheel-game-mounted.wheel-scoreboard-open #gameplay-view > .app-utility-cont
     top: calc(19px * (1 - var(--landing-progress, 0)));
     width: min(100%, calc(100cqh - 19px * (1 - var(--landing-progress, 0))));
   }
-  .wheel-game .chat-messages { display: flex; flex-wrap: wrap; align-content: center; column-gap: 5px; }
-  .wheel-game .chat-messages p { margin: 0; }
 }
 
-/* Match the approved v72 no-vowels cue: a broad layered fan reaches from
-   the footer toward the board, with the curved white message above it. */
+/* Effective v72 cue: the curved message sits above a layered ray fan in the
+   lower board, and the bright fan moves gently unless reduced motion is set. */
 .wheel-game .no-vowels {
-  left: 11%; bottom: 8%; width: 78%; height: 27%; overflow: visible;
-  filter: none;
+  position: absolute; z-index: 4;
+  left: 50%; transform: translateX(-50%); bottom: 14.5%; width: 76%; height: 19%; overflow: hidden;
+  clip-path: inset(0);
+  animation: no-vowels-pulse 3s ease-in-out infinite;
 }
+@keyframes no-vowels-pulse { 0%, 100% { opacity: .85; } 50% { opacity: 1; } }
 .wheel-game .no-vowels text {
-  font: 800 36px system-ui, sans-serif;
+  fill: #fff;
+  font: 700 36px system-ui, sans-serif;
   letter-spacing: 1px;
   text-shadow: 0 1px 3px #000b, 0 2px 4px #06182b;
 }
-.wheel-game .ray-soft, .wheel-game .ray-bright {
-  fill: none; stroke-linecap: round; transform-box: view-box; transform-origin: 300px 110px;
+.wheel-game .no-vowels g[mask="url(#wheel-bright-ray-fade)"] {
+  animation: ray-shimmer 4s ease-in-out infinite;
+  transform-box: view-box; transform-origin: 300px 110px;
 }
-.wheel-game .ray-soft { stroke: #62b9f0; stroke-width: 1.25; animation: ray-soft-cycle 5s ease-in-out infinite; }
-.wheel-game .ray-bright { stroke: #c2a7ff; stroke-width: 1.8; animation: ray-bright-cycle 4s ease-in-out infinite; }
-@keyframes ray-soft-cycle {
-  0%,100% { opacity: .55; stroke: #69bdf1; transform: scaleY(.90); }
-  50% { opacity: .82; stroke: #89a9ff; transform: scaleY(1.04); }
+@keyframes ray-shimmer {
+  0%,100% { filter: hue-rotate(0deg); opacity: .78; transform: rotate(-.8deg); }
+  50% { filter: hue-rotate(32deg); opacity: 1; transform: rotate(.8deg); }
 }
-@keyframes ray-bright-cycle {
-  0%,100% { opacity: .42; stroke: #b597ff; transform: scaleY(.92); }
-  50% { opacity: .82; stroke: #e1baff; transform: scaleY(1.08); }
-}
-@media(max-width: 500px) {
-  .wheel-game .no-vowels { left: 7%; bottom: 8%; width: 86%; height: 28%; }
-  .wheel-game .no-vowels text { font-size: 30px; letter-spacing: .6px; }
-}
-@media(prefers-reduced-motion: reduce) {
-  .wheel-game .no-vowels text, .wheel-game .ray-soft, .wheel-game .ray-bright { animation: none !important; }
-  .wheel-game .ray-soft { opacity: .7; }
-  .wheel-game .ray-bright { opacity: .65; }
+@media(max-width: 500px) { .wheel-game .no-vowels { width: 78%; } }
+@media(prefers-reduced-motion: reduce) { .wheel-game .no-vowels g[mask="url(#wheel-bright-ray-fade)"], .wheel-game .no-vowels { animation: none; } }
+
+@media (min-width: 851px) and (max-height: 800px) {
+  .wheel-game { padding-top: 12px; padding-bottom: 12px; }
+  .wheel-game .game-header { min-height: 42px; }
+  .wheel-game .stage { padding-top: 20px; }
 }
 
-/* v72 no-vowels match: keep the curved label clear of the footer and let
-   the broad layered rays rise behind it across the lower board. */
-.wheel-game .no-vowels { left: 16%; bottom: 22%; width: 68%; height: 20%; overflow: visible; }
-.wheel-game .no-vowels text { font-size: 30px; letter-spacing: .7px; }
-.wheel-game .ray-soft { stroke-width: 1.4; }
-.wheel-game .ray-bright { stroke-width: 2.1; }
-@media(max-width: 500px) {
-  .wheel-game .no-vowels { left: 7%; bottom: 27%; width: 86%; height: 26%; }
-  .wheel-game .no-vowels text { font-size: 27px; letter-spacing: .35px; }
+/* Active-spin layout keeps the phrase visible, with the live wheel beside its status. */
+.wheel-game.is-active-spin .phrase-board { visibility: visible; }
+.wheel-game.is-active-spin .play-area { grid-template-columns: 74px minmax(0, 1fr); gap: 8px; }
+.wheel-game.is-active-spin .play-area {
+  position: relative;
+  min-height: 178px;
+  padding: 12px;
+  border: 1px solid #c79b43;
+  border-radius: 13px;
+  background: linear-gradient(145deg, #113855, #0b2947 75%);
 }
-.wheel-game .no-vowels { bottom: 19%; }
-.wheel-game .ray-soft { stroke-width: 2.1; }
-.wheel-game .ray-bright { stroke-width: 3; }
-@media(max-width: 500px) {
-  .wheel-game .no-vowels { bottom: 10%; height: 27%; }
-  .wheel-game .no-vowels text { font-size: 30px; }
+.wheel-game.is-active-spin .playcard { min-height: 0; padding: 0; border: 0; background: transparent; }
+.wheel-game.is-active-spin.is-no-vowels .actionbox { padding: 0; border: 0; background: transparent; }
+.wheel-game.is-active-spin .turn-copy {
+  padding: 12px 14px;
+  border: 1px solid #d8b850;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #174c73, #092946);
 }
-@media(min-width: 501px) { .wheel-game .no-vowels { bottom: 15%; } }
+.wheel-game.is-active-spin .wheel-preview {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+}
+.wheel-game.is-active-spin .spin-view {
+  position: relative;
+  inset: auto;
+  display: grid;
+  align-content: center;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: visible;
+  touch-action: none;
+}
+.wheel-game.is-active-spin .spin-wheel { position: relative; top: 0; width: 100%; max-height: 100%; }
+.wheel-game.is-active-spin .spin-view.is-ready { cursor: grab; }
+.wheel-game.is-active-spin .spin-view.is-dragging { cursor: grabbing; }
+@media (min-width: 851px) {
+  .wheel-game.is-active-spin .right { padding-bottom: 31px; }
+  .wheel-game.is-active-spin .shared-panel { flex-basis: 209px; }
+  .wheel-game.is-active-spin .play-area::after {
+    position: absolute;
+    inset: 13px;
+    border: 1px solid #d8b850;
+    border-radius: 10px;
+    pointer-events: none;
+    content: "";
+  }
+  .wheel-game.is-active-spin .turn-copy { padding: 0; border: 0; background: transparent; }
+  .wheel-game.is-active-spin .wheel-preview { align-self: center; }
+}
+.wheel-game.is-active-spin .wheel-preview svg { overflow: visible; }
+.wheel-game.is-active-spin.is-turning .turn-copy::before { display: none; }
+@media (max-width: 850px) {
+  .wheel-game.is-active-spin .play-area { grid-template-columns: minmax(0, 34fr) minmax(0, 64fr); }
+  .wheel-game.is-active-spin .play-area {
+    min-height: 177px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+  .wheel-game.is-active-spin .wheel-preview {
+    width: 100%; min-width: 0; min-height: 177px; aspect-ratio: auto;
+    border: 2px solid #f3c852;
+    border-radius: 13px;
+    background: radial-gradient(ellipse, #14466b, #08243b 70%);
+  }
+  .wheel-game.is-active-spin .spin-wheel { width: 100%; }
+  .wheel-game.is-active-spin .playcard {
+    min-height: 177px;
+    padding: 8px;
+    border: 1px solid #c79b43;
+    border-radius: 13px;
+    background: linear-gradient(145deg, #113855, #0b2947 75%);
+  }
+  .wheel-game.is-active-spin .turn-copy {
+    display: flex;
+    min-height: 155px;
+    flex-direction: column;
+    justify-content: center;
+    padding: 8px;
+    border: 1px solid #d8b850;
+    border-radius: 9px;
+    background: linear-gradient(145deg, #174c73, #092946);
+  }
+  .wheel-game.is-active-spin .guesscard { min-height: 128px; }
+  .wheel-game.is-active-spin .guesscard { padding: 6px; }
+  .wheel-game.is-active-spin .guesshead { margin-bottom: 3px; }
+  .wheel-game.is-active-spin .letter { height: 14px; }
+  .wheel-game.is-active-spin .keypad { gap: 2px; }
+  .wheel-game.is-active-spin .guessfoot { height: 22px; margin-top: 4px; }
+  .wheel-game.is-active-spin .solve { height: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wheel-game.is-active-spin .wheel-preview svg { animation: none; }
+}

@@ -41,10 +41,17 @@
     return { item, base, paused, receivedAt: now() };
   }
 
-  function spinAngle(spin, time) {
+  function spinAngle(spin, time, handoff = null) {
     const progress = clamp(time / spin.spinDurationMs, 0, 1);
-    const eased = 1 - (1 - progress) ** 3;
-    return spin.startAngle + spin.dragDistanceDegrees + (spin.travelDegrees - spin.dragDistanceDegrees) * eased;
+    // Derive the curve from the authoritative drag so equal whole-turn travel
+    // still reflects release speed on every viewer, including late joiners.
+    const strength = spin.dragDistanceDegrees === 0 ? 0.5
+      : clamp(spin.dragDistanceDegrees / spin.dragDurationMs * 3, 0, 1);
+    const eased = 1 - (1 - progress) ** (2 + 2 * strength);
+    const shift = handoff?.id === spin.id ? handoff.shift : 0;
+    const correction = handoff?.id === spin.id ? handoff.correction : 0;
+    return spin.startAngle + spin.dragDistanceDegrees + shift
+      + (spin.travelDegrees - spin.dragDistanceDegrees) * eased + correction * (1 - eased);
   }
 
   function phraseRows(phrase) {
@@ -86,6 +93,7 @@
       const $ = selector => root.querySelector(selector);
       const find = name => $("[data-" + name + "]");
       const game = find("wheel-game");
+      const gameContext = find("game-context");
       const board = find("board");
       const puzzle = find("puzzle");
       const wheelView = find("spin-view");
@@ -94,8 +102,9 @@
       const hub = find("hub-rotor");
       const flipper = find("spin-pointer");
       const spinButton = find("spin");
-      const autoSpin = find("auto-spin");
       const cancelSpin = find("cancel-spin");
+      const wheelSlot = find("wheel-slot");
+      const wheelHome = wheelView.parentElement;
       const purchase = find("buy-vowel");
       const chooseVowel = find("choose-vowel");
       const solveInput = find("solve-input");
@@ -107,6 +116,7 @@
       const spectatorsEl = find("spectators");
       const announcement = find("announcement");
       const motion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+      const mobileLayout = window.matchMedia?.("(max-width: 850px)");
       const buttons = new Map();
       const vowelButtons = new Map();
       const quickButtons = [];
@@ -115,6 +125,7 @@
       let wheelKey;
       let winningOutline;
       let spinClock;
+      let spinHandoff;
       let revealClock;
       let earlySpin;
       let highestEventSequence = 0;
@@ -124,6 +135,9 @@
       let drag;
       let frame;
       let boundary;
+      let idleTimer;
+      let idleDeadline;
+      let idleRemaining = 2000;
       let selectedVowel;
       let selectedPanel = "chat";
       let previousFocus;
@@ -221,32 +235,9 @@
         flipper.setAttribute("transform", `rotate(${deflection} 210 -17)`);
       }
 
-      function buildRays() {
-        const layer = find("ray-layer");
-        // Two clear, rounded fans match the reference: a wide soft halo behind
-        // a narrower bright fan. Vary ray length and opacity, not placement.
-        [96, 52].forEach((count, index) => {
-          const group = svg("g", { class: index ? "ray-bright" : "ray-soft" });
-          const reach = index ? 115 : 104;
-          const spread = index ? 205 : 250;
-          for (let i = 0; i < count; i++) {
-            const t = i / (count - 1);
-            const x = 300 - spread + 2 * spread * t;
-            const edge = Math.abs(2 * t - 1);
-            const length = reach * (1 - .58 * edge * edge) * (.82 + ((i * 37 + index * 13) % 17) / 100);
-            const bend = (t - .5) * (index ? 20 : 30);
-            const opacity = (index ? .66 : .34) * (1 - .72 * edge);
-            group.append(svg("path", {
-              d: `M300 110 Q${(300 + (x - 300) * .42).toFixed(1)} ${(110 - length * .55 + bend).toFixed(1)} ${x.toFixed(1)} ${(110 - length).toFixed(1)}`,
-              opacity
-            }));
-          }
-          layer.append(group);
-        });
-      }
-
       function renderPlayers() {
         const rows = [find("players"), find("players-bottom")];
+        updateText(gameContext, `GAMEHUB · ${state.players.length} PLAYERS`);
         rows.forEach(row => row.replaceChildren());
         state.players.forEach((player, index) => {
           const current = player.id === state.currentPlayerId;
@@ -325,7 +316,7 @@
         } else if (stage === "spinning" && !motion?.matches) {
           title = "Wheel spinning…";
           help = "Hold tight — your result is on the way.";
-          kicker = "";
+          kicker = spin.dragDistanceDegrees ? "Spin · in progress" : "Auto spin · in progress";
           statusKey = `spin:${spin.id}`;
         } else if (stage === "landing" || stage === "spinning") {
           title = spin.wedge.type === "cash" ? "Choose a consonant" : wedgeName(spin.wedge);
@@ -353,7 +344,7 @@
           help = "Guess a consonant for $500 per match, choose a free vowel, or solve. A miss keeps the turn.";
         } else if (preview) {
           title = "Drag to spin";
-          help = "Drag clockwise and release, or use Automatic spin.";
+          help = "Drag clockwise and release, or wait for the automatic spin.";
           statusKey += ":drag";
         } else if (state.noMoreVowels) {
           title = "All vowels used";
@@ -367,7 +358,7 @@
 
         game.classList.toggle("is-vowel", buying);
         game.classList.toggle("is-reveal", !!reveal);
-        game.classList.toggle("is-no-vowels", state.noMoreVowels && !state.choice && !reveal && !stage && !preview && !pause);
+        game.classList.toggle("is-no-vowels", state.noMoreVowels && !state.choice && !reveal && !pause);
         game.classList.toggle("is-turning", stage === "spinning" && !pause && !motion?.matches);
         updateText(find("action-title"), title);
         updateText(find("action-help"), help);
@@ -405,13 +396,11 @@
             : title;
         announce(announceText, statusKey + (state.noMoreVowels ? ":no-vowels" : ""));
 
-        spinButton.hidden = preview || !!state.choice || !!reveal || stage === "landing" || state.phase === "complete";
+        spinButton.hidden = preview || !!state.choice || !!reveal || !!stage || state.phase === "complete";
         spinButton.disabled = !canSpin;
         updateText(spinButton, stage === "spinning" ? "Spin locked" : state.noMoreVowels ? "Spin again" : "Spin the wheel");
         purchase.hidden = preview || !!stage || !!state.choice || !!reveal || state.noMoreVowels || state.phase === "complete";
         purchase.disabled = !canSpin || balance < 250;
-        autoSpin.hidden = !preview;
-        autoSpin.disabled = !canSpin;
         cancelSpin.hidden = !preview;
         solveInput.disabled = solveButton.disabled = !canAct || preview || (!!state.choice && !freePlay);
         find("vowels").hidden = !selectingVowel;
@@ -468,10 +457,15 @@
         const stage = !spin || time >= total ? "" : time < duration ? "spinning" : "landing";
         const staticResult = stage && motion?.matches;
         const viewing = !!(preview || stage);
-        wheelView.hidden = !viewing;
-        find("phrase-board").hidden = viewing;
+        const mobileIdleWheel = !!mobileLayout?.matches && !viewing && state.phase === "playing";
+        if ((viewing || mobileIdleWheel) && wheelView.parentElement !== wheelSlot) wheelSlot.append(wheelView);
+        else if (!viewing && !mobileIdleWheel && wheelView.parentElement !== wheelHome) wheelHome.append(wheelView);
+        wheelView.hidden = !viewing && !mobileIdleWheel;
+        wheelView.tabIndex = viewing ? 0 : -1;
+        find("phrase-board").hidden = false;
         board.classList.toggle("spin-board", viewing);
         game.classList.toggle("is-spinning", viewing);
+        game.classList.toggle("is-active-spin", !!stage || preview);
         game.classList.toggle("is-landing", stage === "landing" || !!staticResult);
         wheelView.classList.toggle("is-ready", preview);
         const zoomed = stage === "landing" && !motion?.matches;
@@ -479,10 +473,10 @@
         if (zoomed) drawZoom(time - duration);
         wheelSvg.setAttribute("aria-label", stage === "landing" || staticResult
           ? `Wheel landed on ${wedgeName(spin.wedge)}`
-          : stage === "spinning" ? "Wheel spinning" : "Wheel. Drag clockwise to spin, or use the Automatic spin button.");
+          : stage === "spinning" ? "Wheel spinning" : "Wheel. Drag clockwise to spin, press Enter or Space to spin automatically, or Escape to cancel.");
         if (spin && stage) {
           const moving = stage === "spinning" && !staticResult && !isPaused() && !spinClock.paused;
-          orientWheel(staticResult ? spin.endAngle : spinAngle(spin, time), moving);
+          orientWheel(staticResult ? spin.endAngle : spinAngle(spin, time, spinHandoff), moving);
           showOutline(stage === "landing" || staticResult ? spin.wheelIndex : null);
           if (moving) {
             frame = window.requestAnimationFrame(drawSpinFrame);
@@ -516,7 +510,7 @@
           renderPresentation();
           return;
         }
-        orientWheel(spinAngle(spin, time), true);
+        orientWheel(spinAngle(spin, time, spinHandoff), true);
         frame = window.requestAnimationFrame(drawSpinFrame);
       }
 
@@ -539,6 +533,7 @@
         const radius = Math.hypot(event.clientX - bounds.x, event.clientY - bounds.y);
         if (radius < rect.width * .12 || radius > rect.width * .51) return;
         event.preventDefault();
+        pauseIdleTimer();
         wheelView.setPointerCapture(event.pointerId);
         drag = { id: event.pointerId, bounds, angle: pointerAngle(event, bounds), distance: 0, swept: 0, started: now() };
         wheelView.classList.add("is-dragging");
@@ -547,8 +542,9 @@
       function moveDrag(event) {
         if (drag?.id !== event.pointerId) return;
         const angle = pointerAngle(event, drag.bounds);
-        drag.swept += normalize(angle - drag.angle + 180) - 180;
-        drag.distance = clamp(drag.swept, 0, 180);
+        const delta = normalize(angle - drag.angle + 180) - 180;
+        drag.swept += Math.max(0, delta);
+        drag.distance = drag.swept;
         drag.angle = angle;
         orientWheel(state.wheelAngle + drag.distance, true);
       }
@@ -559,18 +555,51 @@
         const { distance, started } = drag;
         clearDrag();
         if (normalChoice() && distance >= 8) {
-          submit("spin", { dragDistanceDegrees: distance, dragDurationMs: clamp(now() - started, 100, 3000) }, state.wheelAngle + distance);
-        } else renderPresentation();
+          clearIdleTimer();
+          submit("spin", { dragDistanceDegrees: clamp(distance, 0, 180), dragDurationMs: clamp(now() - started, 100, 3000) }, state.wheelAngle + distance);
+        } else { resumeIdleTimer(); renderPresentation(); }
       }
 
       function cancelDrag(event) {
         if (drag?.id !== event.pointerId) return;
         clearDrag();
+        resumeIdleTimer();
         renderPresentation();
+      }
+
+      function clearIdleTimer() {
+        clearTimeout(idleTimer);
+        idleTimer = idleDeadline = undefined;
+      }
+
+      function pauseIdleTimer() {
+        if (idleTimer == null) return;
+        idleRemaining = Math.max(0, idleDeadline - now());
+        clearIdleTimer();
+      }
+
+      function resumeIdleTimer() {
+        if (!preview || drag || request || destroyed || isPaused()) return;
+        clearIdleTimer();
+        idleDeadline = now() + idleRemaining;
+        idleTimer = setTimeout(() => {
+          idleTimer = idleDeadline = undefined;
+          if (preview && normalChoice() && !drag && !request) submit("spin");
+        }, idleRemaining);
+      }
+
+      function handoffTo(spin, visualAngle) {
+        if (!spin || visualAngle == null) return;
+        const authoritativeStart = spin.startAngle + spin.dragDistanceDegrees;
+        // Shift by complete turns so the authoritative trajectory starts at or ahead
+        // of the released hand. The fading correction then only moves forward.
+        const shift = Math.ceil((visualAngle - authoritativeStart) / 360) * 360;
+        spinHandoff = { id: spin.id, shift, correction: visualAngle - authoritativeStart - shift };
       }
 
       async function submit(type, fields = {}, previewAngle = null) {
         if (destroyed || !active() || !Number.isSafeInteger(state.revision)) return;
+        clearIdleTimer();
         const token = { type, revision: state.revision, previewAngle };
         request = token;
         renderPresentation();
@@ -656,9 +685,16 @@
         const old = state;
         const isNewRevision = !old || next.revision > old.revision;
         if (old && (next.spinSequence < old.spinSequence || next.revealSequence < old.revealSequence)) return;
+        const matchedSpinRequest = request?.type === "spin" && next.spin
+          && next.spin.sequence === (old?.spinSequence ?? 0) + 1
+          && next.spin.playerId === old?.currentPlayerId;
+        if (matchedSpinRequest) handoffTo(next.spin, request.previewAngle);
         state = next;
         hostPaused = undefined;
         if (isNewRevision) {
+          clearIdleTimer();
+          idleRemaining = 2000;
+          preview = false;
           request = undefined;
           if (drag) clearDrag();
           if (next.choice !== old?.choice || next.currentPlayerId !== old?.currentPlayerId
@@ -668,6 +704,10 @@
           earlySpin = undefined;
         }
         if (next.spin || earlySpin || !canControl() || next.choice) preview = false;
+        if (next.isPaused || next.spin || !canControl() || next.choice) {
+          clearIdleTimer();
+          idleRemaining = 2000;
+        }
         buildWheel(next.wheel);
         const spin = next.spin ?? earlySpin;
         spinClock = syncClock(spinClock, spin, next.isPaused || spin?.pausedAt != null);
@@ -685,6 +725,9 @@
         if (type === "spin-result" && payload.sequence === state.spinSequence + 1
           && payload.sequence > highestEventSequence && payload.playerId === state.currentPlayerId && !isPaused()) {
           highestEventSequence = payload.sequence;
+          if (request?.type === "spin" && request.revision === state.revision && request.previewAngle != null) {
+            handoffTo(payload, request.previewAngle);
+          }
           clearDrag();
           preview = false;
           earlySpin = payload;
@@ -704,13 +747,15 @@
         if (modalOpen && modal.contains(event.target)) {
           event.preventDefault();
           closeScoreboard();
-        } else if (preview && (event.target === board || event.target === autoSpin || event.target === cancelSpin)) {
+        } else if (preview && (event.target === board || event.target === wheelView || event.target === cancelSpin)) {
           event.preventDefault();
           closePreview();
         }
       }
 
       function closePreview() {
+        clearIdleTimer();
+        idleRemaining = 2000;
         clearDrag();
         preview = false;
         renderPresentation();
@@ -721,10 +766,12 @@
         if (destroyed) return;
         if (event.type === "chat-message") {
           chatHistory.push(event.payload);
-          if (chatHistory.length > 8) chatHistory.shift();
+          if (chatHistory.length > 50) chatHistory.shift();
           chat.replaceChildren();
           chatHistory.forEach(message => {
-            const line = el("p");
+            const senderId = message.senderId ?? message.memberId ?? message.playerId;
+            const local = senderId != null && String(senderId) === String(context.memberId);
+            const line = el("p", `chat-bubble ${local ? "local" : "other"}`);
             line.append(el("b", "", message.senderName || message.name || "Player"), el("span", "", message.message || ""));
             chat.append(line);
           });
@@ -770,18 +817,24 @@
           renderPresentation();
         });
       }
-      buildRays();
       document.body.classList.add("wheel-game-mounted");
       listen(spinButton, "click", () => {
         if (!normalChoice()) return;
         preview = true;
+        idleRemaining = 2000;
+        resumeIdleTimer();
         renderPresentation();
-        autoSpin.focus();
+        wheelView.focus({ preventScroll: true });
       });
-      listen(autoSpin, "click", () => {
+      listen(wheelView, "keydown", event => {
         if (!preview || !normalChoice()) return;
-        board.focus({ preventScroll: true });
-        submit("spin");
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          submit("spin");
+        } else if (event.key === "Escape") {
+          event.preventDefault();
+          closePreview();
+        }
       });
       listen(cancelSpin, "click", closePreview);
       listen(purchase, "click", () => { if (!purchase.disabled && normalChoice()) submit("buy-vowel"); });
@@ -800,6 +853,7 @@
       listen(wheelView, "pointercancel", cancelDrag);
       listen(wheelView, "lostpointercapture", cancelDrag);
       if (motion?.addEventListener) listen(motion, "change", () => { if (state) renderPresentation(); });
+      if (mobileLayout?.addEventListener) listen(mobileLayout, "change", () => { if (state) renderPresentation(); });
 
       listen($("[data-tab='chat']"), "click", () => selectPanel("chat"));
       listen($("[data-tab='spectators']"), "click", () => selectPanel("spectators"));
@@ -837,6 +891,8 @@
           }
           hostPaused = paused;
           if (paused) {
+            clearIdleTimer();
+            idleRemaining = 2000;
             clearDrag();
             preview = false;
           }
@@ -846,8 +902,21 @@
           if (destroyed) return;
           destroyed = true;
           clearMotion();
+          clearIdleTimer();
           clearDrag();
           cleanup.forEach(remove => remove());
+          preview = false;
+          request = undefined;
+          idleRemaining = 2000;
+          if (wheelView.parentElement !== wheelHome) wheelHome.append(wheelView);
+          wheelView.hidden = true;
+          wheelView.classList.remove("is-ready", "is-dragging", "is-zoomed");
+          if (wheelView.style.removeProperty) wheelView.style.removeProperty("--landing-progress");
+          else wheelView.style.setProperty("--landing-progress", "0");
+          board.classList.remove("spin-board");
+          game.classList.remove("is-vowel", "is-reveal", "is-no-vowels", "is-turning", "is-spinning", "is-active-spin", "is-landing");
+          orientWheel(state?.wheelAngle ?? 0, false);
+          showOutline(null);
           flipper.setAttribute("transform", "rotate(0 210 -17)");
           if (modalOpen) closeScoreboard();
           document.body.classList.remove("wheel-game-mounted", "wheel-scoreboard-open");
