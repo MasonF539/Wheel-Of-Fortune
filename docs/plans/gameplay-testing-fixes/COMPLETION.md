@@ -2,7 +2,7 @@
 slug: gameplay-testing-fixes
 date: 2026-12-18
 implemented-by: heavy (gpt-6.1-terra), standard (gpt-6-luna)
-verified-by: []
+verified-by: [gpt-6.1-terra]
 ---
 
 # Completion Report — Fix issues found while playing
@@ -20,7 +20,7 @@ verified-by: []
 
 ## Deviations from plan
 
-The live GameHub lifecycle was exercised during remediation; native Windows embedding was not exercised. Linux Chromium covered a 1365×768 viewport. The original reported failure and any Windows-specific cause remain unconfirmed.
+The live GameHub lifecycle was exercised in Linux Chromium. Native Windows Edge subsequently exercised the synthetic in-game layout and input fixture, including the 1365×768 active-spin view against the disposable host; the complete live lifecycle was not run on Windows. The original reported failure and any Windows-specific cause remain unconfirmed.
 
 ## Routers
 
@@ -46,7 +46,7 @@ The browser run used scratch Playwright and cached Linux Chromium, tested 1440×
 
 ## Known gaps / residual risks
 
-Native Windows browser layout remains unverified; Linux Chromium covered a Windows-sized viewport. The 74 px desktop wheel is a compact pointer target, with desktop drag exercised in Chromium.
+The complete live GameHub lifecycle remains unverified on native Windows; Windows Edge passed the synthetic layout and input fixture. The original Windows-specific cause remains unconfirmed. The 74 px desktop wheel is a compact pointer target, with desktop drag exercised in Chromium.
 
 ## Remediation rounds
 
@@ -64,3 +64,14 @@ Integrated feature worktree: `npm run check` exit 0, `npm test` 72 passed and 0 
 ## Remediation 2
 
 Verifier 2 checked `687731a2130f4e4746008ff6fea51bafd7798f92`; live host and both v72 comparisons passed, but release speed could be erased by wedge alignment. T10 derives shared client easing from bounded authoritative drag strength and extends speed-scaled travel while retaining server-selected landing and the shared clock (`src/engine.ts:516`, `public/client.js:44`). Independent `npm run check`, `npm test` (74 passed), `npm run build`, and the Chromium motion check passed; the 300 ms and 1,500 ms examples differed by 324° at 1,750 ms and landed on wedge 4 while paused. Controlled client tests also cover 600 and 1,000 ms, synchronization, pause and reconnect. Logs `/tmp/wc-t10-heavy-independent-test.log` and screenshots `/tmp/wc-t10-heavy-independent-browser`.
+
+
+## Independent verification 3 — 2026-12-21
+
+Verifier `wc-9add78802d26-verifier-4` checked exact commit `74d2614d38c6c8b231861c19df53256fbbfa7219` and reported PASS with no in-scope gaps and zero rare paths accepted. Both prior remediation reports were rechecked. `npm run check` and `npm run build` exited 0; `npm test` exited 0 with 74 passed and 0 failed. The sub-lead independently reran check and all 74 tests on the same commit.
+
+Controlled 90° drag samples at 300, 600, 1,000 and 1,500 ms reached 658.45°, 370.08°, 346.62° and 333.96° respectively at 1,750 ms; each landed at the authoritative 225° angle on wedge 4. Tests covered synchronized viewers, pause and reconnect. Desktop and mobile v72 pulse opacity and bright-ray hue matched the references at sampled phases from 0 to 4,000 ms; the v3 comparisons covered desktop and mobile active-spin layouts.
+
+A separately managed disposable GameHub 1.2.0 live browser run passed in Linux Chromium: four viewers saw final-letter completion and return to the lobby, a fresh game with zero scores and a successful solve. It also exercised wheel outcomes, pause/resume, reconnect, chat and special wedges. Native Windows Edge passed a synthetic in-game layout and input fixture connected to the disposable host, including a 1365×768 active-spin view. The full host lifecycle was not run in native Windows; the originally reported Windows-specific cause remains unconfirmed.
+
+Evidence: `/tmp/wc-1000/4fb1232aaa10/wc-scratch-uE9tXJ/test.log`, `live.log`, `rays.log`, `windows-layout.log`, and the `layout/`, `rays/`, `live/` and `windows-layout/` screenshot directories under that scratch directory. The separate long-phrase follow-up was excluded.
